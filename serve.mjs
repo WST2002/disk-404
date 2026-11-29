@@ -30,7 +30,7 @@ async function resolve(pathname) {
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");
-  const file = pathname === "/404.html" ? null : await resolve(pathname);
+  const file = await resolve(pathname);
   const path = file ?? join(root, "404.html");
   const body = await readFile(path);
   res.writeHead(file ? 200 : 404, { "content-type": types[extname(path)] ?? "application/octet-stream" });

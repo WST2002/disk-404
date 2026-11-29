@@ -21,7 +21,7 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     check(await page.locator("#file-masked").textContent() === "?AGE", `${vp.name}: shows ?AGE`);
     check(await page.getByRole("link", { name: "Go to the home page" }).isVisible(), `${vp.name}: home link visible`);
     console.log(`INFO ${vp.name}: history.length=${await page.evaluate(() => history.length)} (Playwright tab starts at about:blank)`);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("main *")].map((n) => n.getBoundingClientRect().right - document.querySelector("main").getBoundingClientRect().right)));
     check(overflow <= 0, `${vp.name}: no horizontal overflow (${overflow})`);
     await page.screenshot({ path: `${shots}/${vp.name}-1-start.png`, fullPage: true });
 
@@ -37,6 +37,8 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     const out = await page.locator("#out").textContent();
     check(out.includes("PAGE.HTM undeleted"), `${vp.name}: right letter restores PAGE.HTM`);
     check(await page.evaluate(() => document.activeElement.id) === "menu-title", `${vp.name}: focus moves to menu`);
+    const shift = await page.evaluate(() => document.querySelector("main").scrollLeft);
+    check(shift === 0, `${vp.name}: screen not shifted sideways (${shift})`);
     await page.screenshot({ path: `${shots}/${vp.name}-3-found.png`, fullPage: true });
 
     await page.goto(base + "/about-us", { waitUntil: "networkidle" });
