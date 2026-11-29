@@ -52,3 +52,11 @@ test("weak look-alikes do not invent a route", () => {
   assert.equal(guessRoute(["contct"]).route.path, "/readme");
   assert.equal(guessRoute(["gmes"]).route.path, "/programs");
 });
+
+test("dot-files use the name after the dot; non-Latin names fall back to PAGE", () => {
+  assert.equal(parsePath("/.env").fileName, "ENV");
+  assert.equal(parsePath("/.env").fallback, false);
+  assert.equal(parsePath("/%E0%A4%AE%E0%A4%A6%E0%A4%A6").fileName, "PAGE");
+  assert.equal(parsePath("/%E0%A4%AE%E0%A4%A6%E0%A4%A6").fallback, true);
+  assert.equal(parsePath("/").fallback, true);
+});

@@ -18,7 +18,7 @@ function safeDecode(part) {
 }
 
 export function toDosName(segment, fallback = "PAGE") {
-  const base = safeDecode(segment).replace(/\.[a-z0-9]{1,5}$/i, "");
+  const base = safeDecode(segment).replace(/^\.+/, "").replace(/\.[a-z0-9]{1,5}$/i, "");
   const clean = base.toUpperCase().replace(/[^A-Z0-9]/g, "");
   return (clean || fallback).slice(0, 8);
 }
@@ -30,6 +30,7 @@ export function parsePath(pathname) {
     .filter(Boolean)
     .slice(-MAX_SEGMENTS);
   const fileName = toDosName(parts.length ? parts[parts.length - 1] : "", "PAGE");
+  const fallback = toDosName(parts.length ? parts[parts.length - 1] : "", "") === "";
   const dirs = parts.slice(0, -1).map((p) => toDosName(p, "DIR"));
   const words = parts
     .map((p) => safeDecode(p).toLowerCase().replace(/\.[a-z0-9]{1,5}$/, ""))
@@ -37,6 +38,7 @@ export function parsePath(pathname) {
     .filter(Boolean);
   return {
     fileName,
+    fallback,
     firstChar: fileName[0],
     masked: "?" + fileName.slice(1),
     directory: "C:\\" + dirs.join("\\"),
