@@ -215,7 +215,7 @@ function attempt(raw) {
       seen.add(k);
       write(STORE_SEEN, JSON.stringify([...seen]));
       said = { kind: "wrong", guess: shown, story: k };
-      world?.wrong(char, storyDoor(k), (k * 0.083) % 1);
+      world?.wrong(char, storyDoor(k), (k * 0.083) % 1, STORY_PATHS[k].slice(1));
       sound.play("rush");
       setTimeout(() => sound.play("creak"), 200);
     } else {

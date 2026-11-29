@@ -114,10 +114,10 @@ function doorTexture() {
 
 function roomTexture(warm) {
   return canvasTexture(64, 128, (g, w, h) => {
-    const grad = g.createRadialGradient(w / 2, h * 0.75, 4, w / 2, h * 0.6, h * 0.7);
-    grad.addColorStop(0, warm ? "#fff2c4" : "#d6fbff");
-    grad.addColorStop(0.45, warm ? "#ffae4a" : "#4fb8c9");
-    grad.addColorStop(1, warm ? "#5a2408" : "#0b2a3a");
+    const grad = g.createRadialGradient(w / 2, h * 0.72, 2, w / 2, h * 0.6, h * 0.7);
+    grad.addColorStop(0, warm ? "#fff2c4" : "#5f9fb2");
+    grad.addColorStop(warm ? 0.45 : 0.25, warm ? "#ffae4a" : "#10303f");
+    grad.addColorStop(1, warm ? "#5a2408" : "#050d14");
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   });
@@ -447,7 +447,7 @@ export async function createWorld(canvas, opts) {
     ghostVel: new THREE.Vector3(),
     userMoved: false, intro: 0, camBase: new THREE.Vector3(), lookAt: new THREE.Vector3(),
     halfX: 2, gone: false, shake: 0, moodTimer: 0,
-    story: null, strays: [], label: null, flyers: [], closeAt: [],
+    story: null, strays: [], label: null, flyers: [], closeAt: [], avoid: null,
   };
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -599,7 +599,7 @@ export async function createWorld(canvas, opts) {
     state.story = { t: reduced ? 20 : 0, door: d, label, start: ghost.position.clone(), cued: {} };
   }
 
-  function wrong(ch, doorIndex, hue) {
+  function wrong(ch, doorIndex, hue, label) {
     flyLetter(ch, false);
     state.shake = reduced ? 0 : 0.6;
     face.material.map = faces.wide;
@@ -607,29 +607,53 @@ export async function createWorld(canvas, opts) {
     if (doorIndex < 0) return;
     const d = doors[doorIndex];
     openDoor(d, false);
-    state.closeAt.push({ d, t: 3.2 });
-    releaseStray(d, hue);
+    state.closeAt.push({ d, t: 5.4 });
+    releaseStray(d, hue, label);
   }
 
-  function releaseStray(d, hue) {
-    const mat = new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(hue, 0.55, 0.78), emissive: new THREE.Color().setHSL(hue, 0.6, 0.25), transparent: true, opacity: 0.7, depthWrite: false });
+  // A small story ghost in its own tint, made of the letters of its own lost address. It peeks out of its door,
+  // hovers there for a moment, then floats up and fades. The letter ghost steps aside while it is out.
+  function releaseStray(d, hue, label = "") {
+    const tint = new THREE.Color().setHSL(hue, 0.6, 0.86);
+    const mat = new THREE.MeshLambertMaterial({ color: tint, emissive: new THREE.Color().setHSL(hue, 0.6, 0.22), transparent: true, opacity: 0, depthWrite: false });
     const g = new THREE.Group();
     g.add(new THREE.Mesh(ghostGeo, mat));
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: faces.wide, transparent: true, depthWrite: false }));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: ghostGlow.material.map, color: tint, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    glow.scale.set(1.8, 1.8, 1);
+    glow.position.set(0, 0.5, -0.1);
+    g.add(glow);
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: faces.wide, transparent: true, depthWrite: false, opacity: 0 }));
     f.scale.set(0.5, 0.5, 1);
     f.position.set(0, 0.68, 0.48);
+    f.renderOrder = 3;
     g.add(f);
-    g.scale.setScalar(0.42);
-    g.position.set(d.x, 0.6, d.z);
+    const mats = [mat, glow.material, f.material];
+    const text = label.replace(/[^A-Za-z0-9-]/g, "").toUpperCase() || "?";
+    const spots = ghostShape(30).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.86 && Math.abs(p.x) < 0.3));
+    const chars = ghostLetters(text, spots.length);
+    spots.forEach((p, i) => {
+      if (!letterMats.has(chars[i])) letterMats.set(chars[i], new THREE.SpriteMaterial({ map: letterTexture(chars[i], font), transparent: true, depthWrite: false }));
+      const m = new THREE.SpriteMaterial({ map: letterMats.get(chars[i]).map, color: tint, transparent: true, depthWrite: false, opacity: 0 });
+      const sp = new THREE.Sprite(m);
+      sp.scale.setScalar(0.19);
+      sp.position.set(p.x * 1.02, p.y, p.z * 1.02 + 0.02);
+      sp.renderOrder = 2;
+      g.add(sp);
+      mats.push(m);
+    });
+    g.scale.setScalar(0.6);
+    g.position.set(d.x, 0.45, d.z - 0.05);
     scene.add(g);
-    state.strays.push({ g, mat, fmat: f.material, t: reduced ? 10 : 0, from: g.position.clone(), side: d.x > 0 ? 1 : -1 });
+    state.strays.push({ g, mats, t: 0, d });
+    // Where the story ghost appears on screen, measured at the letter ghost's depth (it stands nearer the camera).
+    state.avoid = d.x * (1 - GHOST_SHARE);
   }
 
   function secret(doorIndex) {
     const d = doors[doorIndex];
     openDoor(d, true);
-    state.closeAt.push({ d, t: 3.6 });
-    releaseStray(d, 0.12);
+    state.closeAt.push({ d, t: 5.4 });
+    releaseStray(d, 0.12, "?");
     face.material.map = faces.happy;
     state.moodTimer = 2.5;
   }
@@ -663,10 +687,17 @@ export async function createWorld(canvas, opts) {
 
   function animateGhostIdle(t, dt) {
     goal.set(state.light.x - 0.45 * Math.sign(state.light.x || 1), THREE.MathUtils.clamp(state.light.y - 0.6, 0.35, 1.15), state.ghostZ);
-    goal.x = THREE.MathUtils.clamp(goal.x, -state.halfX, state.halfX);
+    // Keep the whole ghost on screen: at its depth the visible width is smaller than at the doors.
+    const limit = state.halfX * (1 - GHOST_SHARE) + 0.25 - 0.45 * ghost.scale.x;
+    goal.x = THREE.MathUtils.clamp(goal.x, -limit, limit);
+    if (state.avoid !== null && Math.abs(goal.x - state.avoid) < 1.1) {
+      const side = goal.x === state.avoid ? -Math.sign(state.avoid || 1) : Math.sign(goal.x - state.avoid);
+      const pushed = state.avoid + side * 1.1;
+      goal.x = Math.abs(pushed) <= limit ? pushed : state.avoid - side * 1.1;
+    }
     before.copy(ghost.position);
     if (reduced) ghost.position.copy(goal);
-    else ghost.position.lerp(goal, 1 - Math.exp(-dt * 1.6));
+    else ghost.position.lerp(goal, 1 - Math.exp(-dt * (state.avoid === null ? 1.6 : 4.5)));
     state.ghostVel.copy(ghost.position).sub(before).divideScalar(dt || 1);
     if (state.shake > 0) {
       state.shake -= dt;
@@ -821,15 +852,17 @@ export async function createWorld(canvas, opts) {
     // Story ghosts drift out of the doors and float away.
     state.strays = state.strays.filter((s) => {
       s.t += dt;
-      const k = Math.min(1, s.t / 4.5);
-      s.g.position.set(s.from.x + s.side * k * 0.9 + Math.sin(s.t * 3) * 0.1, s.from.y + k * 1.9, s.from.z + k * 1.1);
-      const fade = k < 0.15 ? k / 0.15 : 1 - Math.max(0, (k - 0.6) / 0.4);
-      s.mat.opacity = 0.7 * fade;
-      s.fmat.opacity = fade;
-      if (k >= 1) {
+      const out = reduced ? 1 : smooth(Math.min(1, s.t / 1.1));
+      const away = reduced ? 0 : smooth(Math.min(1, Math.max(0, (s.t - 4) / 1.3)));
+      const bob = reduced ? 0 : Math.sin(s.t * 2.6) * 0.04;
+      // It stays centred in its own doorway (clear of the swung door leaf) and only steps a little way out.
+      s.g.position.set(s.d.x + (reduced ? 0 : Math.sin(s.t * 1.3) * 0.03), 0.45 + bob + away * 1.1, s.d.z - 0.05 + out * 0.35);
+      const fade = (reduced ? 1 : Math.min(1, s.t / 0.6)) * (1 - away);
+      s.mats.forEach((m, i) => { m.opacity = fade * (i === 0 ? 0.6 : i === 1 ? 0.8 : 1); });
+      if (s.t > 5.3) {
         scene.remove(s.g);
-        s.mat.dispose();
-        s.fmat.dispose();
+        s.mats.forEach((m) => m.dispose());
+        if (!state.strays.some((o) => o !== s && o.t < 5.3)) state.avoid = null;
         return false;
       }
       return true;
