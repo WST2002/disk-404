@@ -1,0 +1,94 @@
+@font-face {
+  font-family: "VT323";
+  src: url("/assets/vt323.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --crt: #1a1a16;
+  --amber: #ffcf7b;
+  --amber-dim: #c9a25f;
+  --bezel: #666258;
+  --inode: #9dff7a;
+  --danger: #ff9d7a;
+  --mono: "VT323", ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Devanagari", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #0f0f0c; color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0f0f0c;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+a { color: var(--amber); text-underline-offset: 3px; }
+a:hover { color: #fff1d6; }
+
+:focus-visible {
+  outline: 3px solid var(--inode);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus { left: 1rem; top: 1rem; background: var(--crt); padding: .25rem .5rem; z-index: 10; }
+
+.monitor {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.screen {
+  position: relative;
+  background: var(--crt);
+  border: 10px solid #2b2a25;
+  border-radius: 18px;
+  box-shadow: 0 0 0 2px var(--bezel), inset 0 0 60px rgba(255, 207, 123, .06), 0 0 40px rgba(255, 207, 123, .08);
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  text-shadow: 0 0 6px rgba(255, 207, 123, .35);
+}
+
+.screen::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+}
+
+h1, h2 { font-weight: normal; margin: 0 0 .5rem; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+p { margin: 0 0 .75rem; }
+
+.prompt::before { content: "C:\\> "; color: var(--amber-dim); }
+
+.listing { list-style: none; padding: 0; margin: 0 0 1rem; }
+.listing li { display: grid; grid-template-columns: 9ch 1fr; gap: 1ch; }
+.listing .dir { color: var(--inode); }
+
+.badge-line { color: var(--amber-dim); font-size: 1.1rem; }
+
+footer.site { margin-top: 1rem; color: var(--amber-dim); font-size: 1.1rem; text-align: center; }
+
+@media (max-width: 480px) {
+  body { font-size: 1.2rem; }
+  .monitor { padding: .5rem; }
+  .screen { border-width: 6px; border-radius: 12px; }
+  .listing li { grid-template-columns: 1fr; gap: 0; margin-bottom: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
