@@ -172,7 +172,7 @@
 .led.reading { animation: led .12s steps(2) 8; background: #ff9d7a; }
 @keyframes led { 50% { background: #3a3226; } }
 
-.boot { animation: appear .3s both; animation-delay: calc(var(--i) * 140ms); }
+.boot { animation: appear .3s both; animation-delay: calc(min(var(--i), 8) * 80ms); }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 
 .dir-table .other-letter { color: var(--amber); text-decoration: underline wavy var(--danger); }
@@ -191,3 +191,14 @@
 @media (prefers-reduced-motion: reduce) {
   .led.reading { animation: none; }
 }
+
+.chkdsk { margin: .5rem 0 0; }
+.chkdsk h2 { font-size: inherit; margin: 0 0 .25rem; }
+.chkdsk-list { margin: 0 0 .5rem; padding-left: 3ch; }
+.chkdsk-list a { overflow-wrap: anywhere; }
+
+.out .file.found {
+  border: 6px double var(--inode);
+  background: rgba(157, 255, 122, .05);
+}
+.out .file.found .ok { font-size: 1.8rem; }

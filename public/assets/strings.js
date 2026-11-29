@@ -2,6 +2,8 @@
 
 export const TEXT = {
   en: {
+    chkdsk: "CHKDSK found {count} lost chain(s) from your earlier visits and saved them in FOUND.000:",
+    chkdskItem: "FILE{num}.CHK was {path}",
     docTitle: "404: {masked}.HTM is missing · DISK 404",
     plain: "Error 404: there is no page at this address.",
     home: "Go to the home page",
@@ -40,6 +42,8 @@ export const TEXT = {
     noJs: "This page could not load its program. The address you typed does not exist on this site.",
   },
   hi: {
+    chkdsk: "CHKDSK को आपकी पिछली विज़िट की {count} खोई चेन मिलीं, उन्हें FOUND.000 में रखा गया:",
+    chkdskItem: "FILE{num}.CHK पहले {path} था",
     docTitle: "404: {masked}.HTM गायब है · DISK 404",
     plain: "त्रुटि 404: इस पते पर कोई पेज नहीं है।",
     home: "होम पेज पर जाएँ",
@@ -78,6 +82,8 @@ export const TEXT = {
     noJs: "यह पेज अपना प्रोग्राम नहीं चला पाया। आपका टाइप किया पता इस साइट पर मौजूद नहीं है।",
   },
   es: {
+    chkdsk: "CHKDSK encontró {count} cadena(s) perdida(s) de tus visitas anteriores y las guardó en FOUND.000:",
+    chkdskItem: "FILE{num}.CHK era {path}",
     docTitle: "404: falta {masked}.HTM · DISK 404",
     plain: "Error 404: no hay ninguna página en esta dirección.",
     home: "Ir a la página de inicio",

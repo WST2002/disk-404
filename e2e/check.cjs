@@ -42,6 +42,9 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await page.screenshot({ path: `${shots}/${vp.name}-3-found.png`, fullPage: true });
 
     await page.goto(base + "/about-us", { waitUntil: "networkidle" });
+    check(await page.locator("#chkdsk-list a[href=\"/deep/lost/page\"]").isVisible(), `${vp.name}: CHKDSK offers the earlier lost address`);
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${shots}/${vp.name}-5-chkdsk.png`, fullPage: true });
     await page.locator("#first-char").type("a");
     await page.waitForTimeout(500);
     check(await page.locator(".moved a").getAttribute("href") === "/readme", `${vp.name}: /about-us suggests /readme`);

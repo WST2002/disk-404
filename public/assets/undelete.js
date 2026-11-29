@@ -4,6 +4,8 @@ import { TEXT, ROUTE_NAMES, LOST_FILES } from "/assets/strings.js";
 const ALL_KEYS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "?"];
 const STORE_LANG = "disk404.lang";
 const STORE_FOUND = "disk404.found";
+const STORE_LOST = "disk404.lost";
+const MAX_LOST = 5;
 
 const $ = (id) => document.getElementById(id);
 const file = parsePath(location.pathname);
@@ -15,6 +17,7 @@ let lang = pickLang();
 let wrongTries = 0;
 let lastResult = null;
 let found = loadFound();
+const earlierLost = rememberLost();
 let audio = null;
 let soundOn = false;
 
@@ -35,6 +38,27 @@ function pickLang() {
 function loadFound() {
   const raw = read(STORE_FOUND) || "";
   return new Set([...raw].filter((c) => ALL_KEYS.includes(c)));
+}
+
+// Keeps the last few missing addresses on this device only, so a return visit can offer them back.
+function rememberLost() {
+  let list = [];
+  try { list = JSON.parse(read(STORE_LOST) || "[]").filter((p) => typeof p === "string").slice(0, MAX_LOST); } catch { list = []; }
+  const here = location.pathname.slice(0, 120);
+  write(STORE_LOST, JSON.stringify([here, ...list.filter((p) => p !== here)].slice(0, MAX_LOST)));
+  return list.filter((p) => p !== here);
+}
+
+function renderChkdsk() {
+  const box = $("chkdsk");
+  if (!earlierLost.length) return;
+  box.hidden = false;
+  $("chkdsk-title").textContent = t("chkdsk", { count: earlierLost.length });
+  $("chkdsk-list").replaceChildren(...earlierLost.map((path, i) => {
+    const num = String(i + 1).padStart(4, "0");
+    const [before, after = ""] = t("chkdskItem", { num, path: "|LINK|" }).split("|LINK|");
+    return el("li", {}, before, el("a", { href: path }, path), after);
+  }));
 }
 
 function t(key, vars = {}) {
@@ -148,6 +172,7 @@ function renderStatic() {
   const jumps = $("jumps");
   jumps.replaceChildren(...ROUTES.map((r) => el("li", {}, routeLink(r))));
   renderCollected();
+  renderChkdsk();
   if (lastResult) renderResult(lastResult, false);
 }
 
@@ -177,7 +202,7 @@ function renderCollected() {
 
 function renderResult(result, announce = true) {
   const out = $("out");
-  const box = el("div", { class: "file" });
+  const box = el("div", { class: result.kind === "found" ? "file found" : "file" });
 
   if (result.kind === "found") {
     box.append(
@@ -207,7 +232,7 @@ function renderResult(result, announce = true) {
 
 function textWithLink(key, route) {
   const span = el("span");
-  const [before, after = ""] = t(key, { route: "\u0000" }).split("\u0000");
+  const [before, after = ""] = t(key, { route: "|LINK|" }).split("|LINK|");
   span.append(before, routeLink(route), after);
   return span;
 }
