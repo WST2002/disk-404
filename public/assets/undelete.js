@@ -172,7 +172,8 @@ function renderStatic() {
   $("cmd-undelete").textContent = t("undeleteCmd", { dir: file.directory });
   renderFileName();
   $("file-size").textContent = fakeSize(file.fileName);
-  $("prompt-label").textContent = t("prompt", { masked: file.masked });
+  const [before, after = ""] = t("prompt", { masked: "|NAME|" }).split("|NAME|.HTM");
+  $("prompt-label").replaceChildren(before, el("span", { class: "nowrap" }, `${file.masked}.HTM`), after);
   $("hint").textContent = t(file.fallback ? "hintFallback" : "hint");
 
   const top = $("guess");

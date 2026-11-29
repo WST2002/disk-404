@@ -209,3 +209,4 @@
 .guess a { color: var(--inode); }
 .others { margin: 0 0 .75rem; color: var(--amber-dim); }
 .nojs { max-width: 62rem; margin: .5rem auto 0; padding: 0 1rem; color: var(--danger); }
+.nowrap { white-space: nowrap; }
