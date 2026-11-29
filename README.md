@@ -1,10 +1,10 @@
-# ?AGE NOT FOUND · DISK 404
+# The Museum of Deleted Futures
 
 **A 404 page for the haX.baby 404 Hackathon (world: Old computer).**
 
-Live site: https://disk-404.vercel.app · Try a missing page: https://disk-404.vercel.app/deep/lost/page
+Live site: https://museum-404.vercel.app · Try a missing page: https://museum-404.vercel.app/deep/lost/page
 
-![The undelete page after the right letter brought PAGE.HTM back](docs/found.png)
+![Dot the archivist, the pink floppy ?BOUTUS.HTM and the letter keys](docs/first.png)
 
 ## The problem
 
@@ -14,25 +14,25 @@ A broken link is a dead end. Most 404 pages say "not found", show a joke, and le
 
 Old computers never really erased a file. DOS only replaced the **first letter** of its name with a `?`, and the `UNDELETE` program asked you to type that letter back.
 
-DISK 404 is a small home disk from 1991 that still works that way. When you open an address that does not exist:
+The Museum of Deleted Futures is a tiny 1991 computer archive where every lost page on this site is kept, labelled and put in a drawer. When you open an address that does not exist:
 
-1. The address becomes a DOS path. `/deep/lost/page` turns into `C:\DEEP\LOST\PAGE.HTM`.
-2. The disk finds it as a deleted file, `?AGE.HTM`, and asks for the lost first letter.
-3. **The right letter** brings the page back. It is empty except for one line: `MOVED TO`, with the nearest real directory guessed from the words in your address (`/about-us` → README, `/projetcs` → PROGRAMS, `/blgo` → LETTERS).
-4. **A wrong letter** brings back somebody else's lost file instead: a shopping list, half a birthday card, a poem about rain. There are 27 to find, including one hidden file.
-5. `Abort, Retry, Fail?` is the way out after a recovery: **A** goes home, **R** tries again, **F** goes back. **Esc** always starts over, and keys **1–4** jump straight to a working directory at any time.
+1. The address becomes an old file name on a floppy disk exhibit. `/about-us` turns into `ABOUTUS.HTM`, and you watch its first letter glitch away: `?BOUTUS.HTM`.
+2. Dot, the night archivist (pixel art drawn in code), explains what happened in plain words and asks for the lost letter.
+3. **The right letter** puts the name back together, one character at a time, and stamps the disk "Restored". The page is empty except for one line: it moved, with the nearest real page guessed from the words in your address (`/about-us` → README, `/projetcs` → PROGRAMS, `/blgo` → LETTERS) and a big **Go there** button.
+4. **A wrong letter** brings back somebody else's lost file instead: a shopping list, half a birthday card, a poem about rain. Each one goes on the collection shelf. There are 27 to find, including one hidden file.
+5. `Abort, Retry, Fail?` is the way out after a recovery: **A** goes home, **R** tries again, **F** goes back. **Esc** always starts over, and keys **1–4** jump straight to a working gallery at any time.
 
-Come back after getting lost twice and `CHKDSK` will have saved your earlier lost addresses in `FOUND.000`, so you can return to them.
+Come back after getting lost twice and the archive lists your earlier lost addresses under "Your earlier visits", so you can return to them.
 
 The plain way out is always on top: "Error 404: there is no page at this address" with a **Go to the home page** button that works in a fresh tab with no history. When the address looks like a real page (`/about`, `/projetcs`), the top bar also asks "Looking for README?" before you play at all.
 
-| Wrong letter on a phone | Second visit: CHKDSK |
+| Right letter | Wrong letter on a phone |
 |---|---|
-| ![A wrong letter recovers MAGE.HTM on a 360 px phone](docs/phone-wrong.png) | ![CHKDSK lists an earlier lost address](docs/chkdsk.png) |
+| ![ABOUTUS.HTM restored, with a Go there button to README](docs/found.png) | ![A wrong letter recovers MBOUTUS.HTM on a 360 px phone](docs/phone-wrong.png) |
 
 ## What the lost destination represents
 
-Every missing page is a file that was deleted but not destroyed. Getting lost is not your mistake. You only need to remember one letter, and the disk does the rest.
+Every missing page is a future that was deleted but not destroyed: a page somebody meant to visit. Getting lost is not your mistake. You only need to remember one letter, and the archive does the rest.
 
 ## Features
 
@@ -41,9 +41,9 @@ Every missing page is a file that was deleted but not destroyed. Getting lost is
 - Nearest-route guess from the broken address (typo-tolerant, swapped letters count as one mistake).
 - 27 collectable lost files; progress is kept only in your own browser.
 - English, Hindi and Spanish, picked from your browser language, switchable at any time.
-- Sound is **off** until you press the Sound button (disk seek clicks and beeps made with the Web Audio API, no audio files).
-- Works offline: after one visit, a missing address still shows the undelete page without a network.
-- `prefers-reduced-motion` turns off the boot reveal, blinking and scanlines.
+- Sound is **off** until you press the Sound button (key clicks, a chime and a soft hiss made with the Web Audio API, no audio files).
+- Works offline: after one visit, a missing address still shows the museum page without a network.
+- `prefers-reduced-motion` turns off the letter glitch, the re-assembly, the confetti and Dot's blinking; everything appears at once.
 - No trackers, no cookies, no third-party requests.
 
 ## How it is built
@@ -53,10 +53,11 @@ Plain HTML, CSS and JavaScript modules. No framework and no build step.
 ```
 public/
   index.html, readme/, programs/, letters/   the working site (HTTP 200)
-  404.html                                   the undelete page, served for every missing route
-  assets/core.js                             address → DOS name, route guessing (pure, unit-tested)
+  404.html                                   the museum page, served for every missing route
+  assets/core.js                             address → old file name, route guessing (pure, unit-tested)
   assets/strings.js                          all text in three languages
-  assets/undelete.js                         page behaviour, sound, keyboard, offline registration
+  assets/undelete.js                         page behaviour, sound, keyboard, shelf, offline registration
+  assets/site.css, undelete.css              museum look (Dot and the floppy disk are drawn in SVG and CSS)
   sw.js                                      offline copy of the 404 page (network first)
 serve.mjs                                    local server that behaves like the live host
 vercel.json                                  static hosting settings
@@ -91,6 +92,7 @@ Browser checks (status, keyboard, languages, phone width, reduced motion, offlin
 npm i -D playwright && npx playwright install chromium
 node e2e/check.cjs http://localhost:4040
 node e2e/offline.cjs http://localhost:4040
+node e2e/responsive.cjs http://localhost:4040
 ```
 
 ## Checked
@@ -103,7 +105,10 @@ node e2e/offline.cjs http://localhost:4040
 
 ## Credits
 
-- Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License 1.1 (`public/assets/OFL-VT323.txt`).
+- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, SIL Open Font License 1.1 (`public/assets/OFL-PressStart2P.txt`), for headings.
+- Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License 1.1 (`public/assets/OFL-VT323.txt`), for file names.
+- Both fonts are self-hosted; the page makes no third-party requests.
+- Dot the archivist, the floppy disk and the icon are original pixel art made in SVG and CSS for this project.
 - Sounds are generated in the browser; no audio files are used.
 
 ## AI disclosure
