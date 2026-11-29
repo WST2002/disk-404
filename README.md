@@ -104,7 +104,7 @@ node e2e/responsive.cjs http://localhost:4040
 - `e2e/check.cjs`: 59 checks pass on a 1366 px laptop and a 360 px touch phone, plus reduced motion.
 - `e2e/responsive.cjs`: 11 screen sizes × 3 languages × the 404 and home pages, no sideways scroll, nothing sticking out.
 - axe-core: 0 violations on the 404 page (before and after locking, English and Hindi) and on all four station pages, at 1366 px and 360 px.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 on mobile and desktop, Accessibility 100, Best Practices 100, SEO 100, layout shift 0.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 on mobile and 100 on desktop, Accessibility 100, Best Practices 100, SEO 100, layout shift 0.
 - No console errors besides the browser's own note that the document returned 404.
 - With JavaScript turned off, the page still explains the 404 and lists the working pages; controls that need JavaScript are hidden.
 

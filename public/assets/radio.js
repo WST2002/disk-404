@@ -112,8 +112,8 @@ function el(tag, attrs = {}, ...children) {
 }
 
 // Fills a sentence that has one {slot}, putting a node where the slot is.
-function withNode(key, slot, node, vars = {}) {
-  const [before, after = ""] = t(key, { ...vars, [slot]: "\u0000" }).split("\u0000");
+function withNode(key, slot, node) {
+  const [before, after = ""] = t(key, { [slot]: "\u0000" }).split("\u0000");
   return [before, node, after];
 }
 
