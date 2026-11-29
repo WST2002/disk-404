@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404: page not found · DISK 404</title>
 <meta name="description" content="Error 404. This old computer lost the first letter of the page you asked for. Type it to undelete the page, or go home.">
-<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/disk.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -23,7 +22,7 @@
   </nav>
   <div class="escape-tools">
     <label class="lang"><span data-t="language">Language</span>
-      <select id="lang"></select>
+      <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
     </label>
     <button class="btn small" type="button" id="sound" aria-pressed="false"><span data-t="sound">Sound</span>: <span id="sound-state" data-t="off">off</span></button>
   </div>
@@ -57,7 +56,7 @@
       <p id="hint" class="dim hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
       <fieldset class="keypad">
         <legend class="sr-only" data-t="keypadLabel">Pick a character</legend>
-        <div id="keys" class="keys"></div>
+        <div id="keys" class="keys"><button type="button" data-key="A">A</button><button type="button" data-key="B">B</button><button type="button" data-key="C">C</button><button type="button" data-key="D">D</button><button type="button" data-key="E">E</button><button type="button" data-key="F">F</button><button type="button" data-key="G">G</button><button type="button" data-key="H">H</button><button type="button" data-key="I">I</button><button type="button" data-key="J">J</button><button type="button" data-key="K">K</button><button type="button" data-key="L">L</button><button type="button" data-key="M">M</button><button type="button" data-key="N">N</button><button type="button" data-key="O">O</button><button type="button" data-key="P">P</button><button type="button" data-key="Q">Q</button><button type="button" data-key="R">R</button><button type="button" data-key="S">S</button><button type="button" data-key="T">T</button><button type="button" data-key="U">U</button><button type="button" data-key="V">V</button><button type="button" data-key="W">W</button><button type="button" data-key="X">X</button><button type="button" data-key="Y">Y</button><button type="button" data-key="Z">Z</button><button type="button" data-key="?" class="secret">?</button></div>
       </fieldset>
     </form>
 

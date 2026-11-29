@@ -1,5 +1,5 @@
 import { parsePath, guessRoute, normaliseKey, fakeSize, ROUTES } from "/assets/core.js";
-import { LANGS, TEXT, ROUTE_NAMES, LOST_FILES } from "/assets/strings.js";
+import { TEXT, ROUTE_NAMES, LOST_FILES } from "/assets/strings.js";
 
 const ALL_KEYS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "?"];
 const STORE_LANG = "disk404.lang";
@@ -266,19 +266,16 @@ function goBack() {
 }
 
 function buildKeys() {
-  const keys = [...ALL_KEYS];
-  if (/[0-9]/.test(file.firstChar)) keys.splice(26, 0, ..."0123456789");
-  $("keys").replaceChildren(...keys.map((k) => {
-    const b = el("button", { type: "button", "data-key": k }, k);
-    if (k === "?") b.classList.add("secret");
-    b.addEventListener("click", () => attempt(k));
-    return b;
-  }));
+  const box = $("keys");
+  if (/[0-9]/.test(file.firstChar)) {
+    const secret = box.querySelector('[data-key="?"]');
+    for (const d of "0123456789") box.insertBefore(el("button", { type: "button", "data-key": d }, d), secret);
+  }
+  box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => attempt(b.dataset.key)));
 }
 
 function buildLangPicker() {
   const select = $("lang");
-  select.replaceChildren(...LANGS.map((l) => el("option", { value: l.code }, l.label)));
   select.value = lang;
   select.addEventListener("change", () => {
     lang = select.value;

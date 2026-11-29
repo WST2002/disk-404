@@ -1,11 +1,5 @@
 // All visible text in three languages. {name}, {path}, {dir}, {route} etc. are filled in by undelete.js.
 
-export const LANGS = [
-  { code: "en", label: "English" },
-  { code: "hi", label: "हिन्दी" },
-  { code: "es", label: "Español" },
-];
-
 export const TEXT = {
   en: {
     docTitle: "404: {masked}.HTM is missing · DISK 404",
