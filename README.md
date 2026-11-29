@@ -20,11 +20,11 @@ DISK 404 is a small home disk from 1991 that still works that way. When you open
 2. The disk finds it as a deleted file, `?AGE.HTM`, and asks for the lost first letter.
 3. **The right letter** brings the page back. It is empty except for one line: `MOVED TO`, with the nearest real directory guessed from the words in your address (`/about-us` → README, `/projetcs` → PROGRAMS, `/blgo` → LETTERS).
 4. **A wrong letter** brings back somebody else's lost file instead: a shopping list, half a birthday card, a poem about rain. There are 27 to find, including one hidden file.
-5. `Abort, Retry, Fail?` is the way out: **A** goes home, **R** tries again, **F** goes back. Keys **1–4** jump straight to a working directory.
+5. `Abort, Retry, Fail?` is the way out after a recovery: **A** goes home, **R** tries again, **F** goes back. **Esc** always starts over, and keys **1–4** jump straight to a working directory at any time.
 
 Come back after getting lost twice and `CHKDSK` will have saved your earlier lost addresses in `FOUND.000`, so you can return to them.
 
-The plain way out is always on top: "Error 404: there is no page at this address" with a **Go to the home page** button that works in a fresh tab with no history.
+The plain way out is always on top: "Error 404: there is no page at this address" with a **Go to the home page** button that works in a fresh tab with no history. When the address looks like a real page (`/about`, `/projetcs`), the top bar also asks "Looking for README?" before you play at all.
 
 | Wrong letter on a phone | Second visit: CHKDSK |
 |---|---|
@@ -36,8 +36,8 @@ Every missing page is a file that was deleted but not destroyed. Getting lost is
 
 ## Features
 
-- Real **HTTP 404** for every missing route, shallow or nested (also for `/404`).
-- Undelete by keyboard (type the letter) or by touch (on-screen keys, 44 px targets).
+- Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also for `/404`). Only `/404.html`, the page file itself, answers 200.
+- Undelete by keyboard (type the letter, or move through the on-screen keys with the arrow keys, Home and End) or by touch (44 px targets).
 - Nearest-route guess from the broken address (typo-tolerant, swapped letters count as one mistake).
 - 27 collectable lost files; progress is kept only in your own browser.
 - English, Hindi and Spanish, picked from your browser language, switchable at any time.
@@ -64,7 +64,7 @@ vercel.json                                  static hosting settings
 
 ### 404 routing
 
-The site is static on Vercel. A `404.html` at the output root is served for every path that has no file, **with status 404**. Clean URLs are off, so `/404` is a missing page too instead of an alias for `404.html`. All asset links are root-relative (`/assets/...`), so nested missing paths like `/a/b/c` load styles and scripts correctly.
+The site is static on Vercel. A `404.html` at the output root is served for every path that has no file, **with status 404**. Clean URLs are off, so `/404` is a missing page too instead of an alias for `404.html`, and there is no trailing-slash redirect, so `/ghost/` answers 404 directly. All asset links are root-relative (`/assets/...`), so nested missing paths like `/a/b/c` load styles and scripts correctly.
 
 The service worker only answers with its cached copy when the network fails. Online, the real server response (and its 404 status) is passed through unchanged.
 
@@ -95,10 +95,11 @@ node e2e/offline.cjs http://localhost:4040
 
 ## Checked
 
-- `curl -I` on the live host: `/ghost`, `/deep/lost/page`, `/404`, `/readme/x` → 404; `/`, `/readme`, `/programs`, `/letters` → 200.
+- `curl -I` on the live host: `/ghost`, `/ghost/`, `/deep/lost/page`, `/deep/lost/page/`, `/404`, `/readme/x`, `/.env` → 404; `/`, `/readme`, `/readme/`, `/programs`, `/letters` → 200.
 - axe-core: 0 violations on the 404 page and the home pages, at 1366 px and 360 px.
 - Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100.
 - No console errors besides the browser's own note that the document returned 404.
+- With JavaScript turned off, the page still explains the 404 and shows the home link; controls that need JavaScript are hidden.
 
 ## Credits
 
