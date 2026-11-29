@@ -320,7 +320,12 @@ function webglOk() {
   try {
     const c = document.createElement("canvas");
     const opts = { failIfMajorPerformanceCaveat: true };
-    return !!(c.getContext("webgl2", opts) || c.getContext("webgl", opts));
+    const gl = c.getContext("webgl2", opts) || c.getContext("webgl", opts);
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }

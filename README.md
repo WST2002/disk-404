@@ -2,7 +2,7 @@
 
 **A 404 page for the haX.baby 404 Hackathon (world: Haunted, "The Last Transmission").**
 
-Live site: https://haunted-404.vercel.app · Try a missing page: https://haunted-404.vercel.app/about-us
+Live site: https://lantern-house-404.vercel.app · Try a missing page: https://lantern-house-404.vercel.app/about-us
 
 ![The ghost of /about-us remembers its name and floats into the Study](docs/right-door.png)
 
@@ -100,6 +100,8 @@ node e2e/offline.cjs http://localhost:4040
 node e2e/responsive.cjs http://localhost:4040
 ```
 
+The checks expect the 3D hallway; on a machine without a GPU the page correctly falls back to the flat hallway, so run them with `ALLOW_FLAT=1`.
+
 To rebuild the three.js subset after changing which classes `world.js` uses: `npm install && npm run vendor`.
 
 ## Checked
@@ -108,7 +110,7 @@ To rebuild the three.js subset after changing which classes `world.js` uses: `np
 - Browser check: 64 checks pass (laptop 1366 px, phone 360 px, a fresh tab, reduced motion and a no-WebGL run), with no console errors besides the browser's own note that the document returned 404.
 - 15 screen sizes from 320 × 640 to 2560 × 1440 (portrait and landscape phones, tablets) × English, Hindi, Spanish: no sideways scroll, nothing cut off, every door at least 44 px wide.
 - axe-core: 0 violations on the 404 page (start, wrong letter, found; three languages; 1366 px and 360 px) and on the four rooms.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100, layout shift 0.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100, layout shift 0, with and without a GPU.
 
 ## Credits
 
