@@ -3,17 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404: page not found · DISK 404</title>
-<meta name="description" content="Error 404. This old computer lost the first letter of the page you asked for. Type it to undelete the page, or go home.">
+<title>404: page not found · Museum of Deleted Futures</title>
+<meta name="description" content="Error 404. This page was lost, and the Museum of Deleted Futures kept it without its first letter. Type the letter to bring it back, or go home.">
+<meta name="theme-color" content="#8fd6cc">
 <link rel="icon" href="/assets/disk.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/undelete.css">
 <script type="module" src="/assets/undelete.js"></script>
-<noscript><style>.undelete, .escape-tools, .clusters, .menu-buttons, .others { display: none !important; }</style></noscript>
+<script>/* A file name that starts with a digit needs the 0-9 keys before first paint, so nothing jumps. Same rule as toDosName in core.js. */
+(function () { var s = location.pathname.split("/").filter(Boolean).pop() || ""; try { s = decodeURIComponent(s); } catch (e) {} s = s.replace(/^\.+/, "").replace(/\.[a-z0-9]{1,5}$/i, "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^[0-9]/.test(s)) document.documentElement.classList.add("digits"); })();</script>
+<noscript><style>.undelete, .escape-tools, .others, .shelf, .menu-buttons { display: none !important; }</style></noscript>
 </head>
 <body>
-<a class="skip" href="#undelete" data-t="skip">Skip to the undelete prompt</a>
+<a class="skip" href="#first-char" data-t="skip">Skip to the missing letter</a>
 
 <header class="escape" data-tl="escapeLabel" aria-label="Page not found">
   <p class="escape-text" data-t="plain">Error 404: there is no page at this address.</p>
@@ -26,65 +30,82 @@
     <label class="lang"><span data-t="language">Language</span>
       <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
     </label>
-    <button class="btn small" type="button" id="sound" aria-pressed="false"><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state" data-t="off">off</span></span></button>
+    <button class="btn ghost" type="button" id="sound" aria-pressed="false"><span class="speaker" aria-hidden="true"></span><span><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state" data-t="off">off</span></span></span></button>
   </div>
 </header>
 <noscript><p class="nojs">Error 404. This address does not exist on this site. <a href="/">Go to the home page</a>.</p></noscript>
 
-<div class="monitor">
-  <main id="main" class="screen terminal" aria-labelledby="explain-title">
-    <p class="boot-line"><span id="t-boot" class="dim" data-t="boot">PAGE-DOS 4.04 · amber monitor · 640K OK</span> <span class="led" id="led" aria-hidden="true"></span></p>
-    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-cd">CD</span></p>
-    <p class="line warn" data-t="invalid">File not found. The page you asked for is not on this disk any more.</p>
-    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-undelete">UNDELETE</span></p>
-    <p class="line dim" data-t="scanning">Reading the directory... found 27 deleted files.</p>
-    <section id="chkdsk" class="chkdsk" hidden aria-labelledby="chkdsk-title">
-      <p class="line"><span class="ps">C:\&gt;</span> CHKDSK /F</p>
-      <h2 id="chkdsk-title" class="line ok"></h2>
-      <ul id="chkdsk-list" class="chkdsk-list"></ul>
-    </section>
+<div class="hall">
+<main id="main" aria-labelledby="museum-title">
+  <hgroup class="sign">
+    <h1 id="museum-title" data-t="museum">The Museum of Deleted Futures</h1>
+    <p data-t="hall">Hall 404 · lost pages, kept with care</p>
+  </hgroup>
 
-    <section class="explain" aria-labelledby="explain-title">
-      <h1 id="explain-title" class="sr-only" data-t="explainTitle">What happened</h1>
-      <p data-t="explain">Old disks never really erase a file. They only forget the first letter of its name. Type the letter you think it was, and this computer will try to bring the page back.</p>
-    </section>
-
-    <table class="dir-table">
-      <caption class="sr-only" data-t="listHead">Deleted file</caption>
-      <tbody>
-        <tr><td id="file-masked">?AGE</td><td>HTM</td><td id="file-size">4,040</td><td>11-29-91</td><td>5:17p</td></tr>
-      </tbody>
-    </table>
-    <p class="others" data-t="others">+ 26 more deleted files on this disk. Any other letter brings one of them back.</p>
-
-    <div class="clusters" aria-hidden="true" id="clusters"></div>
-
-    <form id="undelete" class="undelete" autocomplete="off" novalidate>
-      <label for="first-char" id="prompt-label" class="prompt-label">Type the first character for ?AGE.HTM:</label>
-      <span class="input-wrap"><input id="first-char" name="first-char" placeholder=" " maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
-      <p id="hint" class="dim hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
-      <fieldset class="keypad">
-        <legend class="sr-only" data-t="keypadLabel">Pick a character</legend>
-        <div id="keys" class="keys"><button type="button" data-key="A">A</button><button type="button" data-key="B">B</button><button type="button" data-key="C">C</button><button type="button" data-key="D">D</button><button type="button" data-key="E">E</button><button type="button" data-key="F">F</button><button type="button" data-key="G">G</button><button type="button" data-key="H">H</button><button type="button" data-key="I">I</button><button type="button" data-key="J">J</button><button type="button" data-key="K">K</button><button type="button" data-key="L">L</button><button type="button" data-key="M">M</button><button type="button" data-key="N">N</button><button type="button" data-key="O">O</button><button type="button" data-key="P">P</button><button type="button" data-key="Q">Q</button><button type="button" data-key="R">R</button><button type="button" data-key="S">S</button><button type="button" data-key="T">T</button><button type="button" data-key="U">U</button><button type="button" data-key="V">V</button><button type="button" data-key="W">W</button><button type="button" data-key="X">X</button><button type="button" data-key="Y">Y</button><button type="button" data-key="Z">Z</button></div>
-      </fieldset>
-    </form>
-
-    <div id="out" class="out" aria-live="polite"></div>
-
-    <section id="menu" class="menu" aria-labelledby="menu-title">
-      <h2 id="menu-title" data-t="menuTitle">Abort, Retry, Fail?</h2>
-      <div class="menu-buttons">
-        <a class="btn" href="/" id="abort"><kbd>A</kbd> <span data-t="abort">Abort: go home</span></a>
-        <button class="btn" type="button" id="retry"><kbd>R</kbd> <span data-t="retry">Retry: try a letter again</span></button>
-        <button class="btn" type="button" id="fail"><kbd>F</kbd> <span data-t="fail">Fail: go back</span></button>
+  <div class="stage">
+    <div class="guide">
+      <div id="dot" class="dot"><svg class="dot-art" viewBox="0 0 20 25" width="140" height="175" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="8" y="0" width="4" height="1" fill="#1d1a2f"/><rect x="7" y="1" width="1" height="1" fill="#1d1a2f"/><rect x="8" y="1" width="2" height="1" fill="#b49cf0"/><rect x="10" y="1" width="2" height="1" fill="#7a5cc4"/><rect x="12" y="1" width="1" height="1" fill="#1d1a2f"/><rect x="7" y="2" width="1" height="1" fill="#1d1a2f"/><rect x="8" y="2" width="4" height="1" fill="#7a5cc4"/><rect x="12" y="2" width="1" height="1" fill="#1d1a2f"/><rect x="4" y="3" width="12" height="1" fill="#1d1a2f"/><rect x="3" y="4" width="1" height="1" fill="#1d1a2f"/><rect x="4" y="4" width="12" height="1" fill="#7a5cc4"/><rect x="16" y="4" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="5" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="5" width="2" height="1" fill="#7a5cc4"/><rect x="5" y="5" width="1" height="1" fill="#b49cf0"/><rect x="6" y="5" width="11" height="1" fill="#7a5cc4"/><rect x="17" y="5" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="6" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="6" width="14" height="1" fill="#7a5cc4"/><rect x="17" y="6" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="7" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="7" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="7" width="12" height="1" fill="#f4bf95"/><rect x="16" y="7" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="7" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="8" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="8" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="8" width="1" height="1" fill="#f4bf95"/><rect x="5" y="8" width="10" height="1" fill="#1d1a2f"/><rect x="15" y="8" width="1" height="1" fill="#f4bf95"/><rect x="16" y="8" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="8" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="9" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="9" width="1" height="1" fill="#f4bf95"/><rect x="5" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="6" y="9" width="1" height="1" fill="#ffffff"/><rect x="7" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="8" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="9" y="9" width="2" height="1" fill="#f4bf95"/><rect x="11" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="12" y="9" width="1" height="1" fill="#ffffff"/><rect x="13" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="14" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="15" y="9" width="1" height="1" fill="#f4bf95"/><rect x="16" y="9" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="9" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="10" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="10" width="1" height="1" fill="#f4bf95"/><rect x="5" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="6" y="10" width="2" height="1" fill="#ffffff"/><rect x="8" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="9" y="10" width="2" height="1" fill="#f4bf95"/><rect x="11" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="12" y="10" width="2" height="1" fill="#ffffff"/><rect x="14" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="15" y="10" width="1" height="1" fill="#f4bf95"/><rect x="16" y="10" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="10" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="11" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="11" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="11" width="1" height="1" fill="#f4bf95"/><rect x="5" y="11" width="4" height="1" fill="#1d1a2f"/><rect x="9" y="11" width="2" height="1" fill="#f4bf95"/><rect x="11" y="11" width="4" height="1" fill="#1d1a2f"/><rect x="15" y="11" width="1" height="1" fill="#f4bf95"/><rect x="16" y="11" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="11" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="12" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="12" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="12" width="1" height="1" fill="#f4bf95"/><rect x="5" y="12" width="1" height="1" fill="#ff7aa8"/><rect x="6" y="12" width="8" height="1" fill="#f4bf95"/><rect x="14" y="12" width="1" height="1" fill="#ff7aa8"/><rect x="15" y="12" width="1" height="1" fill="#f4bf95"/><rect x="16" y="12" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="12" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="13" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="13" width="1" height="1" fill="#7a5cc4"/><rect x="4" y="13" width="4" height="1" fill="#f4bf95"/><rect x="8" y="13" width="4" height="1" fill="#c2456e" class="mouth"/><rect x="12" y="13" width="4" height="1" fill="#f4bf95"/><rect x="16" y="13" width="1" height="1" fill="#7a5cc4"/><rect x="17" y="13" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="14" width="1" height="1" fill="#1d1a2f"/><rect x="4" y="14" width="12" height="1" fill="#f4bf95"/><rect x="16" y="14" width="1" height="1" fill="#1d1a2f"/><rect x="4" y="15" width="3" height="1" fill="#1d1a2f"/><rect x="7" y="15" width="6" height="1" fill="#f4bf95"/><rect x="13" y="15" width="3" height="1" fill="#1d1a2f"/><rect x="3" y="16" width="1" height="1" fill="#1d1a2f"/><rect x="4" y="16" width="4" height="1" fill="#1f9e8f"/><rect x="8" y="16" width="4" height="1" fill="#ff7aa8"/><rect x="12" y="16" width="4" height="1" fill="#1f9e8f"/><rect x="16" y="16" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="17" width="1" height="1" fill="#1d1a2f"/><rect x="3" y="17" width="4" height="1" fill="#1f9e8f"/><rect x="7" y="17" width="1" height="1" fill="#127066"/><rect x="8" y="17" width="4" height="1" fill="#ff7aa8"/><rect x="12" y="17" width="1" height="1" fill="#127066"/><rect x="13" y="17" width="4" height="1" fill="#1f9e8f"/><rect x="17" y="17" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="18" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="18" width="5" height="1" fill="#1f9e8f"/><rect x="7" y="18" width="1" height="1" fill="#127066"/><rect x="8" y="18" width="1" height="1" fill="#ff7aa8"/><rect x="9" y="18" width="1" height="1" fill="#ffd23f"/><rect x="10" y="18" width="2" height="1" fill="#ff7aa8"/><rect x="12" y="18" width="1" height="1" fill="#127066"/><rect x="13" y="18" width="5" height="1" fill="#1f9e8f"/><rect x="18" y="18" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="19" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="19" width="1" height="1" fill="#1f9e8f"/><rect x="3" y="19" width="1" height="1" fill="#f4bf95"/><rect x="4" y="19" width="12" height="1" fill="#ff5c93"/><rect x="16" y="19" width="1" height="1" fill="#f4bf95"/><rect x="17" y="19" width="1" height="1" fill="#1f9e8f"/><rect x="18" y="19" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="20" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="20" width="1" height="1" fill="#1f9e8f"/><rect x="3" y="20" width="1" height="1" fill="#f4bf95"/><rect x="4" y="20" width="2" height="1" fill="#ff5c93"/><rect x="6" y="20" width="6" height="1" fill="#c9ccd6"/><rect x="12" y="20" width="4" height="1" fill="#ff5c93"/><rect x="16" y="20" width="1" height="1" fill="#f4bf95"/><rect x="17" y="20" width="1" height="1" fill="#1f9e8f"/><rect x="18" y="20" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="21" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="21" width="2" height="1" fill="#1f9e8f"/><rect x="4" y="21" width="2" height="1" fill="#ff5c93"/><rect x="6" y="21" width="6" height="1" fill="#c9ccd6"/><rect x="12" y="21" width="4" height="1" fill="#ff5c93"/><rect x="16" y="21" width="2" height="1" fill="#1f9e8f"/><rect x="18" y="21" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="22" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="22" width="2" height="1" fill="#1f9e8f"/><rect x="4" y="22" width="2" height="1" fill="#ff5c93"/><rect x="6" y="22" width="8" height="1" fill="#ffffff"/><rect x="14" y="22" width="2" height="1" fill="#ff5c93"/><rect x="16" y="22" width="2" height="1" fill="#1f9e8f"/><rect x="18" y="22" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="23" width="1" height="1" fill="#1d1a2f"/><rect x="2" y="23" width="2" height="1" fill="#1f9e8f"/><rect x="4" y="23" width="2" height="1" fill="#ff5c93"/><rect x="6" y="23" width="8" height="1" fill="#ffffff"/><rect x="14" y="23" width="2" height="1" fill="#ff5c93"/><rect x="16" y="23" width="2" height="1" fill="#1f9e8f"/><rect x="18" y="23" width="1" height="1" fill="#1d1a2f"/><rect x="1" y="24" width="18" height="1" fill="#1d1a2f"/><rect class="lid" x="6" y="9" width="2" height="2" fill="#f4bf95"/><rect class="lid" x="12" y="9" width="2" height="2" fill="#f4bf95"/></svg></div>
+      <div class="bubble">
+        <p class="who" data-t="who">Dot, night archivist</p>
+        <p id="say" data-t="explain">Oh! Another damaged file came in. Old disks never really erase a file. They only forget the first letter of its name. Type the letter you think it was, and I will bring your page back.</p>
       </div>
-      <p class="dim" data-t="jumpTitle">Working directories (press 1 to 4):</p>
-      <ol id="jumps" class="jumps"></ol>
-      <p id="collected" class="dim"></p>
-    </section>
+    </div>
 
-  </main>
-  <footer class="site"><a href="/">DISK 404</a> · <a href="/readme">README</a> · <a href="/programs">PROGRAMS</a> · <a href="/letters">LETTERS</a></footer>
+    <figure class="exhibit">
+      <div id="floppy" class="floppy">
+        <span class="shutter" aria-hidden="true"></span>
+        <span class="notch" aria-hidden="true"></span>
+        <span class="stamp" aria-hidden="true" data-t="stamp">Restored</span>
+        <p class="label"><span id="file-masked" class="fname">?AGE</span><span class="ext">.HTM</span></p>
+      </div>
+      <figcaption class="plaque">
+        <strong data-t="exhibitNo">Exhibit 404</strong>
+        <dl>
+          <div><dt data-t="foundIn">Found in</dt><dd id="file-dir">C:\</dd></div>
+          <div><dt data-t="size">Size</dt><dd><span id="file-size">4,040</span> <span data-t="bytes">bytes</span></dd></div>
+          <div><dt data-t="deleted">Deleted</dt><dd data-t="deletedWhen">29 Nov 1991, 5:17 pm</dd></div>
+        </dl>
+      </figcaption>
+    </figure>
+
+    <form id="undelete" class="undelete card" autocomplete="off" novalidate>
+      <label for="first-char" id="prompt-label" class="prompt-label">Type the first letter of <span class="nowrap">?AGE.HTM</span>:</label>
+      <span class="input-wrap"><input id="first-char" name="first-char" placeholder=" " maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
+      <p id="hint" class="hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
+      <fieldset class="keypad">
+        <legend class="sr-only" data-t="keypadLabel">Pick a letter</legend>
+        <div id="keys" class="keys"><button type="button" data-key="A">A</button><button type="button" data-key="B">B</button><button type="button" data-key="C">C</button><button type="button" data-key="D">D</button><button type="button" data-key="E">E</button><button type="button" data-key="F">F</button><button type="button" data-key="G">G</button><button type="button" data-key="H">H</button><button type="button" data-key="I">I</button><button type="button" data-key="J">J</button><button type="button" data-key="K">K</button><button type="button" data-key="L">L</button><button type="button" data-key="M">M</button><button type="button" data-key="N">N</button><button type="button" data-key="O">O</button><button type="button" data-key="P">P</button><button type="button" data-key="Q">Q</button><button type="button" data-key="R">R</button><button type="button" data-key="S">S</button><button type="button" data-key="T">T</button><button type="button" data-key="U">U</button><button type="button" data-key="V">V</button><button type="button" data-key="W">W</button><button type="button" data-key="X">X</button><button type="button" data-key="Y">Y</button><button type="button" data-key="Z">Z</button><button type="button" class="digit" data-key="0">0</button><button type="button" class="digit" data-key="1">1</button><button type="button" class="digit" data-key="2">2</button><button type="button" class="digit" data-key="3">3</button><button type="button" class="digit" data-key="4">4</button><button type="button" class="digit" data-key="5">5</button><button type="button" class="digit" data-key="6">6</button><button type="button" class="digit" data-key="7">7</button><button type="button" class="digit" data-key="8">8</button><button type="button" class="digit" data-key="9">9</button></div>
+      </fieldset>
+      <p class="others" data-t="others">26 other lost files share this drawer. Any other letter brings one of them back.</p>
+    </form>
+  </div>
+
+
+  <div id="out" class="out" aria-live="polite"></div>
+
+  <section id="shelf" class="shelf card" aria-labelledby="shelf-title">
+    <h2 id="shelf-title" data-t="shelfTitle">Collection shelf</h2>
+    <p id="collected">Lost files recovered so far: 0 of 27</p>
+    <ol id="shelf-list" class="shelf-list" aria-hidden="true"><li>A</li><li>B</li><li>C</li><li>D</li><li>E</li><li>F</li><li>G</li><li>H</li><li>I</li><li>J</li><li>K</li><li>L</li><li>M</li><li>N</li><li>O</li><li>P</li><li>Q</li><li>R</li><li>S</li><li>T</li><li>U</li><li>V</li><li>W</li><li>X</li><li>Y</li><li>Z</li><li>?</li></ol>
+  </section>
+
+  <section id="menu" class="menu card" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-t="menuTitle">Abort, Retry, Fail?</h2>
+    <div class="menu-buttons">
+      <a class="btn" href="/" id="abort"><kbd>A</kbd> <span data-t="abort">Abort: go home</span></a>
+      <button class="btn" type="button" id="retry"><kbd>R</kbd> <span data-t="retry">Retry: try a letter again</span></button>
+      <button class="btn" type="button" id="fail"><kbd>F</kbd> <span data-t="fail">Fail: go back</span></button>
+    </div>
+    <p class="jump-title" data-t="jumpTitle">Open galleries (press 1 to 4 at any time):</p>
+    <ol id="jumps" class="jumps"><li><a href="/">HOME · the museum lobby</a></li><li><a href="/readme">README · about the museum</a></li><li><a href="/programs">PROGRAMS · machines that still run</a></li><li><a href="/letters">LETTERS · notes from visitors</a></li></ol>
+  </section>
+
+  <section id="chkdsk" class="visits card" hidden aria-labelledby="chkdsk-title">
+    <h2 id="chkdsk-title"></h2>
+    <ul id="chkdsk-list" class="visits-list"></ul>
+  </section>
+</main>
 </div>
+<footer class="site"><a href="/">HOME</a> · <a href="/readme">README</a> · <a href="/programs">PROGRAMS</a> · <a href="/letters">LETTERS</a></footer>
 </body>
 </html>

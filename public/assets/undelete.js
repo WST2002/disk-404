@@ -2,10 +2,12 @@ import { parsePath, guessRoute, normaliseKey, fakeSize, ROUTES } from "/assets/c
 import { TEXT, ROUTE_NAMES, LOST_FILES } from "/assets/strings.js";
 
 const ALL_KEYS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "?"];
-const STORE_LANG = "disk404.lang";
-const STORE_FOUND = "disk404.found";
-const STORE_LOST = "disk404.lost";
+const STORE_LANG = "museum404.lang";
+const STORE_FOUND = "museum404.found";
+const STORE_LOST = "museum404.lost";
 const MAX_LOST = 5;
+const SHELF_COLOURS = ["#ffd23f", "#ff9fbf", "#8fd6cc", "#c9b6ff", "#ffb07a"];
+const CONFETTI = ["#ffd23f", "#ff5c93", "#1f9e8f", "#5b3fa8"];
 
 const $ = (id) => document.getElementById(id);
 const file = parsePath(location.pathname);
@@ -21,7 +23,7 @@ function sameSiteReferrer() {
 let lang = pickLang();
 let wrongTries = 0;
 let lastResult = null;
-let found = loadFound();
+const found = loadFound();
 const earlierLost = rememberLost();
 let audio = null;
 let soundOn = false;
@@ -54,18 +56,6 @@ function rememberLost() {
   return list.filter((p) => p !== here);
 }
 
-function renderChkdsk() {
-  const box = $("chkdsk");
-  if (!earlierLost.length) return;
-  box.hidden = false;
-  $("chkdsk-title").textContent = t("chkdsk", { count: earlierLost.length });
-  $("chkdsk-list").replaceChildren(...earlierLost.map((path, i) => {
-    const num = String(i + 1).padStart(4, "0");
-    const [before, after = ""] = t("chkdskItem", { num, path: "|LINK|" }).split("|LINK|");
-    return el("li", {}, before, el("a", { href: path }, path), after);
-  }));
-}
-
 function t(key, vars = {}) {
   const s = TEXT[lang][key] ?? TEXT.en[key];
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
@@ -81,43 +71,63 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// Splits a translated sentence around one placeholder and puts a node there.
+function textWith(key, varName, node, vars = {}) {
+  const [before, after = ""] = t(key, { ...vars, [varName]: "|SLOT|" }).split("|SLOT|");
+  return el("span", {}, before, node, after);
+}
+
+function restart(node, className) {
+  node.classList.remove(className);
+  void node.offsetWidth;
+  node.classList.add(className);
+}
+
 /* ---------- sound (silent until the visitor turns it on) ---------- */
 
-function tone(freq, start, dur, type = "square", gain = 0.04) {
-  const ctx = audio;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
+function tone(freq, start, dur, type = "triangle", gain = 0.05) {
+  const osc = audio.createOscillator();
+  const g = audio.createGain();
+  const at = audio.currentTime + start;
   osc.type = type;
   osc.frequency.value = freq;
-  g.gain.setValueAtTime(gain, ctx.currentTime + start);
-  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
-  osc.connect(g).connect(ctx.destination);
-  osc.start(ctx.currentTime + start);
-  osc.stop(ctx.currentTime + start + dur + 0.02);
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g).connect(audio.destination);
+  osc.start(at);
+  osc.stop(at + dur + 0.02);
 }
 
-function seek(count = 5) {
-  const ctx = audio;
-  for (let i = 0; i < count; i++) {
-    const len = Math.floor(ctx.sampleRate * 0.03);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / len) ** 3;
-    const src = ctx.createBufferSource();
-    const g = ctx.createGain();
-    g.gain.value = 0.25;
-    src.buffer = buf;
-    src.connect(g).connect(ctx.destination);
-    src.start(ctx.currentTime + i * 0.09);
-  }
+// A soft, warm hiss: filtered noise, never a buzzer.
+function hiss(start, dur) {
+  const len = Math.floor(audio.sampleRate * dur);
+  const buf = audio.createBuffer(1, len, audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * Math.sin((Math.PI * j) / len);
+  const src = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const g = audio.createGain();
+  filter.type = "lowpass";
+  filter.frequency.value = 1400;
+  g.gain.value = 0.12;
+  src.buffer = buf;
+  src.connect(filter).connect(g).connect(audio.destination);
+  src.start(audio.currentTime + start);
 }
 
-function play(kind) {
+function keyClicks(count) {
+  for (let i = 0; i < count; i++) tone(1800 + (i % 3) * 120, i * 0.09, 0.025, "square", 0.025);
+}
+
+function play(kind, count = 0) {
   if (!soundOn || !audio) return;
-  if (kind === "seek") seek();
-  if (kind === "wrong") { seek(3); tone(220, 0.3, 0.18); }
-  if (kind === "found") { seek(4); tone(523, 0.4, 0.12); tone(659, 0.52, 0.12); tone(784, 0.64, 0.25); }
-  if (kind === "secret") { tone(784, 0, 0.1, "triangle"); tone(1047, 0.12, 0.3, "triangle"); }
+  if (kind === "on") { tone(523, 0, 0.1); tone(784, 0.1, 0.16); }
+  if (kind === "wrong") { keyClicks(count); hiss(count * 0.09, 0.35); tone(392, count * 0.09 + 0.2, 0.25); }
+  if (kind === "found") {
+    keyClicks(count);
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, count * 0.09 + 0.1 + i * 0.11, 0.3));
+  }
+  if (kind === "secret") { tone(784, 0, 0.12); tone(1047, 0.14, 0.18); tone(1319, 0.3, 0.4); }
 }
 
 function toggleSound() {
@@ -130,37 +140,68 @@ function toggleSound() {
   $("sound").setAttribute("aria-pressed", String(soundOn));
   $("sound-state").textContent = t(soundOn ? "on" : "off");
   $("sound-state").dataset.t = soundOn ? "on" : "off";
-  if (soundOn) play("seek");
-}
-
-/* ---------- cluster map ---------- */
-
-function buildClusters() {
-  const box = $("clusters");
-  let seed = 0;
-  for (const ch of file.fileName) seed = (seed * 33 + ch.charCodeAt(0)) % 2147483647;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const start = 18 + Math.floor(rand() * 20);
-  for (let i = 0; i < 64; i++) {
-    const cell = el("i");
-    if (i >= start && i < start + 6) cell.className = "lost";
-    else if (rand() < 0.45) cell.className = "used";
-    box.append(cell);
-  }
-}
-
-function markClusters(state) {
-  document.querySelectorAll("#clusters i.lost, #clusters i.found, #clusters i.other").forEach((cell, i) => {
-    const apply = () => { cell.className = state === "reset" ? "lost" : state === "found" ? "lost found" : "lost other"; };
-    if (reducedMotion || state === "reset") apply();
-    else setTimeout(apply, 90 * i);
-  });
+  play("on");
 }
 
 /* ---------- rendering ---------- */
 
 function routeLink(route) {
-  return el("a", { href: route.path }, `${route.dos}  (${ROUTE_NAMES[lang][route.path]})`);
+  return el("a", { href: route.path }, ROUTE_NAMES[lang][route.path]);
+}
+
+function shownName() {
+  const kind = lastResult?.kind;
+  if (kind === "found" || kind === "other") return (lastResult.char + file.fileName.slice(1)).slice(0, 8);
+  return file.masked;
+}
+
+function renderFileName(animate = false) {
+  const kind = lastResult?.kind === "found" || lastResult?.kind === "other" ? lastResult.kind : "lost";
+  $("file-masked").replaceChildren(...[...shownName()].map((ch, i) => {
+    const span = el("span", { class: i === 0 ? `ch first ${kind}` : "ch" }, ch);
+    if (animate && !reducedMotion) {
+      span.style.setProperty("--i", String(i));
+      span.classList.add("assemble");
+    }
+    return span;
+  }));
+}
+
+// On arrival the real first letter is shown for a moment, then glitches away and leaves "?".
+function eraseFirstLetter() {
+  if (reducedMotion) return;
+  const first = document.querySelector("#file-masked .first");
+  first.dataset.ghost = file.firstChar;
+  first.classList.add("erasing");
+  first.addEventListener("animationend", () => first.classList.remove("erasing"), { once: true });
+}
+
+function renderShelf(newKey = null) {
+  $("collected").textContent = found.size >= ALL_KEYS.length ? t("allFound") : t("collected", { count: found.size });
+  $("shelf-list").replaceChildren(...ALL_KEYS.map((k, i) => {
+    const li = el("li", {}, k);
+    if (found.has(k)) {
+      li.classList.add("got");
+      li.style.setProperty("--c", SHELF_COLOURS[i % SHELF_COLOURS.length]);
+      if (k === newKey && !reducedMotion) li.classList.add("new");
+    }
+    return li;
+  }));
+  document.querySelectorAll("#keys button").forEach((b) => b.classList.toggle("seen", found.has(b.dataset.key)));
+}
+
+function renderVisits() {
+  if (!earlierLost.length) return;
+  $("chkdsk").hidden = false;
+  $("chkdsk-title").textContent = t("chkdsk", { count: earlierLost.length });
+  $("chkdsk-list").replaceChildren(...earlierLost.map((path, i) =>
+    el("li", {}, textWith("chkdskItem", "path", el("a", { href: path }, path), { num: String(i + 1).padStart(3, "0") }))));
+}
+
+function renderSay() {
+  const kind = lastResult?.kind;
+  const key = kind === "found" ? "reactFound" : kind === "secret" ? "reactSecret" : kind === "other" ? "reactWrong" : "explain";
+  $("say").textContent = found.size >= ALL_KEYS.length && kind ? t("allFound") : t(key);
 }
 
 function renderStatic() {
@@ -168,9 +209,7 @@ function renderStatic() {
   document.title = t("docTitle", { masked: file.masked });
   document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
   document.querySelectorAll("[data-tl]").forEach((node) => { node.setAttribute("aria-label", t(node.dataset.tl)); });
-  $("cmd-cd").textContent = t("cd", { path: file.fullPath });
-  $("cmd-undelete").textContent = t("undeleteCmd", { dir: file.directory });
-  renderFileName();
+  $("file-dir").textContent = file.directory;
   $("file-size").textContent = fakeSize(file.fileName);
   const [before, after = ""] = t("prompt", { masked: "|NAME|" }).split("|NAME|.HTM");
   $("prompt-label").replaceChildren(before, el("span", { class: "nowrap" }, `${file.masked}.HTM`), after);
@@ -178,75 +217,63 @@ function renderStatic() {
 
   const top = $("guess");
   top.hidden = !guess.confident;
-  if (guess.confident) top.replaceChildren(textWithLink("guessTop", guess.route));
+  if (guess.confident) top.replaceChildren(textWith("guessTop", "route", routeLink(guess.route)));
 
-  const jumps = $("jumps");
-  jumps.replaceChildren(...ROUTES.map((r) => el("li", {}, routeLink(r))));
-  renderCollected();
-  renderChkdsk();
+  $("jumps").replaceChildren(...ROUTES.map((r) => el("li", {}, routeLink(r))));
+  renderSay();
+  renderShelf();
+  renderVisits();
   if (lastResult) renderResult(lastResult, false);
 }
 
-function renderFileName() {
-  const cell = $("file-masked");
-  const kind = lastResult?.kind;
-  if (kind === "found" || kind === "other") {
-    const letter = el("span", { class: kind === "found" ? "ok" : "other-letter" }, lastResult.char);
-    cell.replaceChildren(letter, (lastResult.char + file.fileName.slice(1)).slice(1, 8));
-  } else {
-    cell.textContent = file.masked;
+function confetti() {
+  const box = el("div", { class: "confetti", "aria-hidden": "true" });
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * Math.PI * 2;
+    const dist = 120 + (i % 3) * 60;
+    const bit = el("i");
+    bit.style.setProperty("--x", `${Math.round(Math.cos(angle) * dist)}px`);
+    bit.style.setProperty("--y", `${Math.round(Math.sin(angle) * dist * 0.6)}px`);
+    bit.style.setProperty("--c", CONFETTI[i % CONFETTI.length]);
+    box.append(bit);
   }
-}
-
-function driveLight() {
-  const led = $("led");
-  led.classList.remove("reading");
-  void led.offsetWidth;
-  led.classList.add("reading");
-}
-
-function renderCollected() {
-  const node = $("collected");
-  node.textContent = found.size >= ALL_KEYS.length ? t("allFound") : t("collected", { count: found.size });
-  document.querySelectorAll("#keys button").forEach((b) => b.classList.toggle("seen", found.has(b.dataset.key)));
+  return box;
 }
 
 function renderResult(result, announce = true) {
   const out = $("out");
-  const box = el("div", { class: result.kind === "found" ? "file found" : "file" });
+  let box;
 
   if (result.kind === "found") {
-    box.append(
-      el("p", { class: "ok" }, t("restored", { name: file.fileName })),
+    const name = el("strong", {}, ROUTE_NAMES[lang][guess.route.path]);
+    box = el("div", { class: "file found" },
+      el("p", { class: "title" }, t("restored", { name: file.fileName })),
       el("p", {}, t("yourFile")),
-      el("p", { class: "moved" }, guess.confident
-        ? textWithLink("movedTo", guess.route)
-        : textWithLink("movedHome", guess.route)),
-      el("p", { class: "dim" }, t("afterWin")),
+      el("div", { class: "moved" },
+        el("p", {}, textWith(guess.confident ? "movedTo" : "movedHome", "route", name)),
+        el("a", { class: "btn go", id: "go-there", href: guess.route.path }, `${t("goThere")} →`)),
+      el("p", { class: "muted" }, t("afterWin")),
     );
+    if (announce && !reducedMotion) box.append(confetti());
   } else if (result.kind === "secret") {
-    box.append(el("p", { class: "ok" }, t("secretTitle")), el("p", {}, t("secret")));
+    box = el("div", { class: "file secret" },
+      el("p", { class: "title" }, t("secretTitle")),
+      el("p", { class: "story" }, t("secret")),
+    );
   } else {
     const name = (result.char + file.fileName.slice(1)).slice(0, 8);
     const key = /[A-Z]/.test(result.char) ? result.char : "#";
-    box.append(
-      el("p", {}, t("notYours", { name })),
-      el("p", { class: "dim" }, `TYPE ${name}.HTM`),
-      el("p", {}, LOST_FILES[lang][key]),
-      el("p", {}, t("tryAgain")),
+    box = el("div", { class: "file" },
+      el("p", { class: "title" }, t("notYours", { name })),
+      el("span", { class: "tag", "aria-hidden": "true" }, `${name}.HTM`),
+      el("p", { class: "story" }, LOST_FILES[lang][key]),
+      el("p", { class: "muted" }, t("tryAgain")),
     );
   }
 
   if (!announce) out.removeAttribute("aria-live");
   out.replaceChildren(box);
   if (!announce) out.setAttribute("aria-live", "polite");
-}
-
-function textWithLink(key, route) {
-  const span = el("span");
-  const [before, after = ""] = t(key, { route: "|LINK|" }).split("|LINK|");
-  span.append(before, routeLink(route), after);
-  return span;
 }
 
 /* ---------- the undelete itself ---------- */
@@ -262,6 +289,7 @@ function attempt(rawKey) {
   else if (char === file.firstChar) kind = "found";
   else kind = "other";
 
+  const isNew = ALL_KEYS.includes(char) && !found.has(char);
   if (ALL_KEYS.includes(char)) {
     found.add(char);
     write(STORE_FOUND, [...found].join(""));
@@ -272,18 +300,18 @@ function attempt(rawKey) {
 
   lastResult = { kind, char };
   renderResult(lastResult);
-  renderCollected();
-  markClusters(kind === "found" ? "found" : kind === "secret" ? "reset" : "other");
-  renderFileName();
-  driveLight();
-  play(kind === "found" ? "found" : kind === "secret" ? "secret" : "wrong");
+  renderShelf(isNew ? char : null);
+  renderFileName(kind !== "secret");
+  renderSay();
+  if (!reducedMotion) restart($("dot"), kind === "other" ? "tilt" : "hop");
+  play(kind, kind === "secret" ? 0 : shownName().length);
 
   $("menu").classList.toggle("armed", kind === "found");
+  $("floppy").classList.toggle("restored", kind === "found");
   if (kind === "found") {
-    $("menu-title").setAttribute("tabindex", "-1");
-    $("menu-title").focus({ preventScroll: reducedMotion });
-    $("menu-title").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    $("go-there").focus({ preventScroll: true });
   }
+  $("out").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
 }
 
 function retry() {
@@ -293,8 +321,9 @@ function retry() {
   $("hint").hidden = true;
   $("undelete").classList.remove("used");
   $("menu").classList.remove("armed");
-  markClusters("reset");
+  $("floppy").classList.remove("restored");
   renderFileName();
+  renderSay();
   $("first-char").focus();
 }
 
@@ -306,8 +335,7 @@ function goBack() {
 // The keypad is one Tab stop; arrow keys, Home and End move inside it (roving tabindex).
 function buildKeys() {
   const box = $("keys");
-  if (digitName) for (const d of "0123456789") box.append(el("button", { type: "button", "data-key": d }, d));
-  const buttons = [...box.querySelectorAll("button")];
+  const buttons = [...box.querySelectorAll("button")].filter((b) => digitName || !b.classList.contains("digit"));
   buttons.forEach((b, i) => {
     b.tabIndex = i === 0 ? 0 : -1;
     b.addEventListener("click", () => attempt(b.dataset.key));
@@ -368,21 +396,12 @@ function wire() {
   });
 }
 
-function bootReveal() {
-  if (reducedMotion) return;
-  [...$("main").children].forEach((node, i) => {
-    node.style.setProperty("--i", String(i));
-    node.classList.add("boot");
-  });
-  driveLight();
-}
-
-bootReveal();
-buildClusters();
 buildKeys();
 buildLangPicker();
 wire();
 renderStatic();
+renderFileName();
+eraseFirstLetter();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => { /* offline copy is optional */ });
