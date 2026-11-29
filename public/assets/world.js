@@ -6,8 +6,8 @@ import { ghostShape, ghostLetters, ghostRadius } from "/assets/core.js";
 const DOOR_W = 0.92;
 const DOOR_H = 1.95;
 const DOOR_Z = -2;
-const LIGHT_Z = 0.55;
-const GHOST_Z = 0.15;
+const LIGHT_Z = 0.95;
+const GHOST_Z = 0.6;
 const TILTS = [0.035, -0.025, 0.03, -0.04];
 const LIFTS = [0.02, -0.03, 0.04, 0];
 
@@ -404,7 +404,7 @@ export function createWorld(canvas, opts) {
     });
     const half = ((n - 1) / 2) * spacing + DOOR_W / 2;
     state.halfX = half;
-    ghost.scale.setScalar(aspect < 1 ? 1.25 : aspect > 1.9 ? 0.8 : 1);
+    ghost.scale.setScalar(aspect < 1 ? 1.2 : aspect > 2.8 ? 0.95 : 1.1);
     const wallX = half + 1.1;
     backWall.scale.set(wallX * 2, 4.6, 1);
     backWall.position.set(0, 2.3, DOOR_Z - 0.03);

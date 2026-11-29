@@ -120,10 +120,12 @@ body.house { --talk-overlay: 0; }
 }
 .plate {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   top: 30%;
-  transform: translateX(-50%);
-  max-width: 96%;
+  width: max-content;
+  max-width: 94%;
+  margin-inline: auto;
   padding: 2px 6px;
   border-radius: 4px;
   background: linear-gradient(#e8c27a, #b8873e);
@@ -133,7 +135,6 @@ body.house { --talk-overlay: 0; }
   line-height: 1.15;
   text-align: center;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-  overflow-wrap: anywhere;
 }
 .door:hover { box-shadow: 0 0 0 1px #000, 0 0 26px rgba(255, 190, 110, 0.45); }
 .door:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
@@ -155,7 +156,7 @@ body.house { --talk-overlay: 0; }
 }
 .three .door::after { display: none; }
 .three .door.open { background: transparent; }
-.three .plate { font-size: var(--plate, 0.9rem); }
+.three .plate { top: 9%; font-size: var(--plate, 0.9rem); }
 .three .door:hover { background: rgba(255, 200, 120, 0.06); box-shadow: 0 0 30px rgba(255, 190, 110, 0.25); }
 
 /* The no-WebGL ghost, made of the same letters. */

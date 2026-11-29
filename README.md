@@ -1,65 +1,67 @@
-# ?AGE NOT FOUND · DISK 404
+# The Lantern House
 
-**A 404 page for the haX.baby 404 Hackathon (world: Old computer).**
+**A 404 page for the haX.baby 404 Hackathon (world: Haunted, "The Last Transmission").**
 
-Live site: https://disk-404.vercel.app · Try a missing page: https://disk-404.vercel.app/deep/lost/page
+Live site: https://haunted-404.vercel.app · Try a missing page: https://haunted-404.vercel.app/about-us
 
-![The undelete page after the right letter brought PAGE.HTM back](docs/found.png)
+![The ghost of /about-us remembers its name and floats into the Study](docs/right-door.png)
 
 ## The problem
 
-A broken link is a dead end. Most 404 pages say "not found", show a joke, and leave you to guess where to go next. You lose the page and you lose your place.
+A broken link is a dead end. Most 404 pages say "not found", show a joke, and leave you to guess where to go next. You lose the page and you lose your place, and it feels like your mistake.
 
 ## The idea
 
-Old computers never really erased a file. DOS only replaced the **first letter** of its name with a `?`, and the `UNDELETE` program asked you to type that letter back.
+The Lantern House is a crooked old house at the end of the internet, where web addresses go when they stop working. Night, fog, moonlight through a tall window, and a hallway of four doors. Each door is a real room of this site.
 
-DISK 404 is a small home disk from 1991 that still works that way. When you open an address that does not exist:
+When you open an address that does not exist, it turns into a small, sad ghost **made of the letters of that address**. The ghost of `/about-us` is built from A, B, O, U, T, -, U, S. But it has forgotten the **first letter of its own name**: it whispers `_BOUT-US`, and without that letter it cannot find its room.
 
-1. The address becomes a DOS path. `/deep/lost/page` turns into `C:\DEEP\LOST\PAGE.HTM`.
-2. The disk finds it as a deleted file, `?AGE.HTM`, and asks for the lost first letter.
-3. **The right letter** brings the page back. It is empty except for one line: `MOVED TO`, with the nearest real directory guessed from the words in your address (`/about-us` → README, `/projetcs` → PROGRAMS, `/blgo` → LETTERS).
-4. **A wrong letter** brings back somebody else's lost file instead: a shopping list, half a birthday card, a poem about rain. There are 27 to find, including one hidden file.
-5. `Abort, Retry, Fail?` is the way out after a recovery: **A** goes home, **R** tries again, **F** goes back. **Esc** always starts over, and keys **1–4** jump straight to a working directory at any time.
+1. **You type the missing letter.** On a keyboard, just press it; on a phone, tap it on the letter pad. Your keystroke is the fix.
+2. **The right letter** flies in out of the dark and lands on the ghost. It becomes whole, glows, smiles, and floats down the hallway to the room it most likely belonged to (guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room). That door creaks open with warm light, the ghost's letters spell the room's name above it, and a big **Go to the Study →** link appears.
+3. **A wrong letter** wakes a *different* lost ghost behind one of the doors. Twelve of them live in the house, each with a tiny story: a shopping cart still keeping one red sock warm, a grandmother's dal recipe, a sea webcam that still hears the waves. They are collected in the Ghost book. One more ghost is hidden; its name starts with a question mark.
+4. **Your lantern** follows the mouse, a finger or the arrow keys. The letter ghost drifts after its light.
+5. Come back after getting lost again, and your earlier lost addresses are **scratched on the wall** above the doors (kept only in your own browser).
 
-Come back after getting lost twice and `CHKDSK` will have saved your earlier lost addresses in `FOUND.000`, so you can return to them.
+The plain way out is always on top: "Error 404: there is no page at this address", with **Go to the home page** (works in a fresh tab with no history) and **Go back** (only shown when you came from this site). When the address looks like a real page, the top bar asks "Looking for Study?" before you play at all.
 
-The plain way out is always on top: "Error 404: there is no page at this address" with a **Go to the home page** button that works in a fresh tab with no history. When the address looks like a real page (`/about`, `/projetcs`), the top bar also asks "Looking for README?" before you play at all.
-
-| Wrong letter on a phone | Second visit: CHKDSK |
+| First view | A wrong letter wakes another ghost |
 |---|---|
-| ![A wrong letter recovers MAGE.HTM on a 360 px phone](docs/phone-wrong.png) | ![CHKDSK lists an earlier lost address](docs/chkdsk.png) |
+| ![The ghost of /about-us in the hallway, missing its first letter](docs/first-view.png) | ![MBOUT-US? A wrong letter wakes the ghost of /grandmas-dal](docs/wrong-letter.png) |
 
 ## What the lost destination represents
 
-Every missing page is a file that was deleted but not destroyed. Getting lost is not your mistake. You only need to remember one letter, and the disk does the rest.
+Every missing page is someone who forgot one small thing about themselves. Getting lost is not your mistake. You only need to remember one letter, and the house walks the ghost home.
 
 ## Features
 
-- Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also for `/404`). Only `/404.html`, the page file itself, answers 200.
-- Undelete by keyboard (type the letter, or move through the on-screen keys with the arrow keys, Home and End) or by touch (44 px targets).
-- Nearest-route guess from the broken address (typo-tolerant, swapped letters count as one mistake).
-- 27 collectable lost files; progress is kept only in your own browser.
-- English, Hindi and Spanish, picked from your browser language, switchable at any time.
-- Sound is **off** until you press the Sound button (disk seek clicks and beeps made with the Web Audio API, no audio files).
-- Works offline: after one visit, a missing address still shows the undelete page without a network.
-- `prefers-reduced-motion` turns off the boot reveal, blinking and scanlines.
+- Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also `/404`). Only `/404.html`, the page file itself, answers 200.
+- 3D hallway built from code with three.js: procedural textures, fog, moonbeam, dust, crooked doors, a lantern light and the letter ghost. No model files.
+- The HTML layer works on its own: text, Home/Back, the letter pad and the doors are real links and buttons, readable by screen readers, usable by keyboard (letter pad is one Tab stop with arrow keys, Home and End; keys 1–4 open the rooms).
+- No GPU or no WebGL: a flat hallway with the same ghost drawn in HTML and the same choices.
+- English, Hindi and Spanish for every line, including all twelve stories; picked from your browser language, switchable at any time.
+- Sound is **off** until you press Sound: wind, a far-away music box, creaking doors, chimes and a ghostly hum, all made with the Web Audio API (no audio files). Every sound has a caption on screen.
+- `prefers-reduced-motion`: no fade from black, no camera drift, no flicker, the ghost and doors move without animation.
+- Works offline: after one visit, a missing address still shows the house (three.js included in the cache).
 - No trackers, no cookies, no third-party requests.
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules. No framework and no build step.
+Plain HTML, CSS and JavaScript modules served as static files. No framework.
 
 ```
 public/
-  index.html, readme/, programs/, letters/   the working site (HTTP 200)
-  404.html                                   the undelete page, served for every missing route
-  assets/core.js                             address → DOS name, route guessing (pure, unit-tested)
-  assets/strings.js                          all text in three languages
-  assets/undelete.js                         page behaviour, sound, keyboard, offline registration
-  sw.js                                      offline copy of the 404 page (network first)
-serve.mjs                                    local server that behaves like the live host
-vercel.json                                  static hosting settings
+  index.html, study/, workshop/, letters/   the four rooms (HTTP 200)
+  404.html                                  the Lantern House, served for every missing route
+  assets/core.js                            address → ghost name, route guessing, story order (pure, unit-tested)
+  assets/strings.js                         all text in three languages
+  assets/house.js                           page behaviour, letter pad, flat fallback, 3D loading
+  assets/world.js                           the three.js hallway, ghost and animations
+  assets/sound.js                           Web Audio sounds with captions
+  assets/vendor/three.min.js                three.js subset (only the classes the hallway uses)
+  sw.js                                     offline copy of the 404 page (network first)
+scripts/vendor-three.mjs                    rebuilds the three.js subset (npm run vendor)
+serve.mjs                                   local server that behaves like the live host
+vercel.json                                 static hosting settings
 ```
 
 ### 404 routing
@@ -68,13 +70,17 @@ The site is static on Vercel. A `404.html` at the output root is served for ever
 
 The service worker only answers with its cached copy when the network fails. Online, the real server response (and its 404 status) is passed through unchanged.
 
+### Performance
+
+The text, letter pad and an HTML ghost paint first. The 3D hallway (three.js subset, about 125 KB gzipped) loads on the visitor's first move, key or scroll, or after a quiet moment, then fades in from black. Rendering pauses when the tab is hidden, the pixel ratio is capped at 1.5, and devices that would render WebGL in software get the flat hallway.
+
 ## Run it locally
 
-Needs Node.js 18 or newer. No install step.
+Needs Node.js 18 or newer. No install step to run the site.
 
 ```bash
-npm start          # http://localhost:4040
-npm test           # unit tests for the address and route logic
+npm start          # http://localhost:4040 (set PORT to change it)
+npm test           # unit tests for the address, route and story logic
 ```
 
 Check the status codes:
@@ -85,26 +91,30 @@ curl -I http://localhost:4040/deep/lost/page              # HTTP/1.1 404 Not Fou
 curl -I http://localhost:4040/                            # HTTP/1.1 200 OK
 ```
 
-Browser checks (status, keyboard, languages, phone width, reduced motion, offline) are in `e2e/` and use Playwright:
+Browser checks (status, the letter puzzle, keyboard, sound captions, three languages, phone width, reduced motion, no-WebGL fallback, offline, 15 screen sizes) are in `e2e/` and use Playwright:
 
 ```bash
 npm i -D playwright && npx playwright install chromium
 node e2e/check.cjs http://localhost:4040
 node e2e/offline.cjs http://localhost:4040
+node e2e/responsive.cjs http://localhost:4040
 ```
+
+To rebuild the three.js subset after changing which classes `world.js` uses: `npm install && npm run vendor`.
 
 ## Checked
 
-- `curl -I` on the live host: `/ghost`, `/ghost/`, `/deep/lost/page`, `/deep/lost/page/`, `/404`, `/readme/x`, `/.env` → 404; `/`, `/readme`, `/readme/`, `/programs`, `/letters` → 200.
-- axe-core: 0 violations on the 404 page and the home pages, at 1366 px and 360 px.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100.
-- No console errors besides the browser's own note that the document returned 404.
-- With JavaScript turned off, the page still explains the 404 and shows the home link; controls that need JavaScript are hidden.
+- `curl -I`: `/ghost`, `/ghost/`, `/deep/lost/page`, `/404` → 404; `/`, `/study`, `/workshop`, `/letters` → 200.
+- Browser check: 64 checks pass (laptop 1366 px, phone 360 px, a fresh tab, reduced motion and a no-WebGL run), with no console errors besides the browser's own note that the document returned 404.
+- 15 screen sizes from 320 × 640 to 2560 × 1440 (portrait and landscape phones, tablets) × English, Hindi, Spanish: no sideways scroll, nothing cut off, every door at least 44 px wide.
+- axe-core: 0 violations on the 404 page (start, wrong letter, found; three languages; 1366 px and 360 px) and on the four rooms.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100, layout shift 0.
 
 ## Credits
 
-- Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License 1.1 (`public/assets/OFL-VT323.txt`).
-- Sounds are generated in the browser; no audio files are used.
+- 3D: [three.js](https://threejs.org) r169, MIT License (`public/assets/vendor/LICENSE-three.txt`).
+- Font: [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English) by Igino Marini, SIL Open Font License 1.1 (`public/assets/OFL-IMFellEnglish.txt`).
+- Sounds are generated in the browser; no audio files are used. All textures are drawn in code.
 
 ## AI disclosure
 
