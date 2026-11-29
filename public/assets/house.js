@@ -7,6 +7,10 @@ const STORE_SEEN = "lantern.seen";
 const STORE_SECRET = "lantern.secret";
 const STORE_LOST = "lantern.lost";
 const FONT = '"IM Fell English", Georgia, serif';
+// Laptops and desktops (a mouse) get the 3D hallway right after load. Touch devices, usually phones with
+// slower processors, get it on the first touch or scroll, or after a quiet moment, so their first screen stays fast.
+const hasMouse = matchMedia("(pointer: fine)").matches;
+const START_DELAY = hasMouse ? 800 : 5500;
 
 const $ = (id) => document.getElementById(id);
 const page = parsePath(location.pathname);
@@ -26,6 +30,7 @@ let seen = loadSeen();
 let secretFound = read(STORE_SECRET) === "1";
 let world = null;
 let mode = "loading";
+let starting = false;
 const sound = createSound(showCaption);
 const lost = remember();
 
@@ -87,10 +92,10 @@ function renderStatic() {
   $("explain").textContent = t("explain", { path: page.path });
   $("prompt").textContent = t("prompt", { masked: page.masked });
   doorLinks.forEach((a, i) => { a.querySelector(".plate").textContent = room(i).plate; });
+  world?.setPlates?.(ROUTES.map((_, i) => room(i).plate));
   document.querySelectorAll("#rooms a").forEach((a, i) => { a.textContent = room(i).plate; });
 
   const top = $("guess");
-  top.hidden = !guess.confident;
   if (guess.confident) top.replaceChildren(withLink(t("guessTop", { room: "|L|" }), room(homeDoor).plate, guess.route.path));
 
   renderName();
@@ -256,7 +261,7 @@ function buildKeys() {
 
 function createFlat() {
   const box = $("ghost2d");
-  const shape = ghostShape(46).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.88 && Math.abs(p.x) < 0.32));
+  const shape = ghostShape(68).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.88 && Math.abs(p.x) < 0.32));
   const chars = ghostLetters(page.name.slice(1) || page.name, shape.length);
   box.replaceChildren(
     ...shape.map((p, i) => {
@@ -315,22 +320,6 @@ function createFlat() {
 
 /* ---------- 3D ---------- */
 
-// Devices that would draw 3D in software (no GPU) get the light flat hallway instead.
-function webglOk() {
-  try {
-    const c = document.createElement("canvas");
-    const opts = { failIfMajorPerformanceCaveat: true };
-    const gl = c.getContext("webgl2", opts) || c.getContext("webgl", opts);
-    if (!gl) return false;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
-  } catch {
-    return false;
-  }
-}
-
 function onCue(name) {
   if (name === "door") sound.play("creak");
   if (name === "whole") sound.play("hum");
@@ -352,10 +341,10 @@ function bands() {
   return { top: Math.max(bar, title), bottom };
 }
 
-function sizeWorld() {
+function sizeWorld(target = world) {
   const r = stage.getBoundingClientRect();
   const { top, bottom } = bands();
-  world.resize(Math.round(r.width), Math.round(r.height), top, bottom);
+  target.resize(Math.round(r.width), Math.round(r.height), top, bottom);
 }
 
 const last = [];
@@ -368,12 +357,13 @@ function placeDoors(rects) {
     a.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
     a.style.width = `${Math.max(44, r.w).toFixed(1)}px`;
     a.style.height = `${Math.max(44, r.h).toFixed(1)}px`;
-    a.style.setProperty("--plate", `${Math.min(24, Math.max(11, r.w * 0.12)).toFixed(1)}px`);
   });
 }
 
 async function startWorld() {
-  if (!webglOk()) return useFlat();
+  if (mode !== "loading" || starting) return;
+  starting = true;
+  if (!("WebGLRenderingContext" in window)) return useFlat();
   const timer = setTimeout(useFlat, 8000);
   try {
     const [{ createWorld }] = await Promise.all([
@@ -381,15 +371,19 @@ async function startWorld() {
       document.fonts?.load(`48px ${FONT}`).catch(() => null),
     ]);
     if (mode !== "loading") return;
-    clearTimeout(timer);
-    world = createWorld($("scene"), {
+    const next = await createWorld($("scene"), {
       name: page.name,
       font: FONT,
       reducedMotion: reduced,
-      doors: ROUTES.map((_, i) => ({ warm: i === homeDoor })),
+      doors: ROUTES.map((_, i) => ({ warm: i === homeDoor, plate: room(i).plate })),
       onFrame: placeDoors,
       onCue,
     });
+    sizeWorld(next);
+    await next.prepare();
+    if (mode !== "loading") return;
+    clearTimeout(timer);
+    world = next;
     mode = "three";
     swapDoors();
     document.body.classList.add("three");
@@ -419,18 +413,20 @@ function useFlat() {
   document.body.classList.remove("loading");
 }
 
-// The 3D hallway loads on the visitor's first move, key or scroll (or after a quiet moment),
-// so the first paint stays fast on slow phones. Until then the HTML ghost already works.
+// The 3D hallway loads after the text and the HTML ghost have painted: when the page is idle (see START_DELAY)
+// or at the visitor's first move, key or scroll. Without WebGL on a hardware GPU the flat hallway stays.
 function armWorld() {
   const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"];
-  let timer = 0;
+  const useIdle = hasMouse && "requestIdleCallback" in window;
+  let idle = 0;
   const go = () => {
     events.forEach((e) => removeEventListener(e, go, true));
-    clearTimeout(timer);
+    if (useIdle) cancelIdleCallback(idle);
+    else clearTimeout(idle);
     startWorld();
   };
   events.forEach((e) => addEventListener(e, go, { capture: true, passive: true }));
-  timer = setTimeout(go, 5500);
+  idle = useIdle ? requestIdleCallback(go, { timeout: START_DELAY }) : setTimeout(go, START_DELAY);
 }
 
 /* ---------- wiring ---------- */
