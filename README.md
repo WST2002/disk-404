@@ -97,7 +97,7 @@ node e2e/offline.cjs http://localhost:4040
 
 - `curl -I` on the live host: `/ghost`, `/deep/lost/page`, `/404`, `/readme/x` → 404; `/`, `/readme`, `/programs`, `/letters` → 200.
 - axe-core: 0 violations on the 404 page and the home pages, at 1366 px and 360 px.
-- Lighthouse (mobile, on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100.
 - No console errors besides the browser's own note that the document returned 404.
 
 ## Credits
