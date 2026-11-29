@@ -367,6 +367,7 @@ function lock() {
   renderExtra();
   renderMarks();
   chime();
+  $("caption").closest(".transmission").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
 }
 
 /* ---------- the caption: every sound on this page is also written here ---------- */

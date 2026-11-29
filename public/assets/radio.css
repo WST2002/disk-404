@@ -91,7 +91,7 @@ body.lost {
   font-size: 1rem;
   color: var(--ink);
 }
-.how strong { display: inline-block; min-width: 9ch; text-align: center; color: var(--amber); font-weight: 400; }
+.how strong { color: var(--amber); font-weight: 400; }
 
 /* ---------- the radio ---------- */
 
