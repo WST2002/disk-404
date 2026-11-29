@@ -6,55 +6,7 @@ body.lost {
   --hold: 0;
 }
 
-/* ---------- background: the tower over the water ---------- */
-
-.scene {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.mast {
-  position: absolute;
-  right: max(2vw, calc(50% - 44rem));
-  bottom: 18vh;
-  height: min(64vh, 34rem);
-  aspect-ratio: 200 / 520;
-}
-.tower { display: block; width: 100%; height: 100%; color: #24344d; }
-.glint {
-  position: absolute;
-  top: 100%;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 13vh;
-  border-radius: 3px;
-  background: repeating-linear-gradient(180deg, rgba(255, 90, 74, .55) 0 3px, transparent 3px 7px);
-  -webkit-mask: linear-gradient(180deg, #000, transparent);
-  mask: linear-gradient(180deg, #000, transparent);
-  filter: blur(1px);
-  animation: beacon 2.6s ease-in-out infinite;
-}
-.beacon {
-  fill: var(--red);
-  filter: drop-shadow(0 0 6px rgba(255, 90, 74, .9));
-  animation: beacon 2.6s ease-in-out infinite;
-}
-@keyframes beacon { 0%, 100% { opacity: 1; } 55% { opacity: .2; } }
-
-.water {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 18vh;
-  background:
-    repeating-linear-gradient(180deg, rgba(143, 227, 207, .05) 0 1px, transparent 1px 9px),
-    linear-gradient(180deg, rgba(20, 40, 60, .55), rgba(5, 12, 20, .95));
-  border-top: 1px solid rgba(143, 227, 207, .12);
-}
+/* ---------- moving static over the whole room ---------- */
 
 .snow {
   position: absolute;
