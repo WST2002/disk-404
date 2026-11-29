@@ -124,9 +124,9 @@ export const TEXT = {
 };
 
 export const ROUTE_NAMES = {
-  en: { "/": "C:\\ home", "/readme": "README: what this disk is", "/programs": "PROGRAMS: small programs", "/letters": "LETTERS: letters to the finder" },
-  hi: { "/": "C:\\ होम", "/readme": "README: यह डिस्क क्या है", "/programs": "PROGRAMS: छोटे प्रोग्राम", "/letters": "LETTERS: ढूँढने वाले के लिए चिट्ठियाँ" },
-  es: { "/": "C:\\ inicio", "/readme": "README: qué es este disco", "/programs": "PROGRAMS: programas pequeños", "/letters": "LETTERS: cartas para quien lo encuentre" },
+  en: { "/": "home", "/readme": "README: what this disk is", "/programs": "PROGRAMS: small programs", "/letters": "LETTERS: letters to the finder" },
+  hi: { "/": "होम", "/readme": "README: यह डिस्क क्या है", "/programs": "PROGRAMS: छोटे प्रोग्राम", "/letters": "LETTERS: ढूँढने वाले के लिए चिट्ठियाँ" },
+  es: { "/": "inicio", "/readme": "README: qué es este disco", "/programs": "PROGRAMS: programas pequeños", "/letters": "LETTERS: cartas para quien lo encuentre" },
 };
 
 // One lost file per first character. Typing the wrong letter brings one of these back instead.

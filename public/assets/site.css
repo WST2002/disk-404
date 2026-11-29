@@ -55,7 +55,7 @@ a:hover { color: #fff1d6; }
   border-radius: 18px;
   box-shadow: 0 0 0 2px var(--bezel), inset 0 0 60px rgba(255, 207, 123, .06), 0 0 40px rgba(255, 207, 123, .08);
   padding: clamp(1rem, 3vw, 2rem);
-  overflow: hidden;
+  overflow: clip;
   text-shadow: 0 0 6px rgba(255, 207, 123, .35);
 }
 

@@ -31,7 +31,7 @@
 
 <div class="monitor">
   <main id="main" class="screen terminal" aria-labelledby="t-boot">
-    <p id="t-boot" class="dim" data-t="boot">PAGE-DOS 4.04 · amber monitor · 640K OK</p>
+    <p class="boot-line"><span id="t-boot" class="dim" data-t="boot">PAGE-DOS 4.04 · amber monitor · 640K OK</span> <span class="led" id="led" aria-hidden="true"></span></p>
     <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-cd">CD</span></p>
     <p class="line warn" data-t="invalid">File not found. The page you asked for is not on this disk any more.</p>
     <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-undelete">UNDELETE</span></p>
@@ -53,7 +53,7 @@
 
     <form id="undelete" class="undelete" autocomplete="off" novalidate>
       <label for="first-char" id="prompt-label" class="prompt-label">Type the first character for ?AGE.HTM:</label>
-      <span class="input-wrap"><input id="first-char" name="first-char" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
+      <span class="input-wrap"><input id="first-char" name="first-char" placeholder=" " maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
       <p id="hint" class="dim hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
       <fieldset class="keypad">
         <legend class="sr-only" data-t="keypadLabel">Pick a character</legend>

@@ -115,7 +115,7 @@
 
 .hint { margin: .5rem 0 0; }
 
-.keypad { border: 0; padding: 0; margin: .75rem 0 0; }
+.keypad { border: 0; padding: 0; margin: .75rem 0 0; min-width: 0; }
 .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; max-width: 40rem; }
 .keys button {
   min-height: 44px;
@@ -144,17 +144,49 @@
 .menu-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
 .jumps { margin: 0 0 1rem; padding-left: 3ch; }
 .jumps li { margin: .2rem 0; }
-.jumps a { display: inline-block; min-height: 32px; padding: .1rem 0; }
+.jumps a { display: inline; padding: .3rem 0; line-height: 1.6; }
 
 .typing { overflow: hidden; white-space: nowrap; }
 
 @media (max-width: 480px) {
   .escape { padding: .5rem .5rem 0; }
-  .dir-table td { padding-right: .8ch; }
+  .dir-table td { padding-right: .8ch; white-space: normal; }
+  .keys { grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); }
   .clusters { grid-template-columns: repeat(16, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .caret, .clusters i.lost { animation: none; }
   .screen::after { display: none; }
+}
+
+.boot-line { display: flex; align-items: center; gap: 1ch; margin: 0 0 .5rem; }
+.led {
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: #3a3226;
+  box-shadow: inset 0 0 2px #000;
+}
+.led.reading { animation: led .12s steps(2) 8; background: #ff9d7a; }
+@keyframes led { 50% { background: #3a3226; } }
+
+.boot { animation: appear .3s both; animation-delay: calc(var(--i) * 140ms); }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+.dir-table .other-letter { color: var(--amber); text-decoration: underline wavy var(--danger); }
+.dir-table .ok { color: var(--inode); }
+
+#first-char {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--amber);
+  border-radius: 3px;
+  background: rgba(255, 207, 123, .06);
+}
+.caret { left: .7rem; right: .7rem; bottom: .55rem; height: 1.2rem; }
+#first-char:focus + .caret { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .led.reading { animation: none; }
 }

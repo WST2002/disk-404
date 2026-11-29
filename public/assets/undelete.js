@@ -140,7 +140,7 @@ function renderStatic() {
   document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
   $("cmd-cd").textContent = t("cd", { path: file.fullPath });
   $("cmd-undelete").textContent = t("undeleteCmd", { dir: file.directory });
-  $("file-masked").textContent = file.masked;
+  renderFileName();
   $("file-size").textContent = fakeSize(file.fileName);
   $("prompt-label").textContent = t("prompt", { masked: file.masked });
   $("first-char").setAttribute("aria-label", t("inputLabel"));
@@ -149,6 +149,24 @@ function renderStatic() {
   jumps.replaceChildren(...ROUTES.map((r) => el("li", {}, routeLink(r))));
   renderCollected();
   if (lastResult) renderResult(lastResult, false);
+}
+
+function renderFileName() {
+  const cell = $("file-masked");
+  const kind = lastResult?.kind;
+  if (kind === "found" || kind === "other") {
+    const letter = el("span", { class: kind === "found" ? "ok" : "other-letter" }, lastResult.char);
+    cell.replaceChildren(letter, (lastResult.char + file.fileName.slice(1)).slice(1, 8));
+  } else {
+    cell.textContent = file.masked;
+  }
+}
+
+function driveLight() {
+  const led = $("led");
+  led.classList.remove("reading");
+  void led.offsetWidth;
+  led.classList.add("reading");
 }
 
 function renderCollected() {
@@ -219,6 +237,8 @@ function attempt(rawKey) {
   renderResult(lastResult);
   renderCollected();
   markClusters(kind === "found" ? "found" : kind === "secret" ? "reset" : "other");
+  renderFileName();
+  driveLight();
   play(kind === "found" ? "found" : kind === "secret" ? "secret" : "wrong");
 
   $("menu").hidden = false;
@@ -236,6 +256,7 @@ function retry() {
   $("hint").hidden = true;
   $("undelete").classList.remove("used");
   markClusters("reset");
+  renderFileName();
   $("first-char").focus();
 }
 
@@ -294,8 +315,22 @@ function wire() {
   });
 }
 
+function bootReveal() {
+  if (reducedMotion) return;
+  [...$("main").children].forEach((node, i) => {
+    node.style.setProperty("--i", String(i));
+    node.classList.add("boot");
+  });
+  driveLight();
+}
+
+bootReveal();
 buildClusters();
 buildKeys();
 buildLangPicker();
 wire();
 renderStatic();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => { /* offline copy is optional */ });
+}
