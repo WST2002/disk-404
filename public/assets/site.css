@@ -233,9 +233,15 @@ footer.site p { margin: 0; font-family: var(--body); font-size: 1rem; line-heigh
 
 @media (max-width: 560px) {
   body { font-size: 1rem; }
-  .hall { padding: .75rem .75rem 0; }
-  .dot { width: 72px; }
-  .guide { gap: 1rem; }
+  .hall { padding: .6rem .75rem 0; }
+  .sign { padding: .45rem .5rem; margin-bottom: .75rem; box-shadow: 0 0 0 3px var(--ink); border-width: 3px; }
+  .sign h1 { font-size: min(.6rem, 2.7vw); margin-bottom: .3rem; }
+  .sign p { font-size: .78rem; }
+  .dot { width: 48px; }
+  .guide { gap: .65rem; }
+  .bubble { padding: .55rem .7rem; font-size: .93rem; line-height: 1.4; }
+  .who { margin-bottom: .2rem; }
+  .lobby .dot { width: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

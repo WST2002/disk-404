@@ -109,8 +109,8 @@
   font-family: var(--mono);
   line-height: .95;
 }
-.fname { font-size: clamp(2.4rem, 19cqi, 4.2rem); white-space: nowrap; letter-spacing: .02em; }
-.ext { font-size: clamp(1.4rem, 9cqi, 2rem); color: var(--muted); }
+.fname { font-size: clamp(1rem, 19cqi, 4.2rem); white-space: nowrap; letter-spacing: .02em; }
+.ext { font-size: clamp(.7rem, 9cqi, 2rem); color: var(--muted); }
 
 .fname .ch { display: inline-block; }
 .fname .first { position: relative; color: var(--pink); }
@@ -147,9 +147,9 @@
   z-index: 1;
   left: 50%;
   top: 20%;
-  padding: .45rem .6rem;
+  padding: .55em .75em;
   font-family: var(--pixel);
-  font-size: clamp(.6rem, 5.5cqi, .8rem);
+  font-size: clamp(.35rem, 5cqi, .8rem);
   color: var(--teal-dark);
   background: rgba(255, 253, 246, .92);
   border: 4px solid var(--teal-dark);
@@ -332,38 +332,68 @@
 .visits-list a { display: inline-block; min-height: 24px; }
 
 :lang(hi) .plaque strong, :lang(hi) .stamp, :lang(hi) .file .tag, :lang(hi) .file.found .title { font-family: var(--body); font-weight: 700; letter-spacing: 0; }
-:lang(hi) .plaque strong, :lang(hi) .stamp { font-size: .95rem; }
+:lang(hi) .plaque strong { font-size: .95rem; }
+:lang(hi) .stamp { font-size: clamp(.55rem, 8cqi, .95rem); }
 :lang(hi) .file.found .title { font-size: 1.2rem; }
 
 @media (max-width: 760px) {
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "guide" "exhibit" "form"; }
 }
 
+/* Phones: everything needed to play fits in the first screen. */
 @media (max-width: 560px) {
-  .escape { padding: .5rem .75rem; }
-  .escape-text { flex-basis: 100%; }
-  .bubble::before { top: 18px; }
-  .bubble::after { top: 21px; }
-  .floppy { width: min(100%, 250px); }
-  .stamp {
-  display: none;
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 20%;
-  padding: .45rem .6rem;
-  font-family: var(--pixel);
-  font-size: clamp(.6rem, 5.5cqi, .8rem);
-  color: var(--teal-dark);
-  background: rgba(255, 253, 246, .92);
-  border: 4px solid var(--teal-dark);
-  border-radius: 4px;
-  transform: translate(-50%, -50%) rotate(-14deg);
-  white-space: nowrap;
-}
-.floppy.restored .stamp { display: block; animation: stamp .35s steps(3) .85s both; }
-@keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(1.3); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+  .escape { padding: .45rem .75rem; gap: .4rem .35rem; }
+  .escape-links, .escape-tools { gap: .35rem; }
+  .escape-text { flex-basis: 100%; font-size: .95rem; }
+  .escape .btn { padding: .25rem .5rem; font-size: .92rem; }
+  .lang select { padding: 0 .2rem; font-size: .92rem; }
+  .escape .btn { box-shadow: 2px 2px 0 var(--ink); }
+  .tool-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .guess { font-size: .95rem; }
 
-.plaque { width: min(100%, 250px); }
-  .card { padding: .85rem; }
+  .stage { gap: .75rem; margin-bottom: 1rem; }
+  .bubble::before { top: 14px; }
+  .bubble::after { top: 17px; }
+  .say-bar { margin-top: .4rem; padding: .15rem .4rem; }
+
+  .exhibit { grid-template-columns: 104px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: .9rem; }
+  .floppy { width: 104px; border-width: 3px; transform: rotate(-4deg); box-shadow: 4px 4px 0 rgba(29, 26, 47, .3), inset -3px -3px 0 rgba(0, 0, 0, .12); }
+  .shutter { border-width: 3px; top: -3px; }
+  .label { border-width: 2px; }
+  .stamp { border-width: 2px; }
+  .plaque { width: auto; padding: .45rem .6rem; font-size: .82rem; }
+  .plaque strong { margin-bottom: .25rem; }
+
+  .card { padding: .75rem; }
+  .stage .undelete { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .75rem; }
+  .stage .undelete > :not(.prompt-label, .input-wrap) { grid-column: 1 / -1; }
+  .prompt-label { font-size: 1rem; }
+  .nowrap { font-size: 1.25rem; }
+  .input-wrap { width: 3.5rem; }
+  #first-char { height: 3.5rem; font-size: 2.3rem; }
+  .caret { bottom: .55rem; width: 1.1rem; margin-left: -.55rem; }
+  .keys { gap: .4rem; }
+  .keys button { min-height: 44px; font-size: 1.45rem; }
+}
+
+@media (max-width: 380px) {
+  .exhibit { grid-template-columns: 88px minmax(0, 1fr); gap: .75rem; }
+  .floppy { width: 88px; }
+  .plaque { font-size: .78rem; line-height: 1.35; }
+  .bubble { font-size: .88rem; }
+  .sign p { display: none; }
+}
+
+/* Landscape phones: a slimmer sign so the game starts sooner. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .sign { padding: .4rem .75rem; margin-bottom: .75rem; }
+  .sign h1 { margin-bottom: .2rem; }
+  .escape { padding-top: .4rem; padding-bottom: .4rem; }
+  .stage { grid-template-columns: minmax(0, 1fr) 180px; grid-template-areas: "guide exhibit" "form exhibit"; gap: .75rem 1.25rem; }
+  .sign h1 { font-size: .85rem; }
+  .floppy, .plaque { width: min(100%, 170px); }
+  .plaque { font-size: .8rem; }
+  .dot { width: 64px; }
+  .bubble { padding: .5rem .75rem; }
+  .card { padding: .75rem; }
 }
