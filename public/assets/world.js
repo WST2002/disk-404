@@ -6,8 +6,10 @@ import { ghostShape, ghostLetters, ghostRadius } from "/assets/core.js";
 const DOOR_W = 0.92;
 const DOOR_H = 1.95;
 const DOOR_Z = -2;
-const LIGHT_Z = 0.95;
-const GHOST_Z = 0.6;
+// The ghost and the lantern stand a fixed share of the way from the doors to the camera,
+// so they keep the same size on screen in every layout.
+const LIGHT_SHARE = 0.34;
+const GHOST_SHARE = 0.3;
 const TILTS = [0.035, -0.025, 0.03, -0.04];
 const LIFTS = [0.02, -0.03, 0.04, 0];
 
@@ -152,6 +154,36 @@ function labelTexture(text, font) {
   return { tex, aspect: width / 96 };
 }
 
+// A brass name plate, painted on the door itself so a ghost in front of it is never covered.
+function plateTexture(text, font) {
+  return canvasTexture(256, 128, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#f0cd86");
+    grad.addColorStop(1, "#b8873e");
+    g.fillStyle = grad;
+    g.beginPath();
+    g.roundRect(4, 4, w - 8, h - 8, 14);
+    g.fill();
+    g.strokeStyle = "rgba(60,35,10,0.6)";
+    g.lineWidth = 3;
+    g.stroke();
+    g.fillStyle = "#1d1207";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const words = String(text).split(" ");
+    let size = 60;
+    let lines = [text];
+    for (; size > 22; size -= 2) {
+      g.font = `${size}px ${font}, "Nirmala UI", "Noto Sans Devanagari", serif`;
+      if (g.measureText(text).width <= w - 30) { lines = [text]; break; }
+      const cut = Math.ceil(words.length / 2);
+      const two = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")].filter(Boolean);
+      if (two.length === 2 && size <= 48 && two.every((l) => g.measureText(l).width <= w - 30)) { lines = two; break; }
+    }
+    lines.forEach((l, k) => g.fillText(l, w / 2, h / 2 + (k - (lines.length - 1) / 2) * size * 1.05 + 3));
+  });
+}
+
 // Face drawn on a canvas so the ghost can change expression cheaply.
 function faceTexture(mood) {
   return canvasTexture(128, 128, (g) => {
@@ -203,10 +235,23 @@ function ghostGeometry() {
   return new THREE.LatheGeometry(pts, 36);
 }
 
-export function createWorld(canvas, opts) {
+// Gives the browser a moment between building steps, so no single task blocks input for long.
+const pause = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+export async function createWorld(canvas, opts) {
   const reduced = opts.reducedMotion;
   const font = opts.font;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 1.5, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
+  // One context, made here so a missing or software-only GPU fails quietly and the flat hallway stays.
+  const gl = canvas.getContext("webgl2", {
+    alpha: false, depth: true, stencil: false, antialias: devicePixelRatio < 1.5,
+    powerPreference: "high-performance", failIfMajorPerformanceCaveat: true,
+  });
+  const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+  if (!gl || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    throw new Error("no hardware WebGL");
+  }
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -220,6 +265,8 @@ export function createWorld(canvas, opts) {
   const moon = new THREE.DirectionalLight(0x9fb4ff, 1.2);
   moon.position.set(-4, 6, 3);
   scene.add(moon);
+
+  await pause();
 
   /* ---------- the house ---------- */
   const wallMat = new THREE.MeshLambertMaterial({ map: wallpaperTexture() });
@@ -275,6 +322,8 @@ export function createWorld(canvas, opts) {
   scratch.visible = false;
   scene.add(scratch);
 
+  await pause();
+
   /* ---------- doors ---------- */
   const woodTex = doorTexture();
   const frameMat = new THREE.MeshLambertMaterial({ color: 0x1e120c });
@@ -282,7 +331,8 @@ export function createWorld(canvas, opts) {
   const warmTex = roomTexture(true);
   const coldTex = roomTexture(false);
   const glowWarm = glowTexture("rgba(255,180,90,0.9)");
-  const doors = opts.doors.map((info, i) => {
+  const doors = [];
+  for (const [i, info] of opts.doors.entries()) {
     const group = new THREE.Group();
     const room = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W, DOOR_H), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
     room.position.set(0, DOOR_H / 2, -0.04);
@@ -295,6 +345,9 @@ export function createWorld(canvas, opts) {
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), knobMat);
     knob.position.set(DOOR_W - 0.12, DOOR_H * 0.48, 0.05);
     pivot.add(knob);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W * 0.8, DOOR_W * 0.4), new THREE.MeshBasicMaterial({ map: plateTexture(info.plate, font), toneMapped: false }));
+    plate.position.set(DOOR_W / 2, DOOR_H * 0.8, 0.03);
+    pivot.add(plate);
     group.add(pivot);
     for (const [w, h, x, y] of [[0.09, DOOR_H + 0.12, -DOOR_W / 2 - 0.045, DOOR_H / 2 + 0.03], [0.09, DOOR_H + 0.12, DOOR_W / 2 + 0.045, DOOR_H / 2 + 0.03], [DOOR_W + 0.3, 0.12, 0, DOOR_H + 0.06]]) {
       const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), frameMat);
@@ -314,8 +367,11 @@ export function createWorld(canvas, opts) {
     }
     group.rotation.z = TILTS[i % TILTS.length];
     scene.add(group);
-    return { group, pivot, room, under, light, open: 0, target: 0, warm: info.warm, x: 0, z: DOOR_Z };
-  });
+    doors.push({ group, pivot, room, plate, under, light, open: 0, target: 0, warm: info.warm, x: 0, z: DOOR_Z });
+    await pause();
+  }
+
+  await pause();
 
   /* ---------- the visitor's lantern ---------- */
   const lantern = new THREE.Group();
@@ -327,6 +383,8 @@ export function createWorld(canvas, opts) {
   halo.scale.set(0.9, 0.9, 1);
   lantern.add(halo);
   scene.add(lantern);
+
+  await pause();
 
   /* ---------- the ghost made of letters ---------- */
   const ghostGeo = ghostGeometry();
@@ -349,10 +407,12 @@ export function createWorld(canvas, opts) {
   const shape = ghostShape(80).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.86 && Math.abs(p.x) < 0.3));
   const chars = ghostLetters(opts.name.slice(1) || opts.name, shape.length);
   const letterMats = new Map();
+  for (const ch of new Set(chars)) {
+    letterMats.set(ch, new THREE.SpriteMaterial({ map: letterTexture(ch, font), transparent: true, depthWrite: false }));
+    if (letterMats.size % 4 === 0) await pause();
+  }
   const letters = shape.map((p, i) => {
-    const ch = chars[i];
-    if (!letterMats.has(ch)) letterMats.set(ch, new THREE.SpriteMaterial({ map: letterTexture(ch, font), transparent: true, depthWrite: false }));
-    const s = new THREE.Sprite(letterMats.get(ch));
+    const s = new THREE.Sprite(letterMats.get(chars[i]));
     const base = new THREE.Vector3(p.x * 1.02, p.y, p.z * 1.02 + 0.02);
     s.scale.setScalar(0.16);
     s.position.copy(base);
@@ -360,8 +420,10 @@ export function createWorld(canvas, opts) {
     ghost.add(s);
     return { s, base, phase: Math.random() * Math.PI * 2, from: new THREE.Vector3((Math.random() - 0.5) * 6, Math.random() * 3, (Math.random() - 0.5) * 3) };
   });
-  ghost.position.set(0, 0.9, GHOST_Z);
+  ghost.position.set(0, 0.9, 0.6);
   scene.add(ghost);
+
+  await pause();
 
   /* ---------- dust in the air ---------- */
   const DUST = 220;
@@ -379,8 +441,9 @@ export function createWorld(canvas, opts) {
   /* ---------- state ---------- */
   const state = {
     w: 1, h: 1, top: 0, bottom: 0,
-    light: new THREE.Vector3(0.6, 1.3, LIGHT_Z),
-    lightGoal: new THREE.Vector3(0.6, 1.3, LIGHT_Z),
+    light: new THREE.Vector3(0.6, 1.3, 0.95),
+    lightGoal: new THREE.Vector3(0.6, 1.3, 0.95),
+    lightZ: 0.95, ghostZ: 0.6,
     ghostVel: new THREE.Vector3(),
     userMoved: false, intro: 0, camBase: new THREE.Vector3(), lookAt: new THREE.Vector3(),
     halfX: 2, gone: false, shake: 0, moodTimer: 0,
@@ -389,7 +452,7 @@ export function createWorld(canvas, opts) {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tmp = new THREE.Vector3();
-  const lightPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -LIGHT_Z);
+  const lightPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.95);
 
   function layout() {
     const aspect = state.w / Math.max(1, state.h - state.top - state.bottom);
@@ -404,7 +467,7 @@ export function createWorld(canvas, opts) {
     });
     const half = ((n - 1) / 2) * spacing + DOOR_W / 2;
     state.halfX = half;
-    ghost.scale.setScalar(aspect < 1 ? 1.2 : aspect > 2.8 ? 0.95 : 1.1);
+    ghost.scale.setScalar(aspect < 1 ? 1.2 : aspect > 2.8 ? 0.8 : 1.1);
     const wallX = half + 1.1;
     backWall.scale.set(wallX * 2, 4.6, 1);
     backWall.position.set(0, 2.3, DOOR_Z - 0.03);
@@ -437,6 +500,11 @@ export function createWorld(canvas, opts) {
     const dist = Math.max(contentW / (2 * tan * camera.aspect * 0.96), contentH / (2 * tan * bandFrac));
     state.lookAt.set(0, 1.15, DOOR_Z);
     state.camBase.set(0, 1.6, DOOR_Z + dist);
+    state.lightZ = DOOR_Z + dist * LIGHT_SHARE;
+    state.ghostZ = DOOR_Z + dist * GHOST_SHARE;
+    lightPlane.constant = -state.lightZ;
+    state.lightGoal.z = state.lightZ;
+    if (!state.story && !state.gone) ghost.position.z = state.ghostZ;
     camera.updateProjectionMatrix();
     applyCamera(0);
   }
@@ -474,7 +542,7 @@ export function createWorld(canvas, opts) {
   function clampLight(v) {
     v.x = THREE.MathUtils.clamp(v.x, -state.halfX - 0.3, state.halfX + 0.3);
     v.y = THREE.MathUtils.clamp(v.y, 0.35, 2.6);
-    v.z = LIGHT_Z;
+    v.z = state.lightZ;
     return v;
   }
 
@@ -594,7 +662,7 @@ export function createWorld(canvas, opts) {
   const before = new THREE.Vector3();
 
   function animateGhostIdle(t, dt) {
-    goal.set(state.light.x - 0.45 * Math.sign(state.light.x || 1), Math.max(0.35, state.light.y - 0.6), GHOST_Z);
+    goal.set(state.light.x - 0.45 * Math.sign(state.light.x || 1), THREE.MathUtils.clamp(state.light.y - 0.6, 0.35, 1.15), state.ghostZ);
     goal.x = THREE.MathUtils.clamp(goal.x, -state.halfX, state.halfX);
     before.copy(ghost.position);
     if (reduced) ghost.position.copy(goal);
@@ -661,7 +729,7 @@ export function createWorld(canvas, opts) {
 
     // The lantern follows the visitor, or drifts on its own until they move it.
     if (!state.userMoved && !reduced) {
-      state.lightGoal.set(Math.sin(t * 0.5) * Math.min(1.4, state.halfX * 0.6), 1.3 + Math.sin(t * 0.9) * 0.15, LIGHT_Z);
+      state.lightGoal.set(Math.sin(t * 0.5) * Math.min(1.4, state.halfX * 0.6), 1.3 + Math.sin(t * 0.9) * 0.15, state.lightZ);
     }
     if (reduced) state.light.copy(state.lightGoal);
     else state.light.lerp(state.lightGoal, 1 - Math.exp(-dt * 10));
@@ -804,7 +872,16 @@ export function createWorld(canvas, opts) {
   }
 
   return {
+    // Compiles every shader in the background (parallel compile where the browser has it) before the first frame.
+    prepare: () => renderer.compileAsync(scene, camera),
     resize, setPointer, nudge, hitsGhost, setWallNames, restore, wrong, secret,
+    setPlates(names) {
+      doors.forEach((d, i) => {
+        d.plate.material.map.dispose();
+        d.plate.material.map = plateTexture(names[i], font);
+        d.plate.material.needsUpdate = true;
+      });
+    },
     start() {
       if (running) return;
       running = true;
