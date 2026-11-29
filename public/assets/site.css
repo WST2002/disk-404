@@ -21,6 +21,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { background: var(--night); -webkit-text-size-adjust: 100%; }
 
 body {

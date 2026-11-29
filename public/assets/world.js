@@ -346,7 +346,7 @@ export function createWorld(canvas, opts) {
   face.renderOrder = 3;
   ghost.add(face);
 
-  const shape = ghostShape(76).filter((p) => !(p.y > 0.5 && p.y < 0.86 && Math.abs(p.x) < 0.3));
+  const shape = ghostShape(80).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.86 && Math.abs(p.x) < 0.3));
   const chars = ghostLetters(opts.name.slice(1) || opts.name, shape.length);
   const letterMats = new Map();
   const letters = shape.map((p, i) => {
@@ -404,7 +404,7 @@ export function createWorld(canvas, opts) {
     });
     const half = ((n - 1) / 2) * spacing + DOOR_W / 2;
     state.halfX = half;
-    ghost.scale.setScalar(aspect < 1 ? 1.25 : 1);
+    ghost.scale.setScalar(aspect < 1 ? 1.25 : aspect > 1.9 ? 0.8 : 1);
     const wallX = half + 1.1;
     backWall.scale.set(wallX * 2, 4.6, 1);
     backWall.position.set(0, 2.3, DOOR_Z - 0.03);
@@ -432,7 +432,7 @@ export function createWorld(canvas, opts) {
     camera.fov = fov;
     camera.aspect = state.w / state.h;
     const tan = Math.tan(THREE.MathUtils.degToRad(fov / 2));
-    const contentW = half * 2 + 0.5;
+    const contentW = half * 2 + 1.1;
     const contentH = 3.1;
     const dist = Math.max(contentW / (2 * tan * camera.aspect * 0.96), contentH / (2 * tan * bandFrac));
     state.lookAt.set(0, 1.15, DOOR_Z);

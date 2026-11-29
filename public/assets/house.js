@@ -258,7 +258,7 @@ function buildKeys() {
 
 function createFlat() {
   const box = $("ghost2d");
-  const shape = ghostShape(40);
+  const shape = ghostShape(46).filter((p) => p.y < 0.95 && !(p.y > 0.5 && p.y < 0.88 && Math.abs(p.x) < 0.32));
   const chars = ghostLetters(page.name.slice(1) || page.name, shape.length);
   box.replaceChildren(
     ...shape.map((p, i) => {
@@ -362,6 +362,7 @@ function placeDoors(rects) {
     a.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
     a.style.width = `${Math.max(44, r.w).toFixed(1)}px`;
     a.style.height = `${Math.max(44, r.h).toFixed(1)}px`;
+    a.style.setProperty("--plate", `${Math.min(24, Math.max(11, r.w * 0.12)).toFixed(1)}px`);
   });
 }
 
