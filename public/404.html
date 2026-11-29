@@ -20,19 +20,17 @@
   <div class="bar-row">
     <p class="plain" data-t="plain">Error 404: there is no page at this address.</p>
     <nav class="ways" data-tl="waysOut" aria-label="Ways out">
-      <a class="btn" href="/" data-t="home">Go to the home page</a>
-      <button class="btn" type="button" id="back" data-t="back" hidden>Go back</button>
+      <a class="btn" href="/"><span class="long" data-t="home">Go to the home page</span><span class="short" aria-hidden="true" data-t="homeShort">Home</span></a>
+      <button class="btn" type="button" id="back" hidden><span class="long" data-t="back">Go back</span><span class="short" aria-hidden="true" data-t="backShort">Back</span></button>
     </nav>
-  </div>
-  <div class="bar-row tools needs-js">
-    <p id="guess" class="guess" hidden></p>
-    <div class="tool-buttons">
-      <label class="lang"><span data-t="language">Language</span>
-        <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
+    <div class="tool-buttons needs-js">
+      <label class="lang"><span class="sr-only" data-t="language">Language</span>
+        <select id="lang"><option value="en" lang="en">EN</option><option value="hi" lang="hi">हिं</option><option value="es" lang="es">ES</option></select>
       </label>
-      <button class="btn small" type="button" id="sound" aria-pressed="false"><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state" data-t="off">off</span></span></button>
+      <button class="btn icon" type="button" id="sound" aria-pressed="false"><svg class="speaker" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sound-text"><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state" data-t="off">off</span></span></span></button>
     </div>
   </div>
+  <p id="guess" class="guess needs-js"></p>
 </header>
 
 <main id="main">

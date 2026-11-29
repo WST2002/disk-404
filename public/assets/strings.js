@@ -2,6 +2,8 @@
 
 export const TEXT = {
   en: {
+    homeShort: "Home",
+    backShort: "Back",
     skip: "Skip to the doors",
     escapeLabel: "Page not found",
     waysOut: "Ways out",
@@ -52,6 +54,8 @@ export const TEXT = {
     wrongEmpty: "{guess}? No… that isn't me. Everyone else in the house has already been found.",
   },
   hi: {
+    homeShort: "होम",
+    backShort: "वापस",
     skip: "दरवाज़ों पर जाएँ",
     escapeLabel: "पेज नहीं मिला",
     waysOut: "बाहर जाने के रास्ते",
@@ -102,6 +106,8 @@ export const TEXT = {
     wrongEmpty: "{guess}? नहीं… यह मैं नहीं हूँ। घर के बाक़ी सब भूत पहले ही मिल चुके हैं।",
   },
   es: {
+    homeShort: "Inicio",
+    backShort: "Atrás",
     skip: "Saltar a las puertas",
     escapeLabel: "Página no encontrada",
     waysOut: "Salidas",
