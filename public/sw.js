@@ -12,7 +12,7 @@ const FILES = [
   "/assets/strings.js",
   "/assets/fell.woff2",
   "/assets/lantern.svg",
-  "/assets/vendor/three.module.min.js",
+  "/assets/vendor/three.min.js",
 ];
 
 self.addEventListener("install", (event) => {

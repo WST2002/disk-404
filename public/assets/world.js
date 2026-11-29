@@ -1,6 +1,6 @@
 // The 3D hallway: fog, moonlight, four crooked doors, the visitor's lantern and the ghost made of letters.
 // Everything is built from code (no model files). house.js drives it through the small API returned below.
-import * as THREE from "/assets/vendor/three.module.min.js";
+import * as THREE from "/assets/vendor/three.min.js";
 import { ghostShape, ghostLetters, ghostRadius } from "/assets/core.js";
 
 const DOOR_W = 0.92;
@@ -206,7 +206,7 @@ function ghostGeometry() {
 export function createWorld(canvas, opts) {
   const reduced = opts.reducedMotion;
   const font = opts.font;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 1.5, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 1.5, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;

@@ -56,7 +56,7 @@ body.house { --talk-overlay: 0; }
 .stage a, .stage button { cursor: pointer; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .veil { position: absolute; inset: 0; background: #05070d; opacity: 0; pointer-events: none; }
-.three .veil { animation: veil-lift 2.6s ease-out forwards; }
+.three .veil { animation: veil-lift 2s ease-out forwards; }
 @keyframes veil-lift { from { opacity: 1; } to { opacity: 0; } }
 .three .stage { background: #05070d; }
 
@@ -154,12 +154,13 @@ body.house { --talk-overlay: 0; }
   pointer-events: auto;
 }
 .three .door::after { display: none; }
+.three .door.open { background: transparent; }
 .three .plate { font-size: var(--plate, 0.9rem); }
 .three .door:hover { background: rgba(255, 200, 120, 0.06); box-shadow: 0 0 30px rgba(255, 190, 110, 0.25); }
 
 /* The no-WebGL ghost, made of the same letters. */
 .ghost2d { display: none; }
-.flat .ghost2d {
+.loading .ghost2d, .flat .ghost2d {
   display: block;
   position: absolute;
   left: var(--gx, 50%);

@@ -16,7 +16,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const digitName = /[0-9]/.test(page.firstChar);
 const hasHistory = history.length > 1 && sameSiteReferrer();
 const stage = $("stage");
-const doorLinks = [...document.querySelectorAll("#doors .door")];
+let doorLinks = [...document.querySelectorAll("#doors .door")];
 
 let lang = pickLang();
 let solved = false;
@@ -228,14 +228,12 @@ function attempt(raw) {
 
 function buildKeys() {
   const box = $("keys");
-  const chars = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", ...(digitName ? "0123456789" : "")];
-  const buttons = chars.map((c, i) => {
-    const b = el("button", { type: "button", "data-key": c }, c);
+  if (digitName) box.append(...[..."0123456789"].map((c) => el("button", { type: "button", "data-key": c }, c)));
+  const buttons = [...box.querySelectorAll("button")];
+  buttons.forEach((b, i) => {
     b.tabIndex = i === 0 ? 0 : -1;
-    b.addEventListener("click", () => attempt(c));
-    return b;
+    b.addEventListener("click", () => attempt(b.dataset.key));
   });
-  box.replaceChildren(...buttons);
   box.addEventListener("keydown", (e) => {
     const i = buttons.indexOf(document.activeElement);
     if (i < 0) return;
@@ -284,6 +282,7 @@ function createFlat() {
     flat: true,
     resize() {},
     start() {},
+    stop() {},
     setWallNames() {},
     setPointer(x, y) {
       const r = stage.getBoundingClientRect();
@@ -316,10 +315,12 @@ function createFlat() {
 
 /* ---------- 3D ---------- */
 
+// Devices that would draw 3D in software (no GPU) get the light flat hallway instead.
 function webglOk() {
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const opts = { failIfMajorPerformanceCaveat: true };
+    return !!(c.getContext("webgl2", opts) || c.getContext("webgl", opts));
   } catch {
     return false;
   }
@@ -385,6 +386,7 @@ async function startWorld() {
       onCue,
     });
     mode = "three";
+    swapDoors();
     document.body.classList.add("three");
     document.body.classList.remove("loading");
     sizeWorld();
@@ -397,13 +399,33 @@ async function startWorld() {
   }
 }
 
+// The 3D doors get fresh link elements, so moving them over the 3D doors never shifts the layout.
+function swapDoors() {
+  const nav = $("doors");
+  const fresh = nav.cloneNode(true);
+  nav.replaceWith(fresh);
+  doorLinks = [...fresh.querySelectorAll(".door")];
+}
+
 function useFlat() {
   if (mode !== "loading") return;
   mode = "flat";
-  world = createFlat();
   document.body.classList.add("flat");
   document.body.classList.remove("loading");
-  if (solved) world.restore(page.firstChar, homeDoor);
+}
+
+// The 3D hallway loads on the visitor's first move, key or scroll (or after a quiet moment),
+// so the first paint stays fast on slow phones. Until then the HTML ghost already works.
+function armWorld() {
+  const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+  let timer = 0;
+  const go = () => {
+    events.forEach((e) => removeEventListener(e, go, true));
+    clearTimeout(timer);
+    startWorld();
+  };
+  events.forEach((e) => addEventListener(e, go, { capture: true, passive: true }));
+  timer = setTimeout(go, 5500);
 }
 
 /* ---------- wiring ---------- */
@@ -480,14 +502,15 @@ function wire() {
 }
 
 document.body.classList.add("loading");
+world = createFlat();
 $("sfx").hidden = true;
 buildKeys();
 wire();
 renderStatic();
 bands();
 
-if (document.readyState === "complete") setTimeout(startWorld, 50);
-else addEventListener("load", () => setTimeout(startWorld, 50), { once: true });
+if (document.readyState === "complete") armWorld();
+else addEventListener("load", armWorld, { once: true });
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => { /* the offline copy is optional */ });

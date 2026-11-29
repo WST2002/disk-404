@@ -5,10 +5,14 @@ const fs = require("fs");
 const base = process.argv[2] || "http://localhost:4040";
 const shots = process.argv[3] || "e2e-shots";
 fs.mkdirSync(shots, { recursive: true });
-const GL = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+const GL = process.platform === "win32" ? ["--use-angle=d3d11"] : ["--use-angle=gl", "--ignore-gpu-blocklist"];
 const fails = [];
 const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!ok) fails.push(msg); };
-const ready = (page) => page.waitForSelector("body.three, body.flat", { timeout: 15000 });
+// The 3D hallway starts on the first input, like a real visitor moving the mouse.
+const ready = async (page) => {
+  await page.mouse.move(200, 300);
+  await page.waitForSelector("body.three, body.flat", { timeout: 15000 });
+};
 
 function watch(page) {
   const errors = [];
@@ -34,7 +38,8 @@ function watch(page) {
     check(await page.getByRole("link", { name: "Go to the home page" }).isVisible(), `${vp.name}: home link visible`);
     check(await page.locator("#ghost-name").textContent() === "_AGE", `${vp.name}: ghost is missing its first letter (_AGE)`);
     await ready(page);
-    check(await page.evaluate(() => document.body.classList.contains("three")), `${vp.name}: 3D hallway running`);
+    const mode = await page.evaluate(() => (document.body.classList.contains("three") ? "3D" : "flat (no GPU)"));
+    check(mode === "3D" || process.env.ALLOW_FLAT, `${vp.name}: hallway mode ${mode}`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(overflow <= 0, `${vp.name}: no horizontal overflow (${overflow})`);
     await page.waitForTimeout(1500);
