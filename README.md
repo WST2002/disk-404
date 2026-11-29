@@ -110,7 +110,7 @@ To rebuild the three.js subset after changing which classes `world.js` uses: `np
 - Browser check: 64 checks pass (laptop 1366 px, phone 360 px, a fresh tab, reduced motion and a no-WebGL run), with no console errors besides the browser's own note that the document returned 404.
 - 15 screen sizes from 320 × 640 to 2560 × 1440 (portrait and landscape phones, tablets) × English, Hindi, Spanish: no sideways scroll, nothing cut off, every door at least 44 px wide.
 - axe-core: 0 violations on the 404 page (start, wrong letter, found; three languages; 1366 px and 360 px) and on the four rooms.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 (mobile) and 100 (desktop), Accessibility 100, Best Practices 100, SEO 100, layout shift 0, with and without a GPU.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 91–99 on mobile (varies with the simulated slow network) and 100 on desktop, Accessibility 100, Best Practices 100, SEO 100, layout shift under 0.01, with and without a GPU.
 
 ## Credits
 
