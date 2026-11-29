@@ -508,7 +508,6 @@ function wire() {
 
 document.body.classList.add("loading");
 world = createFlat();
-$("sfx").hidden = true;
 buildKeys();
 wire();
 renderStatic();
