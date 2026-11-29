@@ -16,7 +16,7 @@ Old computers never really erased a file. DOS only replaced the **first letter**
 
 The Museum of Deleted Futures is a tiny 1991 computer archive where every lost page on this site is kept, labelled and put in a drawer. When you open an address that does not exist:
 
-1. The address becomes an old file name on a floppy disk exhibit. `/about-us` turns into `ABOUTUS.HTM`, and you watch its first letter glitch away: `?BOUTUS.HTM`.
+1. The address becomes an old file name on a floppy disk exhibit. `/about-us` turns into `ABOUTUS.HTM`, and you watch its first letter glitch away: `?BOUTUS.HTM`. Then the same letter disappears from your real address bar (`/about-us` becomes `/_bout-us`) and from the tab title. The right letter puts both back.
 2. Dot, the night archivist (pixel art drawn in code), explains what happened in plain words and asks for the lost letter.
 3. **The right letter** puts the name back together, one character at a time, and stamps the disk "Restored". The page is empty except for one line: it moved, with the nearest real page guessed from the words in your address (`/about-us` → README, `/projetcs` → PROGRAMS, `/blgo` → LETTERS) and a big **Go there** button.
 4. **A wrong letter** brings back somebody else's lost file instead: a shopping list, half a birthday card, a poem about rain. Each one goes on the collection shelf. There are 27 to find, including one hidden file.
