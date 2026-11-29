@@ -202,3 +202,10 @@
   background: rgba(157, 255, 122, .05);
 }
 .out .file.found .ok { font-size: 1.8rem; }
+
+.menu kbd { display: none; }
+.menu.armed kbd { display: inline; }
+.guess { flex-basis: 100%; margin: 0; color: var(--inode); }
+.guess a { color: var(--inode); }
+.others { margin: 0 0 .75rem; color: var(--amber-dim); }
+.nojs { max-width: 62rem; margin: .5rem auto 0; padding: 0 1rem; color: var(--danger); }

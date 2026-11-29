@@ -11,7 +11,12 @@ const $ = (id) => document.getElementById(id);
 const file = parsePath(location.pathname);
 const guess = guessRoute(file.words);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const hasHistory = history.length > 1;
+const hasHistory = history.length > 1 && sameSiteReferrer();
+const digitName = /[0-9]/.test(file.firstChar);
+
+function sameSiteReferrer() {
+  try { return new URL(document.referrer).origin === location.origin; } catch { return false; }
+}
 
 let lang = pickLang();
 let wrongTries = 0;
@@ -162,12 +167,17 @@ function renderStatic() {
   document.documentElement.lang = lang;
   document.title = t("docTitle", { masked: file.masked });
   document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
+  document.querySelectorAll("[data-tl]").forEach((node) => { node.setAttribute("aria-label", t(node.dataset.tl)); });
   $("cmd-cd").textContent = t("cd", { path: file.fullPath });
   $("cmd-undelete").textContent = t("undeleteCmd", { dir: file.directory });
   renderFileName();
   $("file-size").textContent = fakeSize(file.fileName);
   $("prompt-label").textContent = t("prompt", { masked: file.masked });
-  $("first-char").setAttribute("aria-label", t("inputLabel"));
+  $("hint").textContent = t(file.fallback ? "hintFallback" : "hint");
+
+  const top = $("guess");
+  top.hidden = !guess.confident;
+  if (guess.confident) top.replaceChildren(textWithLink("guessTop", guess.route));
 
   const jumps = $("jumps");
   jumps.replaceChildren(...ROUTES.map((r) => el("li", {}, routeLink(r))));
@@ -211,6 +221,7 @@ function renderResult(result, announce = true) {
       el("p", { class: "moved" }, guess.confident
         ? textWithLink("movedTo", guess.route)
         : textWithLink("movedHome", guess.route)),
+      el("p", { class: "dim" }, t("afterWin")),
     );
   } else if (result.kind === "secret") {
     box.append(el("p", { class: "ok" }, t("secretTitle")), el("p", {}, t("secret")));
@@ -266,7 +277,7 @@ function attempt(rawKey) {
   driveLight();
   play(kind === "found" ? "found" : kind === "secret" ? "secret" : "wrong");
 
-  $("menu").hidden = false;
+  $("menu").classList.toggle("armed", kind === "found");
   if (kind === "found") {
     $("menu-title").setAttribute("tabindex", "-1");
     $("menu-title").focus({ preventScroll: reducedMotion });
@@ -280,6 +291,7 @@ function retry() {
   $("out").replaceChildren();
   $("hint").hidden = true;
   $("undelete").classList.remove("used");
+  $("menu").classList.remove("armed");
   markClusters("reset");
   renderFileName();
   $("first-char").focus();
@@ -290,13 +302,31 @@ function goBack() {
   else location.href = "/";
 }
 
+// The keypad is one Tab stop; arrow keys, Home and End move inside it (roving tabindex).
 function buildKeys() {
   const box = $("keys");
-  if (/[0-9]/.test(file.firstChar)) {
-    const secret = box.querySelector('[data-key="?"]');
-    for (const d of "0123456789") box.insertBefore(el("button", { type: "button", "data-key": d }, d), secret);
-  }
-  box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => attempt(b.dataset.key)));
+  if (digitName) for (const d of "0123456789") box.append(el("button", { type: "button", "data-key": d }, d));
+  const buttons = [...box.querySelectorAll("button")];
+  buttons.forEach((b, i) => {
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener("click", () => attempt(b.dataset.key));
+  });
+  box.addEventListener("keydown", (e) => {
+    const i = buttons.indexOf(document.activeElement);
+    if (i < 0) return;
+    const perRow = Math.max(1, Math.round(box.clientWidth / buttons[0].offsetWidth));
+    const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow };
+    let next = null;
+    if (e.key in moves) next = Math.min(buttons.length - 1, Math.max(0, i + moves[e.key]));
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = buttons.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    buttons[i].tabIndex = -1;
+    buttons[next].tabIndex = 0;
+    buttons[next].focus();
+  });
 }
 
 function buildLangPicker() {
@@ -324,16 +354,16 @@ function wire() {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-    const menuKeys = lastResult?.kind === "found" || $("menu").contains(e.target);
-    if (!menuKeys) {
-      if (normaliseKey(e.key)) { e.preventDefault(); attempt(e.key); }
+    const k = e.key.toLowerCase();
+    if (e.key === "Escape") { e.preventDefault(); retry(); return; }
+    if (!digitName && /^[1-4]$/.test(k)) { location.href = ROUTES[Number(k) - 1].path; return; }
+    if (lastResult?.kind === "found") {
+      if (k === "a") location.href = "/";
+      else if (k === "r") { e.preventDefault(); retry(); }
+      else if (k === "f") goBack();
       return;
     }
-    const k = e.key.toLowerCase();
-    if (k === "a") location.href = "/";
-    else if (k === "r") { e.preventDefault(); retry(); }
-    else if (k === "f") goBack();
-    else if (/^[1-4]$/.test(k)) location.href = ROUTES[Number(k) - 1].path;
+    if (normaliseKey(e.key)) { e.preventDefault(); attempt(e.key); }
   });
 }
 
