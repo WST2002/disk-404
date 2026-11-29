@@ -1,15 +1,19 @@
 // Offline support: pages and files come from the network first, so live status codes (404 included) stay real.
-// When the network is gone, the cached undelete page still shows up for any address.
-const CACHE = "disk404-v1";
+// When the network is gone, the cached radio page still shows up for any address.
+const CACHE = "klst404-v1";
 const FILES = [
   "/404.html",
   "/assets/site.css",
-  "/assets/undelete.css",
-  "/assets/undelete.js",
+  "/assets/radio.css",
+  "/assets/radio.js",
   "/assets/core.js",
   "/assets/strings.js",
-  "/assets/vt323.woff2",
-  "/assets/disk.svg",
+  "/assets/tower.svg",
+  "/assets/static.png",
+  "/assets/fonts/fraunces-400.woff2",
+  "/assets/fonts/fraunces-400-italic.woff2",
+  "/assets/fonts/fraunces-700.woff2",
+  "/assets/fonts/courier-prime-400.woff2",
 ];
 
 self.addEventListener("install", (event) => {

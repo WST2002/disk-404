@@ -3,88 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404: page not found · DISK 404</title>
-<meta name="description" content="Error 404. This old computer lost the first letter of the page you asked for. Type it to undelete the page, or go home.">
-<link rel="icon" href="/assets/disk.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
+<title>404: lost signal · KLST 1404 AM</title>
+<meta name="description" content="Error 404. This page does not exist. On KLST 1404 AM every missing page is a dead frequency: tune the old radio and hold the signal to hear where it went.">
+<meta name="theme-color" content="#0b111c">
+<link rel="icon" href="/assets/tower.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/fraunces-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/undelete.css">
-<script type="module" src="/assets/undelete.js"></script>
-<noscript><style>.undelete, .escape-tools, .clusters, .menu-buttons, .others { display: none !important; }</style></noscript>
+<link rel="stylesheet" href="/assets/radio.css">
+<script type="module" src="/assets/radio.js"></script>
+<noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
-<body>
-<a class="skip" href="#undelete" data-t="skip">Skip to the undelete prompt</a>
+<body class="lost">
+<a class="skip" href="#radio" data-t="skip">Skip to the radio</a>
+
+<div class="scene" aria-hidden="true">
+  <div class="mast">
+  <svg class="tower" viewBox="0 0 200 520" preserveAspectRatio="xMidYMax meet">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M100 40 L70 440 M100 40 L130 440"/>
+      <path d="M96 90 L104 90 M92 150 L108 150 M88 210 L112 210 M84 270 L116 270 M79 330 L121 330 M75 390 L125 390 M70 440 L130 440"/>
+      <path d="M96 90 L108 150 L88 210 L116 270 L79 330 L125 390 L70 440 M104 90 L92 150 L112 210 L84 270 L121 330 L75 390 L130 440"/>
+    </g>
+    <circle class="beacon" cx="100" cy="34" r="6"/>
+  </svg>
+  <span class="glint"></span>
+  </div>
+  <div class="water"></div>
+  <div class="snow"></div>
+</div>
 
 <header class="escape" data-tl="escapeLabel" aria-label="Page not found">
   <p class="escape-text" data-t="plain">Error 404: there is no page at this address.</p>
   <nav class="escape-links" data-tl="waysOut" aria-label="Ways out">
-    <a class="btn" href="/" data-t="home">Go to the home page</a>
+    <a class="btn primary" href="/" data-t="home">Go to the home page</a>
     <button class="btn" type="button" id="back" data-t="back" hidden>Go back</button>
   </nav>
   <p id="guess" class="guess" hidden></p>
-  <div class="escape-tools">
-    <label class="lang"><span data-t="language">Language</span>
+  <div class="escape-tools needs-js">
+    <label class="lang"><span class="lang-label" data-t="language">Language</span>
       <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
     </label>
-    <button class="btn small" type="button" id="sound" aria-pressed="false"><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state" data-t="off">off</span></span></button>
+    <button class="btn" type="button" id="sound" aria-pressed="false"><span class="speaker-icon" aria-hidden="true"></span><span data-t="sound">Sound</span><span aria-hidden="true">: <span id="sound-state">off</span></span></button>
   </div>
 </header>
-<noscript><p class="nojs">Error 404. This address does not exist on this site. <a href="/">Go to the home page</a>.</p></noscript>
 
-<div class="monitor">
-  <main id="main" class="screen terminal" aria-labelledby="explain-title">
-    <p class="boot-line"><span id="t-boot" class="dim" data-t="boot">PAGE-DOS 4.04 · amber monitor · 640K OK</span> <span class="led" id="led" aria-hidden="true"></span></p>
-    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-cd">CD</span></p>
-    <p class="line warn" data-t="invalid">File not found. The page you asked for is not on this disk any more.</p>
-    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-undelete">UNDELETE</span></p>
-    <p class="line dim" data-t="scanning">Reading the directory... found 27 deleted files.</p>
-    <section id="chkdsk" class="chkdsk" hidden aria-labelledby="chkdsk-title">
-      <p class="line"><span class="ps">C:\&gt;</span> CHKDSK /F</p>
-      <h2 id="chkdsk-title" class="line ok"></h2>
-      <ul id="chkdsk-list" class="chkdsk-list"></ul>
-    </section>
+<main id="main" class="station" aria-labelledby="title">
+  <div class="intro">
+    <p class="log" data-t="log">KLST 1404 AM · Hollowmere Valley · on air since 1961 · last operator: R. Vale · signed off: never</p>
+    <h1 id="title" data-t="title">This page doesn't exist (error 404).</h1>
+    <p class="explain" data-t="explain">The valley around this radio station was flooded in 1979, but its tower still broadcasts. Here every missing page is a dead frequency, and a voice on it is still trying to say where the page went.</p>
+  </div>
+  <noscript><p class="nojs">The radio needs JavaScript to tune. You can still leave: <a href="/">go to the home page</a>, or try <a href="/about">About the station</a>, <a href="/programs">Programs</a> or <a href="/letters">Listener letters</a>.</p></noscript>
 
-    <section class="explain" aria-labelledby="explain-title">
-      <h1 id="explain-title" class="sr-only" data-t="explainTitle">What happened</h1>
-      <p data-t="explain">Old disks never really erase a file. They only forget the first letter of its name. Type the letter you think it was, and this computer will try to bring the page back.</p>
-    </section>
-
-    <table class="dir-table">
-      <caption class="sr-only" data-t="listHead">Deleted file</caption>
-      <tbody>
-        <tr><td id="file-masked">?AGE</td><td>HTM</td><td id="file-size">4,040</td><td>11-29-91</td><td>5:17p</td></tr>
-      </tbody>
-    </table>
-    <p class="others" data-t="others">+ 26 more deleted files on this disk. Any other letter brings one of them back.</p>
-
-    <div class="clusters" aria-hidden="true" id="clusters"></div>
-
-    <form id="undelete" class="undelete" autocomplete="off" novalidate>
-      <label for="first-char" id="prompt-label" class="prompt-label">Type the first character for ?AGE.HTM:</label>
-      <span class="input-wrap"><input id="first-char" name="first-char" placeholder=" " maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
-      <p id="hint" class="dim hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
-      <fieldset class="keypad">
-        <legend class="sr-only" data-t="keypadLabel">Pick a character</legend>
-        <div id="keys" class="keys"><button type="button" data-key="A">A</button><button type="button" data-key="B">B</button><button type="button" data-key="C">C</button><button type="button" data-key="D">D</button><button type="button" data-key="E">E</button><button type="button" data-key="F">F</button><button type="button" data-key="G">G</button><button type="button" data-key="H">H</button><button type="button" data-key="I">I</button><button type="button" data-key="J">J</button><button type="button" data-key="K">K</button><button type="button" data-key="L">L</button><button type="button" data-key="M">M</button><button type="button" data-key="N">N</button><button type="button" data-key="O">O</button><button type="button" data-key="P">P</button><button type="button" data-key="Q">Q</button><button type="button" data-key="R">R</button><button type="button" data-key="S">S</button><button type="button" data-key="T">T</button><button type="button" data-key="U">U</button><button type="button" data-key="V">V</button><button type="button" data-key="W">W</button><button type="button" data-key="X">X</button><button type="button" data-key="Y">Y</button><button type="button" data-key="Z">Z</button></div>
-      </fieldset>
-    </form>
-
-    <div id="out" class="out" aria-live="polite"></div>
-
-    <section id="menu" class="menu" aria-labelledby="menu-title">
-      <h2 id="menu-title" data-t="menuTitle">Abort, Retry, Fail?</h2>
-      <div class="menu-buttons">
-        <a class="btn" href="/" id="abort"><kbd>A</kbd> <span data-t="abort">Abort: go home</span></a>
-        <button class="btn" type="button" id="retry"><kbd>R</kbd> <span data-t="retry">Retry: try a letter again</span></button>
-        <button class="btn" type="button" id="fail"><kbd>F</kbd> <span data-t="fail">Fail: go back</span></button>
+  <section id="radio" class="radio" aria-labelledby="radio-title" tabindex="-1">
+    <h2 id="radio-title" class="sr-only" data-t="radioTitle">The radio</h2>
+    <p id="how" class="how needs-js">Turn the dial to the lost page (<strong>1,404 kHz</strong>), then hold the Listen button for 3 seconds.</p>
+    <div class="cabinet">
+      <div class="crown" aria-hidden="true"><span class="plate">KLST <small>1404 AM</small></span></div>
+      <div class="window">
+        <div class="glass" id="glass">
+          <div class="ticks" aria-hidden="true"><i class="major" style="--p:0.0177"></i><i class="major" style="--p:0.0644"></i><i style="--p:0.1111"></i><i class="major" style="--p:0.1578"></i><i style="--p:0.2045"></i><i class="major" style="--p:0.2512"></i><i style="--p:0.2979"></i><i style="--p:0.3445"></i><i style="--p:0.3912"></i><i class="major" style="--p:0.4379"></i><i style="--p:0.4846"></i><i style="--p:0.5313"></i><i style="--p:0.5780"></i><i class="major" style="--p:0.6246"></i><i style="--p:0.6713"></i><i style="--p:0.7180"></i><i style="--p:0.7647"></i><i class="major" style="--p:0.8114"></i><i style="--p:0.8581"></i><i style="--p:0.9048"></i><i style="--p:0.9514"></i><i class="major" style="--p:0.9981"></i><em class="home-star" style="--p:0.8151">✦</em></div>
+          <div class="numbers" aria-hidden="true"><b class="edge" style="--p:0.0177">55</b><b style="--p:0.0644">60</b><b style="--p:0.1578">70</b><b style="--p:0.2512">80</b><b style="--p:0.4379">100</b><b style="--p:0.6246">120</b><b style="--p:0.8114">140</b><b style="--p:0.9981">160</b></div>
+          <div class="marks" id="marks" aria-hidden="true"></div>
+          <div class="static" aria-hidden="true"></div>
+          <input class="dial needs-js" id="dial" type="range" min="531" max="1602" step="9" value="531" aria-label="Tuning dial" data-tl="dialLabel">
+        </div>
       </div>
-      <p class="dim" data-t="jumpTitle">Working directories (press 1 to 4):</p>
-      <ol id="jumps" class="jumps"></ol>
-      <p id="collected" class="dim"></p>
-    </section>
+      <div class="deck">
+        <div class="grille" aria-hidden="true"></div>
+        <div class="vu" aria-hidden="true"><span class="vu-face"><span class="vu-needle"></span></span><span class="vu-label" data-t="signal">Signal</span></div>
+        <div class="tuner needs-js">
+          <button class="knob" type="button" id="down" aria-label="Tune down 9 kHz" data-tl="tuneDown"><span aria-hidden="true">−</span></button>
+          <output id="readout" class="readout" for="dial">531 kHz</output>
+          <button class="knob" type="button" id="up" aria-label="Tune up 9 kHz" data-tl="tuneUp"><span aria-hidden="true">+</span></button>
+        </div>
+        <button class="hold needs-js" type="button" id="hold" aria-describedby="status"><span class="hold-ring" aria-hidden="true"></span><span class="hold-text" id="hold-text" data-t="hold">Hold to listen</span></button>
+      </div>
+    </div>
+    <p id="status" class="status needs-js" role="status"></p>
 
-  </main>
-  <footer class="site"><a href="/">DISK 404</a> · <a href="/readme">README</a> · <a href="/programs">PROGRAMS</a> · <a href="/letters">LETTERS</a></footer>
-</div>
+    <figure class="transmission">
+      <figcaption id="speaker" class="speaker">Lost page · 1,404 kHz</figcaption>
+      <blockquote id="caption" class="caption" aria-hidden="true"></blockquote>
+      <p id="caption-text" class="sr-only" aria-live="polite"></p>
+      <p id="extra" class="extra" hidden></p>
+    </figure>
+    <p id="answer" class="answer" hidden></p>
+  </section>
+
+  <div class="panels">
+    <section class="panel" aria-labelledby="ways-title">
+      <h2 id="ways-title" data-t="waysTitle">Frequencies that still work</h2>
+      <ul id="ways" class="ways">
+        <li><a href="/">KLST 1404 AM</a></li>
+        <li><a href="/about">About the station</a></li>
+        <li><a href="/programs">Programs</a></li>
+        <li><a href="/letters">Listener letters</a></li>
+      </ul>
+    </section>
+    <section class="panel needs-js" aria-labelledby="voices-title">
+      <h2 id="voices-title" data-t="voicesTitle">Voices in the valley</h2>
+      <p id="voices-count"></p>
+      <ul id="voices" class="voices"></ul>
+    </section>
+    <section id="missed" class="panel" aria-labelledby="missed-title" hidden>
+      <h2 id="missed-title" data-t="missedTitle">Missed calls</h2>
+      <p class="muted" data-t="missedNote">You were lost at these addresses before. They are kept only in this browser.</p>
+      <ul id="missed-list" class="missed"></ul>
+    </section>
+  </div>
+</main>
+<footer class="site"><a href="/">KLST 1404 AM</a> · <a href="/about">About</a> · <a href="/programs">Programs</a> · <a href="/letters">Letters</a></footer>
 </body>
 </html>
