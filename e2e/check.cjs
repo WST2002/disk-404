@@ -28,7 +28,10 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await page.locator("#keys button[data-key=M]").click();
     await page.waitForTimeout(800);
     check((await page.locator("#out").textContent()).includes("MAGE.HTM"), `${vp.name}: wrong letter recovers MAGE.HTM`);
-    check(await page.locator("#menu").isVisible(), `${vp.name}: menu shown after a try`);
+    check(await page.locator("#menu").isVisible(), `${vp.name}: menu visible`);
+    await page.locator("#keys button[data-key=M]").focus();
+    await page.keyboard.press("ArrowRight");
+    check(await page.evaluate(() => document.activeElement.dataset.key) === "N", `${vp.name}: arrow keys move inside keypad`);
     await page.screenshot({ path: `${shots}/${vp.name}-2-wrong.png`, fullPage: true });
 
     await page.locator("#first-char").fill("");
@@ -56,8 +59,14 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await page.screenshot({ path: `${shots}/${vp.name}-4-hindi.png`, fullPage: true });
     await page.locator("#lang").selectOption("en");
 
-    await page.goto(base + "/", { waitUntil: "networkidle" });
-    await page.goto(base + "/ghost", { waitUntil: "networkidle" });
+    await page.goto(base + "/projetcs", { waitUntil: "networkidle" });
+    check((await page.locator("#guess").textContent()).includes("PROGRAMS"), `${vp.name}: top bar guesses PROGRAMS for /projetcs`);
+    await page.locator("#keys button[data-key=Z]").click();
+    await page.keyboard.press("1");
+    await page.waitForURL(base + "/");
+    check(true, `${vp.name}: key 1 jumps home even after a wrong letter`);
+    await page.locator("footer a[href=\"/deep/lost/page\"]").click();
+    await page.waitForLoadState("networkidle");
     check(await page.locator("#back").isVisible(), `${vp.name}: back visible with history`);
     await page.locator("#back").click();
     await page.waitForURL(base + "/");

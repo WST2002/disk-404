@@ -21,7 +21,7 @@ async function resolve(pathname) {
   try { decoded = decodeURIComponent(pathname); } catch { return null; }
   const target = normalize(join(root, decoded));
   if (!target.startsWith(root)) return null;
-  for (const candidate of [target, join(target, "index.html"), target + ".html"]) {
+  for (const candidate of [target, join(target, "index.html")]) {
     const info = await stat(candidate).catch(() => null);
     if (info?.isFile()) return candidate;
   }
