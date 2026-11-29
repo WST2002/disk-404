@@ -35,7 +35,7 @@ Every missing page is someone who forgot one small thing about themselves. Getti
 ## Features
 
 - Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also `/404`). Only `/404.html`, the page file itself, answers 200.
-- 3D hallway built from code with three.js: procedural textures, fog, moonbeam, dust, crooked doors, a lantern light and the letter ghost. No model files.
+- 3D hallway built from code with three.js: procedural textures, fog, moonbeam, dust, crooked doors with brass name plates, a lantern light and the letter ghost. No model files.
 - The HTML layer works on its own: text, Home/Back, the letter pad and the doors are real links and buttons, readable by screen readers, usable by keyboard (letter pad is one Tab stop with arrow keys, Home and End; keys 1–4 open the rooms).
 - No GPU or no WebGL: a flat hallway with the same ghost drawn in HTML and the same choices.
 - English, Hindi and Spanish for every line, including all twelve stories; picked from your browser language, switchable at any time.
@@ -72,7 +72,7 @@ The service worker only answers with its cached copy when the network fails. Onl
 
 ### Performance
 
-The text, letter pad and an HTML ghost paint first. The 3D hallway (three.js subset, about 125 KB gzipped) loads on the visitor's first move, key or scroll, or after a quiet moment, then fades in from black. Rendering pauses when the tab is hidden, the pixel ratio is capped at 1.5, and devices that would render WebGL in software get the flat hallway.
+The text, letter pad and an HTML ghost paint first. On laptops and desktops the 3D hallway (three.js subset, about 125 KB gzipped) starts as soon as the page is idle after loading; on touch devices it starts at the first touch or scroll, or after 5.5 s, so a phone's first screen stays fast. The scene is built in small steps, shaders compile in the background, rendering pauses when the tab is hidden, the pixel ratio is capped at 1.5, and devices that would render WebGL in software keep the flat hallway.
 
 ## Run it locally
 
@@ -110,7 +110,7 @@ To rebuild the three.js subset after changing which classes `world.js` uses: `np
 - Browser check: 64 checks pass (laptop 1366 px, phone 360 px, a fresh tab, reduced motion and a no-WebGL run), with no console errors besides the browser's own note that the document returned 404.
 - 15 screen sizes from 320 × 640 to 2560 × 1440 (portrait and landscape phones, tablets) × English, Hindi, Spanish: no sideways scroll, nothing cut off, every door at least 44 px wide.
 - axe-core: 0 violations on the 404 page (start, wrong letter, found; three languages; 1366 px and 360 px) and on the four rooms.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 91–99 on mobile (varies with the simulated slow network) and 100 on desktop, Accessibility 100, Best Practices 100, SEO 100, layout shift under 0.01, with and without a GPU.
+- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99 on mobile; on desktop about 76, because the 3D hallway starts right after load there and a fresh browser's first WebGL context counts as blocking time. Accessibility 100, Best Practices 100, SEO 100, layout shift under 0.01.
 
 ## Credits
 
