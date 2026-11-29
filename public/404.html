@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404: page not found · DISK 404</title>
+<meta name="description" content="Error 404. This old computer lost the first letter of the page you asked for. Type it to undelete the page, or go home.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/disk.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/undelete.css">
+<script type="module" src="/assets/undelete.js"></script>
+</head>
+<body>
+<a class="skip" href="#undelete">Skip to the undelete prompt</a>
+
+<header class="escape" aria-label="Page not found">
+  <p class="escape-text" data-t="plain">Error 404: there is no page at this address.</p>
+  <nav class="escape-links" aria-label="Ways out">
+    <a class="btn" href="/" data-t="home">Go to the home page</a>
+    <button class="btn" type="button" id="back" data-t="back" hidden>Go back</button>
+  </nav>
+  <div class="escape-tools">
+    <label class="lang"><span data-t="language">Language</span>
+      <select id="lang"></select>
+    </label>
+    <button class="btn small" type="button" id="sound" aria-pressed="false"><span data-t="sound">Sound</span>: <span id="sound-state" data-t="off">off</span></button>
+  </div>
+</header>
+
+<div class="monitor">
+  <main id="main" class="screen terminal" aria-labelledby="t-boot">
+    <p id="t-boot" class="dim" data-t="boot">PAGE-DOS 4.04 · amber monitor · 640K OK</p>
+    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-cd">CD</span></p>
+    <p class="line warn" data-t="invalid">File not found. The page you asked for is not on this disk any more.</p>
+    <p class="line"><span class="ps">C:\&gt;</span> <span id="cmd-undelete">UNDELETE</span></p>
+    <p class="line dim" data-t="scanning">Reading the directory... found 1 deleted file.</p>
+
+    <section class="explain" aria-labelledby="explain-title">
+      <h1 id="explain-title" class="sr-only" data-t="explainTitle">What happened</h1>
+      <p data-t="explain">Old disks never really erase a file. They only forget the first letter of its name. Type the letter you think it was, and this computer will try to bring the page back.</p>
+    </section>
+
+    <table class="dir-table">
+      <caption class="sr-only" data-t="listHead">Deleted file</caption>
+      <tbody>
+        <tr><td id="file-masked">?AGE</td><td>HTM</td><td id="file-size">4,040</td><td>11-29-91</td><td>5:17p</td></tr>
+      </tbody>
+    </table>
+
+    <div class="clusters" aria-hidden="true" id="clusters"></div>
+
+    <form id="undelete" class="undelete" autocomplete="off" novalidate>
+      <label for="first-char" id="prompt-label" class="prompt-label">Type the first character for ?AGE.HTM:</label>
+      <span class="input-wrap"><input id="first-char" name="first-char" maxlength="1" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="hint"><span class="caret" aria-hidden="true"></span></span>
+      <p id="hint" class="dim hint" hidden data-t="hint">Hint: it is the first letter of the address you typed.</p>
+      <fieldset class="keypad">
+        <legend class="sr-only" data-t="keypadLabel">Pick a character</legend>
+        <div id="keys" class="keys"></div>
+      </fieldset>
+    </form>
+
+    <div id="out" class="out" aria-live="polite"></div>
+
+    <section id="menu" class="menu" hidden aria-labelledby="menu-title">
+      <h2 id="menu-title" data-t="menuTitle">Abort, Retry, Fail?</h2>
+      <div class="menu-buttons">
+        <a class="btn" href="/" id="abort"><kbd>A</kbd> <span data-t="abort">Abort: go home</span></a>
+        <button class="btn" type="button" id="retry"><kbd>R</kbd> <span data-t="retry">Retry: try a letter again</span></button>
+        <button class="btn" type="button" id="fail"><kbd>F</kbd> <span data-t="fail">Fail: go back</span></button>
+      </div>
+      <p class="dim" data-t="jumpTitle">Working directories (press 1 to 4):</p>
+      <ol id="jumps" class="jumps"></ol>
+      <p id="collected" class="dim"></p>
+    </section>
+
+    <noscript><p class="line warn">Error 404. This address does not exist on this site. <a href="/">Go to the home page</a>.</p></noscript>
+  </main>
+  <footer class="site"><a href="/">DISK 404</a> · <a href="/readme">README</a> · <a href="/programs">PROGRAMS</a> · <a href="/letters">LETTERS</a></footer>
+</div>
+</body>
+</html>
