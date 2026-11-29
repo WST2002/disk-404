@@ -1,13 +1,21 @@
-// Pure logic for the undelete page. No DOM here, so it runs in Node tests too.
+// Pure logic for the radio page. No DOM here, so it runs in Node tests too.
 
 export const ROUTES = [
-  { path: "/", dos: "C:\\", keys: ["home", "index", "main", "start", "root", "c"] },
-  { path: "/readme", dos: "C:\\README", keys: ["readme", "about", "info", "help", "faq", "contact", "who", "me", "team"] },
-  { path: "/programs", dos: "C:\\PROGRAMS", keys: ["programs", "program", "projects", "apps", "tools", "software", "games", "work", "download", "downloads", "exe"] },
-  { path: "/letters", dos: "C:\\LETTERS", keys: ["letters", "letter", "blog", "posts", "notes", "writing", "news", "articles", "journal", "mail", "txt"] },
+  { path: "/", keys: ["home", "index", "main", "start", "root", "station", "radio", "klst"] },
+  { path: "/about", keys: ["about", "readme", "info", "help", "faq", "contact", "who", "me", "team", "history", "operator"] },
+  { path: "/programs", keys: ["programs", "program", "projects", "apps", "tools", "shows", "show", "schedule", "work", "games", "music", "podcast"] },
+  { path: "/letters", keys: ["letters", "letter", "blog", "posts", "notes", "writing", "news", "articles", "journal", "mail", "messages"] },
 ];
 
-const MAX_SEGMENTS = 6;
+// AM broadcast band with 9 kHz channels, the way it is tuned in India, Europe and most of Asia.
+export const BAND = { min: 531, max: 1602, step: 9 };
+export const HOME_FREQ = 1404;
+export const GHOST_FREQS = [549, 621, 693, 765, 846, 918, 999, 1071, 1152, 1233, 1314, 1494];
+
+const CAPTURE = 27;
+const FADE = 54;
+const KEEP_CLEAR = 36;
+const MAX_SPOKEN = 32;
 
 function safeDecode(part) {
   try {
@@ -17,34 +25,87 @@ function safeDecode(part) {
   }
 }
 
-export function toDosName(segment, fallback = "PAGE") {
-  const base = safeDecode(segment).replace(/^\.+/, "").replace(/\.[a-z0-9]{1,5}$/i, "");
-  const clean = base.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return (clean || fallback).slice(0, 8);
+function segments(pathname) {
+  return String(pathname || "/").split(/[?#]/)[0].split("/").filter(Boolean);
 }
 
 export function parsePath(pathname) {
-  const parts = String(pathname || "/")
-    .split(/[?#]/)[0]
-    .split("/")
-    .filter(Boolean)
-    .slice(-MAX_SEGMENTS);
-  const fileName = toDosName(parts.length ? parts[parts.length - 1] : "", "PAGE");
-  const fallback = toDosName(parts.length ? parts[parts.length - 1] : "", "") === "";
-  const dirs = parts.slice(0, -1).map((p) => toDosName(p, "DIR"));
+  const parts = segments(pathname);
+  const last = parts.length ? safeDecode(parts[parts.length - 1]) : "";
+  const spoken = last
+    .toLowerCase()
+    .replace(/^\.+/, "")
+    .replace(/\.[a-z0-9]{1,5}$/, "")
+    .replace(/[-_+.~]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_SPOKEN);
   const words = parts
     .map((p) => safeDecode(p).toLowerCase().replace(/\.[a-z0-9]{1,5}$/, ""))
     .flatMap((p) => p.split(/[^a-z0-9]+/))
     .filter(Boolean);
-  return {
-    fileName,
-    fallback,
-    firstChar: fileName[0],
-    masked: "?" + fileName.slice(1),
-    directory: "C:\\" + dirs.join("\\"),
-    fullPath: "C:\\" + [...dirs, fileName].join("\\") + ".HTM",
-    words,
-  };
+  return { spoken, words };
+}
+
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of text) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+const pathKey = (pathname) => segments(pathname).join("/").toLowerCase();
+
+const FREE_CHANNELS = (() => {
+  const taken = [...GHOST_FREQS, HOME_FREQ];
+  const free = [];
+  for (let f = BAND.min; f <= BAND.max; f += BAND.step) {
+    if (taken.every((g) => Math.abs(f - g) >= KEEP_CLEAR)) free.push(f);
+  }
+  return free;
+})();
+
+// Every missing address gets its own dead frequency, the same one on every visit.
+export function lostFrequency(pathname) {
+  return FREE_CHANNELS[hash(pathKey(pathname)) % FREE_CHANNELS.length];
+}
+
+// Which ghost voice a given address cuts in with first.
+export function ghostOffset(pathname) {
+  return hash("ghost:" + pathKey(pathname)) % GHOST_FREQS.length;
+}
+
+export function nextGhost(heard, start) {
+  for (let i = 0; i < GHOST_FREQS.length; i++) {
+    const f = GHOST_FREQS[(start + i) % GHOST_FREQS.length];
+    if (!heard.has(f)) return f;
+  }
+  return null;
+}
+
+// Like the automatic frequency control on old sets: close enough, and the needle is pulled in.
+export function nearestSignal(freq, signals) {
+  let best = null;
+  for (const s of signals) {
+    const distance = Math.abs(freq - s.freq);
+    if (distance <= CAPTURE && (!best || distance < best.distance)) best = { ...s, distance };
+  }
+  return best;
+}
+
+export function signalStrength(distance) {
+  return Math.max(0, 1 - distance / FADE);
+}
+
+export function clampToBand(freq) {
+  const snapped = BAND.min + Math.round((freq - BAND.min) / BAND.step) * BAND.step;
+  return Math.min(BAND.max, Math.max(BAND.min, snapped));
+}
+
+export function formatKhz(freq, lang) {
+  return `${Number(freq).toLocaleString(lang === "hi" ? "en-IN" : lang)} kHz`;
 }
 
 // Edit distance where swapping two neighbouring letters (a common typo) costs 1.
@@ -63,7 +124,7 @@ export function editDistance(a, b) {
   return d[a.length][b.length];
 }
 
-// Best real route for the words in a broken URL. Falls back to home.
+// Best real page for the words in a broken URL. Falls back to home.
 export function guessRoute(words) {
   let best = { route: ROUTES[0], score: Infinity };
   for (const word of words) {
@@ -79,17 +140,4 @@ export function guessRoute(words) {
     }
   }
   return { route: best.route, confident: best.score !== Infinity };
-}
-
-export function normaliseKey(key) {
-  if (typeof key !== "string" || key.length !== 1) return null;
-  const c = key.toUpperCase();
-  return /^[A-Z0-9?]$/.test(c) ? c : null;
-}
-
-// 1991-style size, stable for the same name so it never looks random on revisit.
-export function fakeSize(name) {
-  let h = 404;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 9973;
-  return (1000 + h * 7).toLocaleString("en-US");
 }
