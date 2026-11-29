@@ -35,4 +35,4 @@ createServer(async (req, res) => {
   const body = await readFile(path);
   res.writeHead(file ? 200 : 404, { "content-type": types[extname(path)] ?? "application/octet-stream" });
   res.end(req.method === "HEAD" ? undefined : body);
-}).listen(port, () => console.log(`DISK 404 running at http://localhost:${port}`));
+}).listen(port, () => console.log(`KLST 1404 AM running at http://localhost:${port}`));
