@@ -38,14 +38,14 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await page.locator("#first-char").type("p");
     await page.waitForTimeout(900);
     const out = await page.locator("#out").textContent();
-    check(out.includes("PAGE.HTM undeleted"), `${vp.name}: right letter restores PAGE.HTM`);
-    check(await page.evaluate(() => document.activeElement.id) === "menu-title", `${vp.name}: focus moves to menu`);
+    check(out.includes("PAGE.HTM restored"), `${vp.name}: right letter restores PAGE.HTM`);
+    check(await page.evaluate(() => document.activeElement.id) === "go-there", `${vp.name}: focus moves to the Go there button`);
     const shift = await page.evaluate(() => document.querySelector("main").scrollLeft);
     check(shift === 0, `${vp.name}: screen not shifted sideways (${shift})`);
     await page.screenshot({ path: `${shots}/${vp.name}-3-found.png`, fullPage: true });
 
     await page.goto(base + "/about-us", { waitUntil: "networkidle" });
-    check(await page.locator("#chkdsk-list a[href=\"/deep/lost/page\"]").isVisible(), `${vp.name}: CHKDSK offers the earlier lost address`);
+    check(await page.locator("#chkdsk-list a[href=\"/deep/lost/page\"]").isVisible(), `${vp.name}: earlier visits offer the earlier lost address`);
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${shots}/${vp.name}-5-chkdsk.png`, fullPage: true });
     await page.locator("#first-char").type("a");
