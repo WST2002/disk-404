@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePath, guessRoute, toDosName, normaliseKey, editDistance, fakeSize } from "../public/assets/core.js";
+import { parsePath, guessRoute, toDosName, normaliseKey, editDistance, fakeSize, maskPath } from "../public/assets/core.js";
 
 test("nested path becomes a DOS path with the first letter lost", () => {
   const p = parsePath("/deep/lost/page");
@@ -59,4 +59,18 @@ test("dot-files use the name after the dot; non-Latin names fall back to PAGE", 
   assert.equal(parsePath("/%E0%A4%AE%E0%A4%A6%E0%A4%A6").fileName, "PAGE");
   assert.equal(parsePath("/%E0%A4%AE%E0%A4%A6%E0%A4%A6").fallback, true);
   assert.equal(parsePath("/").fallback, true);
+});
+
+test("maskPath erases the first letter of the last part of the address", () => {
+  assert.equal(maskPath("/about-us", "A"), "/_bout-us");
+  assert.equal(maskPath("/deep/lost/page", "P"), "/deep/lost/_age");
+  assert.equal(maskPath("/ghost/", "G"), "/_host/");
+  assert.equal(maskPath("/.env", "E"), "/._nv");
+  assert.equal(maskPath("/Projects.html", "P"), "/_rojects.html");
+});
+
+test("maskPath leaves addresses alone when the letter cannot be found safely", () => {
+  assert.equal(maskPath("/%E0%A4%AE", "P"), null);
+  assert.equal(maskPath("/", "P"), null);
+  assert.equal(maskPath("/-x", "Y"), null);
 });

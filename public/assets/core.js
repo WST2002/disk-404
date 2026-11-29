@@ -93,3 +93,17 @@ export function fakeSize(name) {
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 9973;
   return (1000 + h * 7).toLocaleString("en-US");
 }
+
+// The visitor's own address with the lost letter swapped for "_" in its last part (/about-us -> /_bout-us).
+// Returns null when that letter cannot be pointed at safely (no letters, or percent-encoded text before it).
+export function maskPath(pathname, firstChar) {
+  const parts = String(pathname || "/").split("/");
+  let last = parts.length - 1;
+  while (last > 0 && !parts[last]) last--;
+  const segment = parts[last];
+  if (!segment) return null;
+  const at = segment.search(/[A-Za-z0-9]/);
+  if (at < 0 || segment.slice(0, at).includes("%") || segment[at].toUpperCase() !== firstChar) return null;
+  parts[last] = segment.slice(0, at) + "_" + segment.slice(at + 1);
+  return parts.join("/");
+}
