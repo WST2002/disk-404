@@ -31,6 +31,9 @@
 
 .nojs { max-width: 64rem; margin: 1rem auto; padding: 1rem; background: var(--paper); border: 3px solid var(--ink); }
 
+.say-bar { margin-top: .6rem; padding: .3rem .55rem; font-weight: 600; background: #fff0b3; border: 2px dashed var(--ink); border-radius: 4px; }
+.say-bar::before { content: "↑ " / ""; }
+
 /* Stage: Dot on one side, the floppy exhibit on the other. */
 .stage {
   display: grid;

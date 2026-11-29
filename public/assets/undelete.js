@@ -1,4 +1,4 @@
-import { parsePath, guessRoute, normaliseKey, fakeSize, ROUTES } from "/assets/core.js";
+import { parsePath, guessRoute, normaliseKey, fakeSize, maskPath, ROUTES } from "/assets/core.js";
 import { TEXT, ROUTE_NAMES, LOST_FILES } from "/assets/strings.js";
 
 const ALL_KEYS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "?"];
@@ -15,6 +15,9 @@ const guess = guessRoute(file.words);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hasHistory = history.length > 1 && sameSiteReferrer();
 const digitName = /[0-9]/.test(file.firstChar);
+const originalUrl = location.pathname + location.search + location.hash;
+const maskedPath = maskPath(location.pathname, file.firstChar);
+const maskedUrl = maskedPath && maskedPath + location.search + location.hash;
 
 function sameSiteReferrer() {
   try { return new URL(document.referrer).origin === location.origin; } catch { return false; }
@@ -81,6 +84,17 @@ function restart(node, className) {
   node.classList.remove(className);
   void node.offsetWidth;
   node.classList.add(className);
+}
+
+/* ---------- the address bar loses the letter too ---------- */
+
+function setAddress(restored) {
+  if (!maskedUrl) return;
+  try { history.replaceState(history.state, "", restored ? originalUrl : maskedUrl); } catch { /* some embeds block it; the page still works */ }
+}
+
+function renderTitle() {
+  document.title = t("docTitle", { name: lastResult?.kind === "found" ? file.fileName : file.masked });
 }
 
 /* ---------- sound (silent until the visitor turns it on) ---------- */
@@ -176,6 +190,11 @@ function eraseFirstLetter() {
   first.addEventListener("animationend", () => first.classList.remove("erasing"), { once: true });
 }
 
+// After the on-page glitch the same letter disappears from the real address. Instant under reduced motion.
+function maskAddressBar() {
+  setTimeout(() => { if (lastResult?.kind !== "found") setAddress(false); }, reducedMotion ? 0 : 450);
+}
+
 function renderShelf(newKey = null) {
   $("collected").textContent = found.size >= ALL_KEYS.length ? t("allFound") : t("collected", { count: found.size });
   $("shelf-list").replaceChildren(...ALL_KEYS.map((k, i) => {
@@ -202,11 +221,12 @@ function renderSay() {
   const kind = lastResult?.kind;
   const key = kind === "found" ? "reactFound" : kind === "secret" ? "reactSecret" : kind === "other" ? "reactWrong" : "explain";
   $("say").textContent = found.size >= ALL_KEYS.length && kind ? t("allFound") : t(key);
+  $("say-bar").hidden = !maskedUrl || Boolean(kind);
 }
 
 function renderStatic() {
   document.documentElement.lang = lang;
-  document.title = t("docTitle", { masked: file.masked });
+  renderTitle();
   document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
   document.querySelectorAll("[data-tl]").forEach((node) => { node.setAttribute("aria-label", t(node.dataset.tl)); });
   $("file-dir").textContent = file.directory;
@@ -303,6 +323,8 @@ function attempt(rawKey) {
   renderShelf(isNew ? char : null);
   renderFileName(kind !== "secret");
   renderSay();
+  renderTitle();
+  setAddress(kind === "found");
   if (!reducedMotion) restart($("dot"), kind === "other" ? "tilt" : "hop");
   play(kind, kind === "secret" ? 0 : shownName().length);
 
@@ -324,6 +346,8 @@ function retry() {
   $("floppy").classList.remove("restored");
   renderFileName();
   renderSay();
+  renderTitle();
+  setAddress(false);
   $("first-char").focus();
 }
 
@@ -402,6 +426,7 @@ wire();
 renderStatic();
 renderFileName();
 eraseFirstLetter();
+maskAddressBar();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => { /* offline copy is optional */ });

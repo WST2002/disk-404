@@ -19,6 +19,9 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     const res = await page.goto(base + "/deep/lost/page", { waitUntil: "networkidle" });
     check(res.status() === 404, `${vp.name}: nested missing route status ${res.status()}`);
     check(await page.locator("#file-masked").textContent() === "?AGE", `${vp.name}: shows ?AGE`);
+    await page.waitForFunction(() => location.pathname === "/deep/lost/_age", null, { timeout: 3000 }).catch(() => {});
+    check(new URL(page.url()).pathname === "/deep/lost/_age", `${vp.name}: address bar loses the letter too (${new URL(page.url()).pathname})`);
+    check((await page.title()).startsWith("?AGE.HTM"), `${vp.name}: tab title is the masked name (${await page.title()})`);
     check(await page.getByRole("link", { name: "Go to the home page" }).isVisible(), `${vp.name}: home link visible`);
     console.log(`INFO ${vp.name}: history.length=${await page.evaluate(() => history.length)} (Playwright tab starts at about:blank)`);
     const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("main *")].map((n) => n.getBoundingClientRect().right - document.querySelector("main").getBoundingClientRect().right)));
@@ -39,6 +42,8 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await page.waitForTimeout(900);
     const out = await page.locator("#out").textContent();
     check(out.includes("PAGE.HTM restored"), `${vp.name}: right letter restores PAGE.HTM`);
+    check(new URL(page.url()).pathname === "/deep/lost/page", `${vp.name}: right letter restores the real address (${new URL(page.url()).pathname})`);
+    check((await page.title()).startsWith("PAGE.HTM"), `${vp.name}: tab title is restored`);
     check(await page.evaluate(() => document.activeElement.id) === "go-there", `${vp.name}: focus moves to the Go there button`);
     const shift = await page.evaluate(() => document.querySelector("main").scrollLeft);
     check(shift === 0, `${vp.name}: screen not shifted sideways (${shift})`);
