@@ -14,7 +14,7 @@
 <script type="module" src="/assets/undelete.js"></script>
 <script>/* A file name that starts with a digit needs the 0-9 keys before first paint, so nothing jumps. Same rule as toDosName in core.js. */
 (function () { var s = location.pathname.split("/").filter(Boolean).pop() || ""; try { s = decodeURIComponent(s); } catch (e) {} s = s.replace(/^\.+/, "").replace(/\.[a-z0-9]{1,5}$/i, "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^[0-9]/.test(s)) document.documentElement.classList.add("digits"); })();</script>
-<noscript><style>.undelete, .escape-tools, .others, .shelf, .menu-buttons { display: none !important; }</style></noscript>
+<noscript><style>.undelete, .escape-tools, .others, .shelf, .menu-buttons, .say-bar { display: none !important; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#first-char" data-t="skip">Skip to the missing letter</a>
@@ -48,7 +48,7 @@
       <div class="bubble">
         <p class="who" data-t="who">Dot, night archivist</p>
         <p id="say" data-t="explain">Old disks never really erase a file. They only forget the first letter of its name. Type the letter you think it was, and I will bring your page back.</p>
-        <p id="say-bar" class="say-bar" hidden data-t="addressBar">Look up: your address bar lost the letter too.</p>
+        <p id="say-bar" class="say-bar" data-t="addressBar">Look up: your address bar lost the letter too.</p>
       </div>
     </div>
 
