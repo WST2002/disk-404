@@ -44,6 +44,7 @@ The plain way out is always on top: "Error 404: there is no page at this address
 - Sound is **off** until you press the glowing "Turn on sound" button: a sub drone, blood dripping from the tap, the lights buzzing out, a match, breathing beside one ear, a whispered "Bloody Mary" on every call, a heartbeat that speeds up as she comes closer, a sudden hush before she moves, the glass cracking, her scream and a warm chord when she lets go. All made with the Web Audio API (no audio files), and every sound has a caption.
 - **Gentle mode** (and `prefers-reduced-motion`): the story is told as text, she fades in slowly, nothing shakes, flashes or appears suddenly. The lights die in a few slow flickers, never more than three a second.
 - Works offline: after one visit, a missing address still shows the mirror.
+- **Camera and microphone are strictly opt-in.** A card at the start says what they are for; nothing is requested until you press "Allow camera and microphone, and begin". Your camera becomes the mirror (she stands behind you in it), and the microphone only hears you say her name: it is counted from loudness alone on your device, with no speech recognition. Nothing is recorded, stored or sent. The microphone stops after the third call, the camera on the right letter, on Camera off, when you leave, or after 30 s in another tab. Refuse either one and the page uses the photo mirror and buttons instead.
 - No trackers, no cookies, no third-party requests.
 
 ## How it is built

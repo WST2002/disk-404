@@ -25,6 +25,7 @@
     </nav>
     <div class="tool-buttons needs-js">
       <button class="btn icon" type="button" id="gentle" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="gentle-text" data-t="gentle">Gentle mode</span></button>
+      <button class="btn icon" type="button" id="cam-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 7h3l2-2h8l2 2h3v12H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="cam-text" id="cam-text">Use your camera</span></button>
       <label class="lang"><span class="sr-only" data-t="language">Language</span>
         <select id="lang"><option value="en" lang="en">EN</option><option value="hi" lang="hi">हिं</option><option value="es" lang="es">ES</option></select>
       </label>
@@ -40,6 +41,7 @@
       <div class="glass" id="glass">
         <div class="reflection">
           <div class="r-room"></div>
+          <video class="cam" id="cam" muted playsinline hidden></video>
           <figure class="portrait" id="portrait"><img src="/assets/mary-i.webp" width="256" height="324" alt="" decoding="async"><figcaption>Mary I</figcaption></figure>
           <div class="r-glow" id="r-glow"></div>
           <svg class="her" id="her" viewBox="0 0 300 520" focusable="false">
@@ -53,9 +55,20 @@
             <circle cx="172" cy="124" r="6" fill="url(#eye)"/>
             <circle cx="173" cy="123" r="1.6" fill="#fffdf6"/>
             <path d="M172 132 Q175 150 171 176" stroke="#6a0008" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-            <path d="M98 60 Q92 200 104 330 M122 40 Q118 180 128 300 M184 46 Q190 190 180 320 M206 70 Q212 210 200 340 M150 30 Q146 120 158 260" stroke="#000" stroke-width="3" fill="none" opacity="0.85"/>
+            <g fill="none" stroke-linecap="round"><path d="M70 150 Q56 300 40 470 M84 110 Q70 280 64 500 M96 70 Q90 230 84 420 M112 50 Q104 210 110 390 M128 36 Q120 190 128 340 M190 40 Q200 200 192 360 M210 60 Q222 220 216 410 M226 90 Q240 260 236 470 M238 140 Q252 300 262 500 M150 26 Q140 150 156 280" stroke="#000" stroke-width="3.4" opacity="0.9"/><path d="M60 170 Q40 320 18 500 M244 170 Q266 330 288 510 M78 130 Q50 260 36 360 M232 120 Q262 240 276 330" stroke="#020202" stroke-width="2" opacity="0.8"/><path d="M108 80 Q100 200 106 300 M200 70 Q210 190 204 290 M140 60 Q134 150 142 230" stroke="#8a9696" stroke-width="1.4" opacity="0.35"/></g>
           </svg>
-          <svg class="you" viewBox="0 0 300 240" focusable="false"><path d="M150 18 C118 18 104 44 106 74 C108 98 120 114 132 120 L132 134 C96 140 46 156 28 200 L18 240 L282 240 L272 200 C254 156 204 140 168 134 L168 120 C180 114 192 98 194 74 C196 44 182 18 150 18 Z" fill="#010102"/></svg>
+          <svg class="you" viewBox="0 0 400 330" focusable="false">
+            <defs>
+              <filter id="youSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+              <linearGradient id="rim" x1="0" x2="1"><stop offset="0" stop-color="#ff9a40" stop-opacity="0.75"/><stop offset="0.25" stop-color="#ff9a40" stop-opacity="0"/></linearGradient>
+            </defs>
+            <g filter="url(#youSoft)">
+              <path d="M200 22 C150 20 124 56 122 104 C120 130 126 150 134 166 L126 168 C118 150 108 150 106 166 C104 182 116 196 130 198 C136 214 146 228 160 238 L160 252 C108 262 50 282 22 330 L378 330 C350 282 292 262 240 252 L240 238 C254 228 264 214 270 198 C284 196 296 182 294 166 C292 150 282 150 274 168 L266 166 C274 150 280 130 278 104 C276 56 250 20 200 22 Z" fill="#060606"/>
+              <path d="M128 110 C126 70 150 34 200 30 C160 44 140 78 140 120 C140 140 144 156 150 172 C140 160 130 140 128 110 Z" fill="url(#rim)"/>
+              <path d="M24 328 C52 282 108 262 160 254 C120 268 70 290 44 330 Z" fill="url(#rim)" opacity="0.6"/>
+            </g>
+            <path d="M150 40 Q170 26 200 26 M140 60 Q168 36 214 30 M136 84 Q160 50 236 36 M232 40 Q258 56 266 96 M214 32 Q250 44 270 120" stroke="#151515" stroke-width="2" fill="none" opacity="0.7"/>
+          </svg>
           <svg class="fingers" viewBox="0 0 120 90" focusable="false"><g fill="#8e8a83" filter="url(#softer)"><path d="M10 70 Q22 30 34 26 Q40 28 36 40 Q28 58 24 78 Z"/><path d="M34 74 Q44 26 58 20 Q64 24 60 36 Q52 56 48 80 Z"/><path d="M58 78 Q70 30 84 26 Q90 30 86 42 Q78 60 72 84 Z"/><path d="M82 82 Q92 46 104 42 Q110 46 106 56 Q100 70 96 86 Z"/></g><g fill="#3a0306"><circle cx="33" cy="30" r="2.5"/><circle cx="57" cy="24" r="2.5"/><circle cx="83" cy="30" r="2.5"/><circle cx="103" cy="46" r="2.2"/></g></svg>
           <img class="r-candle" id="r-candle" src="/assets/photo/candle.webp" width="120" height="235" alt="" decoding="async">
         </div>
@@ -87,14 +100,24 @@
     <div class="voice" aria-live="polite">
       <p class="speaker" id="speaker">What is happening to you</p>
       <p class="line" id="line">You followed a link that doesn't exist. Now you're somewhere you shouldn't be.</p>
-      <div class="story" id="story" hidden>
-        <p class="speaker" id="story-speaker"></p>
-        <p class="line" id="story-line"></p>
-      </div>
-      <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a> <span class="prompt-hand" id="go-prompt" aria-hidden="true" hidden></span></p>
+      <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a></p>
+      <p class="go-hint" id="go-prompt" hidden></p>
+    </div>
+    <div class="story" id="story" aria-live="polite" hidden>
+      <p class="speaker" id="story-speaker"></p>
+      <p class="line" id="story-line"></p>
     </div>
     <div class="intro-controls needs-js" id="intro-controls">
-      <p class="act-wrap" id="act-wrap" hidden><button class="btn big say" type="button" id="act">Strike the match</button> <span class="prompt-hand" id="act-prompt" aria-hidden="true" hidden></span></p>
+      <div class="consent" id="consent" hidden>
+        <p class="consent-title" data-t="consentTitle">To call her you need two things:</p>
+        <ul class="consent-list">
+          <li><span aria-hidden="true">🎤</span> <span data-t="consentMic">Your microphone: you will say her name out loud, three times.</span></li>
+          <li><span aria-hidden="true">📷</span> <span data-t="consentCam">Your camera: it becomes the mirror.</span></li>
+        </ul>
+        <p class="cam-note" data-t="consentNote">Both stay on this device. Nothing is recorded or sent.</p>
+        <p class="consent-buttons"><button class="btn say" type="button" id="consent-allow" data-t="consentAllow">Allow camera and microphone, and begin</button> <button class="btn skip-story" type="button" id="consent-skip" data-t="consentSkip">Play without them</button></p>
+      </div>
+      <p class="act-wrap" id="act-wrap" hidden><button class="btn big say" type="button" id="act">Strike the match</button> <span class="prompt-hand" id="act-prompt" aria-hidden="true" hidden></span> <span class="mic-meter" id="mic-meter" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <button class="btn skip-story" type="button" id="mic-off" data-t="micOff" hidden>Mic off</button></p>
       <button class="btn skip-story" type="button" id="skip-intro" data-t="skipIntro">Skip the story</button>
     </div>
     <p class="sfx" id="sfx" aria-hidden="true" hidden></p>

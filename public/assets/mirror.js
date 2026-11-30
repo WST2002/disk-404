@@ -127,6 +127,7 @@ function renderStatic() {
   renderSaid(false);
   renderBook();
   renderWall();
+  renderCamera();
 }
 
 function withLink(text, label, href) {
@@ -278,7 +279,16 @@ function awaitAction(kind) {
   document.querySelectorAll(".prompt-hand").forEach((n) => { n.hidden = true; });
   scene.classList.toggle("waiting", Boolean(kind));
   $("act-wrap").hidden = kind !== "strike" && kind !== "say";
+  $("consent").hidden = kind !== "consent";
+  $("mic-meter").hidden = !(kind === "say" && mic);
   if (!kind) return;
+  if (kind === "consent") {
+    $("consent-allow").classList.add("await");
+    say(`${t("consentTitle")} ${t("consentMic")} ${t("consentCam")} ${t("consentNote")}`);
+    $("consent-allow").focus({ preventScroll: true });
+    waitTimer = setTimeout(() => beginStory(false), CONSENT_MS);
+    return;
+  }
   let target = $("act");
   let prompt = $("act-prompt");
   let text = "";
@@ -288,7 +298,8 @@ function awaitAction(kind) {
   }
   if (kind === "say") {
     $("act").textContent = t("sayBtn");
-    text = t("promptSay", { n: chants + 1 });
+    text = t(mic ? "promptSayVoice" : "promptSay", { n: chants + 1 });
+    if (mic) listen();
   }
   if (kind === "type") {
     target = $("keys");
@@ -306,7 +317,8 @@ function awaitAction(kind) {
   say(text);
   const tag = document.activeElement?.tagName;
   if (tag !== "SELECT" && tag !== "INPUT") (kind === "type" ? $("keys").querySelector("button[tabindex='0']") : target).focus({ preventScroll: true });
-  if (kind === "strike" || kind === "say") waitTimer = setTimeout(act, AUTO_MS);
+  if (kind === "strike" || (kind === "say" && !mic)) waitTimer = setTimeout(act, AUTO_MS);
+  if (kind === "say" && mic) waitTimer = setTimeout(() => { $("act-prompt").textContent = t("louder"); }, LOUDER_MS);
 }
 
 // The one action button: strike the match, then say her name, once per press.
@@ -333,6 +345,7 @@ function callHer() {
     awaitAction("say");
     return;
   }
+  micOff();
   awaitAction(null);
   at(900, () => {
     setStage("silence");
@@ -354,9 +367,17 @@ function playIntro() {
   setStage("black");
   narrate("beat1");
   sound.play("drip");
-  at(3000, () => { setStage("room"); narrate("beat2"); });
-  at(5600, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
-  at(6900, () => { setStage("dark"); awaitAction("strike"); });
+  at(1500, () => awaitAction("consent"));
+}
+
+// After the consent card: with the camera and microphone if the visitor allowed them, or without.
+function beginStory(withMedia) {
+  if (awaiting !== "consent") return;
+  awaitAction(null);
+  if (withMedia) askMedia();
+  at(400, () => { setStage("room"); narrate("beat2"); });
+  at(3000, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
+  at(4300, () => { setStage("dark"); awaitAction("strike"); });
 }
 
 // She is in the glass, behind the visitor's shoulder. Only now is the first letter asked for.
@@ -366,6 +387,7 @@ function arrive(asStory = false) {
   phase = "ask";
   setStage("her");
   $("blood").classList.add("on1", "on2", "on3");
+  micOff();
   awaitAction(null);
   $("intro-controls").hidden = true;
   $("ask").hidden = false;
@@ -398,7 +420,11 @@ function aim(fx, fy) {
 }
 
 function jolt() {
-  if (!gentle) cam.shake = 0.6;
+  if (gentle) return;
+  cam.shake = 0.6;
+  scene.classList.remove("jolt");
+  void scene.offsetWidth;
+  scene.classList.add("jolt");
 }
 
 function put(key, name, value) {
@@ -527,6 +553,7 @@ function solve() {
   setTimeout(() => sound.play("chimes"), 900);
   sound.calm();
   sound.setCloseness(0);
+  cameraOff();
   $("ask").hidden = true;
   $("reveal-name").textContent = room(homeDoor).plate;
   $("reveal-path").textContent = guess.route.path;
@@ -603,6 +630,122 @@ setInterval(() => {
   mist.fillRect(0, 0, 300, 200);
 }, 500);
 
+/* ---------- camera and microphone: only after the visitor allows them on the card, and only on this device ---------- */
+
+// How long the consent card waits before the story goes on without camera and microphone.
+const CONSENT_MS = 20000;
+// How long without a voice before the visitor is told to say it louder or press.
+const LOUDER_MS = 10000;
+let stream = null;
+let mic = null;
+let awayTimer = 0;
+
+// One request for both. If that is refused, each is asked for alone, so whatever is allowed is used.
+async function askMedia() {
+  const get = (c) => navigator.mediaDevices?.getUserMedia ? navigator.mediaDevices.getUserMedia(c).catch(() => null) : Promise.resolve(null);
+  let both = await get({ video: { facingMode: "user" }, audio: true });
+  if (!both) {
+    const [video, audio] = [await get({ video: { facingMode: "user" }, audio: false }), await get({ audio: true, video: false })];
+    both = new MediaStream([...(video?.getTracks() || []), ...(audio?.getTracks() || [])]);
+  }
+  const video = both.getVideoTracks();
+  const audio = both.getAudioTracks();
+  if (video.length) showCamera(new MediaStream(video));
+  if (audio.length) {
+    mic = { stream: new MediaStream(audio) };
+    $("mic-off").hidden = false;
+    if (awaiting === "say") awaitAction("say");
+  }
+}
+
+// Her name said out loud, counted on this device from the loudness alone: a stretch of voice at least 0.4 s long
+// followed by 0.3 s of quiet is one call. No speech recognition, nothing leaves the browser.
+function listen() {
+  if (!mic || mic.ctx) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return micOff();
+  const ctx = new Ctx();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(mic.stream).connect(analyser);
+  const data = new Float32Array(analyser.fftSize);
+  let floor = 0.01;
+  let loudFor = 0;
+  let quietFor = 0;
+  mic.ctx = ctx;
+  mic.timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(data);
+    let sum = 0;
+    for (const v of data) sum += v * v;
+    const rms = Math.sqrt(sum / data.length);
+    const threshold = Math.max(0.02, floor * 3);
+    const loud = rms > threshold;
+    if (!loud) floor = floor * 0.95 + rms * 0.05;
+    scene.style.setProperty("--mic", Math.min(1, rms / (threshold * 3)).toFixed(2));
+    $("mic-meter").style.setProperty("--mic", Math.min(1, rms / (threshold * 3)).toFixed(2));
+    if (loud) {
+      loudFor += 50;
+      quietFor = 0;
+    } else {
+      quietFor += 50;
+      if (loudFor >= 400 && quietFor >= 300) {
+        loudFor = 0;
+        if (awaiting === "say") callHer();
+      }
+      if (quietFor > 300) loudFor = 0;
+    }
+  }, 50);
+}
+
+function micOff() {
+  if (!mic) return;
+  clearInterval(mic.timer);
+  mic.ctx?.close();
+  mic.stream.getTracks().forEach((track) => track.stop());
+  mic = null;
+  $("mic-off").hidden = true;
+  $("mic-meter").hidden = true;
+  scene.style.setProperty("--mic", "0");
+  if (awaiting === "say") awaitAction("say");
+}
+
+function renderCamera() {
+  const on = Boolean(stream);
+  $("cam-toggle").setAttribute("aria-pressed", String(on));
+  $("cam-text").textContent = t(on ? "camOff" : "camOn");
+}
+
+// The camera button in the top bar asks for the camera alone. Any refusal or error leaves the photo mirror as it was.
+async function cameraOn() {
+  if (stream || !navigator.mediaDevices?.getUserMedia) return;
+  try {
+    showCamera(await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }));
+  } catch { /* refused or no camera: the photo mirror stays */ }
+}
+
+function showCamera(next) {
+  stream = next;
+  if (solved) return cameraOff();
+  const video = $("cam");
+  video.srcObject = stream;
+  video.hidden = false;
+  video.play().catch(() => { /* a muted inline video normally plays; if not, the still frame stays */ });
+  stream.getVideoTracks().forEach((track) => track.addEventListener("ended", cameraOff));
+  scene.classList.add("camera");
+  renderCamera();
+}
+
+function cameraOff() {
+  clearTimeout(awayTimer);
+  stream?.getTracks().forEach((track) => track.stop());
+  stream = null;
+  const video = $("cam");
+  video.srcObject = null;
+  video.hidden = true;
+  scene.classList.remove("camera");
+  renderCamera();
+}
+
 /* ---------- the page knows it is being watched ---------- */
 
 function maskAddress() {
@@ -618,7 +761,9 @@ function maskAddress() {
 function watchTab() {
   document.addEventListener("visibilitychange", () => {
     clearTimeout(titleTimer);
+    clearTimeout(awayTimer);
     if (document.hidden) {
+      if (stream || mic) awayTimer = setTimeout(() => { cameraOff(); micOff(); }, 30000);
       if (!solved) setTitle("leaveTitle");
       return;
     }
@@ -683,6 +828,11 @@ function setGentle(on) {
 
 function wire() {
   $("act").addEventListener("click", act);
+  $("consent-allow").addEventListener("click", () => beginStory(true));
+  $("consent-skip").addEventListener("click", () => beginStory(false));
+  $("mic-off").addEventListener("click", micOff);
+  $("cam-toggle").addEventListener("click", () => (stream ? cameraOff() : cameraOn()));
+  addEventListener("pagehide", () => { cameraOff(); micOff(); });
   $("skip-intro").addEventListener("click", skipIntro);
   $("gentle").addEventListener("click", () => setGentle(!gentle));
   $("sound").addEventListener("click", () => {
@@ -734,6 +884,11 @@ function wire() {
   });
 }
 
+// The fixed top bar on wide screens: the title sits just under it, whatever its height.
+function fitBar() {
+  scene.style.setProperty("--bar-h", `${document.querySelector(".bar").offsetHeight}px`);
+}
+
 function start() {
   document.body.classList.toggle("gentle", gentle);
   buildKeys();
@@ -748,6 +903,8 @@ function start() {
   setGentle(gentle);
   if (!gentle) playIntro();
   requestAnimationFrame(tick);
+  fitBar();
+  addEventListener("resize", fitBar);
 }
 
 start();

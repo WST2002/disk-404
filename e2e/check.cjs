@@ -41,7 +41,11 @@ function watch(page) {
     check(await page.locator("#skip-intro").isVisible(), `${vp.name}: the story can be skipped`);
     check(await page.locator("#ask").isHidden(), `${vp.name}: letters wait until she arrives`);
     await page.screenshot({ path: `${shots}/${vp.name}-0-black.png` });
-    await page.waitForTimeout(3400);
+    await page.waitForSelector("#consent:not([hidden])", { timeout: 5000 });
+    check(await page.evaluate(() => document.activeElement.id) === "consent-allow", `${vp.name}: the consent card offers camera and microphone first`);
+    check((await page.locator("#consent").textContent()).includes("Nothing is recorded or sent"), `${vp.name}: the card says nothing leaves the device`);
+    await page.locator("#consent-skip").click();
+    await page.waitForTimeout(900);
     check(await page.locator("#scene").getAttribute("data-stage") === "room", `${vp.name}: beat 2 shows the washroom`);
     await page.waitForSelector("#act-wrap:not([hidden])", { timeout: 9000 });
     check(await page.evaluate(() => document.activeElement.id) === "act", `${vp.name}: focus moves to the glowing control`);

@@ -87,9 +87,20 @@ export const TEXT = {
     "promptStrike": "Strike the match",
     "promptSay": "Say her name… ({n} of 3)",
     "promptType": "Type the missing letter",
-    "promptGo": "Go to {room}. Now.",
+    "promptGo": "Your page is waiting in {room}. Get out before the candle dies.",
     "struck": "The match catches. A candle. The mirror comes out of the dark.",
-    "sayThree": "Now say it. Three times."
+    "sayThree": "Now say it. Three times.",
+    "camOn": "Use your camera",
+    "camOff": "Camera off",
+    "consentTitle": "To call her you need two things:",
+    "consentMic": "Your microphone: you will say her name out loud, three times.",
+    "consentCam": "Your camera: it becomes the mirror.",
+    "consentNote": "Both stay on this device. Nothing is recorded or sent.",
+    "consentAllow": "Allow camera and microphone, and begin",
+    "consentSkip": "Play without them",
+    "promptSayVoice": "Say it out loud: Bloody Mary… ({n} of 3)",
+    "louder": "Say it louder… or press",
+    "micOff": "Mic off"
   },
   "hi": {
     "homeShort": "होम",
@@ -177,9 +188,20 @@ export const TEXT = {
     "promptStrike": "माचिस जलाओ",
     "promptSay": "उसका नाम लो… (3 में से {n})",
     "promptType": "छूटा हुआ अक्षर टाइप करो",
-    "promptGo": "{room} पर जाओ। अभी।",
+    "promptGo": "आपका पेज {room} में इंतज़ार कर रहा है। मोमबत्ती बुझने से पहले निकलो।",
     "struck": "माचिस जल उठती है। एक मोमबत्ती। आईना अँधेरे से बाहर आता है।",
-    "sayThree": "अब बोलो। तीन बार।"
+    "sayThree": "अब बोलो। तीन बार।",
+    "camOn": "कैमरा चालू करें",
+    "camOff": "कैमरा बंद करें",
+    "consentTitle": "उसे बुलाने के लिए दो चीज़ें चाहिए:",
+    "consentMic": "आपका माइक्रोफ़ोन: आप उसका नाम तीन बार ज़ोर से बोलेंगे।",
+    "consentCam": "आपका कैमरा: वही आईना बनेगा।",
+    "consentNote": "दोनों इसी डिवाइस पर रहते हैं। कुछ भी रिकॉर्ड या भेजा नहीं जाता।",
+    "consentAllow": "कैमरा और माइक्रोफ़ोन चालू करें, और शुरू करें",
+    "consentSkip": "इनके बिना खेलें",
+    "promptSayVoice": "ज़ोर से बोलो: ब्लडी मैरी… (3 में से {n})",
+    "louder": "और ज़ोर से बोलो… या दबाओ",
+    "micOff": "माइक बंद करें"
   },
   "es": {
     "homeShort": "Inicio",
@@ -267,9 +289,20 @@ export const TEXT = {
     "promptStrike": "Enciende la cerilla",
     "promptSay": "Di su nombre… ({n} de 3)",
     "promptType": "Escribe la letra que falta",
-    "promptGo": "Ve a {room}. Ya.",
+    "promptGo": "Tu página te espera en {room}. Sal antes de que muera la vela.",
     "struck": "La cerilla prende. Una vela. El espejo sale de la oscuridad.",
-    "sayThree": "Ahora dilo. Tres veces."
+    "sayThree": "Ahora dilo. Tres veces.",
+    "camOn": "Usa tu cámara",
+    "camOff": "Apagar cámara",
+    "consentTitle": "Para llamarla necesitas dos cosas:",
+    "consentMic": "Tu micrófono: dirás su nombre en voz alta, tres veces.",
+    "consentCam": "Tu cámara: se convierte en el espejo.",
+    "consentNote": "Ambos se quedan en este dispositivo. No se graba ni se envía nada.",
+    "consentAllow": "Permitir cámara y micrófono, y empezar",
+    "consentSkip": "Jugar sin ellos",
+    "promptSayVoice": "Dilo en voz alta: Bloody Mary… ({n} de 3)",
+    "louder": "Dilo más fuerte… o pulsa",
+    "micOff": "Apagar micrófono"
   }
 };
 
