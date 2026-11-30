@@ -247,3 +247,11 @@ footer.site p { margin: 0; font-family: var(--body); font-size: 1rem; line-heigh
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Arriving through the robots' Home door: the page fades in from the same warm white. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background: #fffaf0; animation: from-white 0.4s ease-out forwards;
+}
+@keyframes from-white { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { body::after { display: none; } }

@@ -11,6 +11,7 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json",
@@ -35,4 +36,4 @@ createServer(async (req, res) => {
   const body = await readFile(path);
   res.writeHead(file ? 200 : 404, { "content-type": types[extname(path)] ?? "application/octet-stream" });
   res.end(req.method === "HEAD" ? undefined : body);
-}).listen(port, () => console.log(`Museum of Deleted Futures running at http://localhost:${port}`));
+}).listen(port, () => console.log(`Little Robot Helpers running at http://localhost:${port}`));

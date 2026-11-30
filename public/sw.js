@@ -1,15 +1,14 @@
 // Offline support: pages and files come from the network first, so live status codes (404 included) stay real.
-// When the network is gone, the cached undelete page still shows up for any address.
-const CACHE = "museum404-v1";
+// When the network is gone, the cached robot page still shows up for any address.
+const CACHE = "robots404-v1";
 const FILES = [
   "/404.html",
-  "/assets/site.css",
-  "/assets/undelete.css",
-  "/assets/undelete.js",
+  "/assets/robots.css",
+  "/assets/robots.js",
   "/assets/core.js",
   "/assets/strings.js",
-  "/assets/vt323.woff2",
-  "/assets/press-start-2p.woff2",
+  "/assets/robo-bg.webp",
+  "/assets/robo-bg-s.webp",
   "/assets/disk.svg",
 ];
 
