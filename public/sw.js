@@ -12,6 +12,7 @@ const FILES = [
   "/assets/robo-bg.webp",
   "/assets/robo-bg-s.webp",
   "/assets/robot.svg",
+  "/assets/fredoka-600.woff2",
 ];
 
 self.addEventListener("install", (event) => {

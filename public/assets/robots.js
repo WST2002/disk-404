@@ -74,6 +74,11 @@ function say(who, key, index) {
   const text = key === "silly" ? t("silly")[index] : t(key, { path, route: routeName() });
   $("speaker").textContent = who === "both" ? t("both") : BOTS[who].name;
   $("line").textContent = text;
+  const bubbleEl = $("bubble");
+  bubbleEl.dataset.who = who;
+  bubbleEl.classList.remove("pop");
+  void bubbleEl.offsetWidth;
+  bubbleEl.classList.add("pop");
   const bubble = $("bubble").getBoundingClientRect();
   const x = bubble.width ? ((botCentre(who) - bubble.left) / bubble.width) * 100 : 50;
   $("bubble").style.setProperty("--tail", `${Math.min(94, Math.max(6, x))}%`);

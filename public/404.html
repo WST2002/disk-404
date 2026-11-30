@@ -9,20 +9,21 @@
 <link rel="icon" href="/assets/robot.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/robo-bg-s.webp" as="image" media="(max-width: 899px)">
 <link rel="preload" href="/assets/robo-bg.webp" as="image" media="(min-width: 900px)">
+<link rel="preload" href="/assets/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/robots.css">
 <script type="module" src="/assets/robots.js"></script>
 </head>
 <body>
 <header class="bar">
   <nav class="ways" aria-label="Ways out" data-tl="waysOut">
-    <a class="pill" href="/" data-t="home">Home</a>
-    <button class="pill" type="button" id="back" data-t="back">Back</button>
+    <a class="pill home-btn" href="/"><span aria-hidden="true">🏠</span><span data-t="home">Home</span></a>
+    <button class="pill back-btn" type="button" id="back"><span aria-hidden="true">↩</span><span data-t="back">Back</span></button>
   </nav>
   <div class="tools">
-    <label class="lang"><span class="sr-only" data-t="language">Language</span>
+    <label class="lang"><span aria-hidden="true">🌐</span><span class="sr-only" data-t="language">Language</span>
       <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
     </label>
-    <button class="pill soft" type="button" id="sound" aria-pressed="false"><span><span aria-hidden="true">♪ </span><span class="sound-word"><span data-t="sound">Sound</span>: </span><span id="sound-state" data-t="off">off</span></span></button>
+    <button class="pill soft" type="button" id="sound" aria-pressed="false"><span aria-hidden="true">♪</span><span><span class="sound-word"><span data-t="sound">Sound</span>: </span><span id="sound-state" data-t="off">off</span></span></button>
   </div>
 </header>
 
