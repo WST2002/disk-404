@@ -14,8 +14,8 @@ const TILTS = [0.035, -0.025, 0.03, -0.04];
 const LIFTS = [0.02, -0.03, 0.04, 0];
 
 const smooth = (t) => t * t * (3 - 2 * t);
-// How near the ghost comes when it has crept all the way: a share of the gap between its usual place and the camera.
-const CLOSE_SHARE = 0.22;
+// How much bigger she looks when she has come right up to the glass.
+const CLOSE_GROW = 0.5;
 
 function canvasTexture(w, h, draw) {
   const c = document.createElement("canvas");
@@ -90,40 +90,51 @@ function floorTexture() {
   return tex;
 }
 
-function doorTexture() {
-  return canvasTexture(128, 256, (g, w, h) => {
-    g.fillStyle = "#4a2f22";
+// Old mirror glass: grey-blue silvering, fogged patches, and dark spots where the silver has worn away.
+function mirrorTexture() {
+  return canvasTexture(256, 256, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#9aa6bb");
+    grad.addColorStop(0.5, "#6f7b91");
+    grad.addColorStop(1, "#8d98ad");
+    g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(0,0,0,0.5)";
-    g.lineWidth = 5;
-    g.strokeRect(16, 18, w - 32, h * 0.38);
-    g.strokeRect(16, h * 0.5, w - 32, h * 0.42);
-    g.strokeStyle = "rgba(255,210,160,0.12)";
-    g.lineWidth = 2;
-    g.strokeRect(20, 22, w - 40, h * 0.38 - 8);
-    g.strokeRect(20, h * 0.5 + 4, w - 40, h * 0.42 - 8);
-    for (let i = 0; i < 40; i++) {
-      g.strokeStyle = `rgba(0,0,0,${Math.random() * 0.25})`;
-      g.beginPath();
+    for (let i = 0; i < 14; i++) {
       const x = Math.random() * w;
-      g.moveTo(x, 0);
-      g.lineTo(x + (Math.random() - 0.5) * 10, h);
-      g.stroke();
+      const y = Math.random() * h;
+      const r = 20 + Math.random() * 60;
+      const fog = g.createRadialGradient(x, y, 0, x, y, r);
+      fog.addColorStop(0, "rgba(235,240,250,0.35)");
+      fog.addColorStop(1, "rgba(235,240,250,0)");
+      g.fillStyle = fog;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    noise(g, w, h, 600, 0.2);
-    // NALE BA ("come tomorrow"), smeared on every door in red chalk.
-    g.save();
-    g.translate(w / 2, h * 0.47);
-    g.rotate(-0.08);
-    g.font = "bold 25px Georgia, serif";
+    for (let i = 0; i < 30; i++) {
+      g.fillStyle = `rgba(20,22,30,${Math.random() * 0.35})`;
+      const edge = Math.random() < 0.5;
+      g.beginPath();
+      g.arc(edge ? (Math.random() < 0.5 ? Math.random() * 18 : w - Math.random() * 18) : Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 0, Math.PI * 2);
+      g.fill();
+    }
+    noise(g, w, h, 500, 0.12);
+  });
+}
+
+// Fog on the glass with a name written in it backwards, the way a finger writes on a mirror.
+function fogNameTexture(text, font, mirrored) {
+  return canvasTexture(1024, 200, (g, w, h) => {
+    g.translate(w / 2, h / 2);
+    if (mirrored) g.scale(-1, 1);
+    g.font = "120px " + font;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    for (let j = 0; j < 4; j++) {
-      g.fillStyle = j ? "rgba(170,30,26,0.28)" : "rgba(196,44,36,0.85)";
-      g.fillText("NALE", (Math.random() - 0.5) * 2.5, -15 + (Math.random() - 0.5) * 2.5);
-      g.fillText("BA", (Math.random() - 0.5) * 2.5, 15 + (Math.random() - 0.5) * 2.5);
-    }
-    g.restore();
+    g.filter = "blur(1.5px)";
+    g.fillStyle = "rgba(230,236,248,0.75)";
+    g.fillText(text, 0, 0);
+    g.filter = "none";
+    g.fillStyle = "rgba(230,236,248,0.35)";
+    const width = g.measureText(text).width;
+    for (let i = 0; i < 6; i++) g.fillRect(-width / 2 + Math.random() * width, 40 + Math.random() * 10, 3, 20 + Math.random() * 30);
   });
 }
 
@@ -294,21 +305,32 @@ export async function createWorld(canvas, opts) {
 
   /* ---------- the house ---------- */
   const wallMat = new THREE.MeshLambertMaterial({ map: wallpaperTexture() });
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), wallMat);
+  // The whole far wall is the studio's mirror. What you see through it is the reflection of the room,
+  // and she stands in that reflection. The glass is drawn last so it dims everything behind it.
+  const mirrorTex = mirrorTexture();
+  const glassMat = new THREE.MeshLambertMaterial({ map: mirrorTex, transparent: true, opacity: 0.32, depthWrite: false });
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glassMat);
+  backWall.renderOrder = 6;
   scene.add(backWall);
+  const crackCanvas = document.createElement("canvas");
+  crackCanvas.width = 1024;
+  crackCanvas.height = 512;
+  const crackTex = new THREE.CanvasTexture(crackCanvas);
+  const cracks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, depthWrite: false, opacity: 0.85 }));
+  cracks.renderOrder = 7;
+  scene.add(cracks);
+  const fogName = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fogNameTexture(opts.masked, font, true), transparent: true, depthWrite: false }));
+  fogName.renderOrder = 7;
+  scene.add(fogName);
   const floorMat = new THREE.MeshLambertMaterial({ map: floorTexture() });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat);
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0x5c1f2b }));
-  rug.rotation.x = -Math.PI / 2;
-  rug.position.y = 0.005;
-  scene.add(rug);
-  const wainscotMat = new THREE.MeshLambertMaterial({ color: 0x24160f });
-  const wainscot = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 0.06), wainscotMat);
-  scene.add(wainscot);
+  // The ballet barre along the mirror.
+  const barre = new THREE.Mesh(new THREE.BoxGeometry(1, 0.05, 0.05), new THREE.MeshLambertMaterial({ color: 0x7a5a36 }));
+  scene.add(barre);
   const sideWalls = [-1, 1].map((side) => {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.6), wallMat);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(22, 4.6), wallMat);
     wall.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
     scene.add(wall);
     return { wall, side };
@@ -349,7 +371,6 @@ export async function createWorld(canvas, opts) {
   await pause();
 
   /* ---------- doors ---------- */
-  const woodTex = doorTexture();
   const frameMat = new THREE.MeshLambertMaterial({ color: 0x1e120c });
   const knobMat = new THREE.MeshBasicMaterial({ color: 0xd9a85a });
   const warmTex = roomTexture(true);
@@ -363,7 +384,8 @@ export async function createWorld(canvas, opts) {
     group.add(room);
     const pivot = new THREE.Group();
     pivot.position.set(-DOOR_W / 2, 0, 0);
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.05), new THREE.MeshLambertMaterial({ map: woodTex }));
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.05), glassMat);
+    leaf.renderOrder = 6;
     leaf.position.set(DOOR_W / 2, DOOR_H / 2, 0);
     pivot.add(leaf);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), knobMat);
@@ -407,6 +429,15 @@ export async function createWorld(canvas, opts) {
   halo.scale.set(0.9, 0.9, 1);
   lantern.add(halo);
   scene.add(lantern);
+  // The candle's own reflection in the glass.
+  const echo = new THREE.Group();
+  echo.add(new THREE.Mesh(flame.geometry, flame.material));
+  const echoHalo = new THREE.Sprite(halo.material);
+  echoHalo.scale.set(0.7, 0.7, 1);
+  echo.add(echoHalo);
+  const echoLight = new THREE.PointLight(0xffb866, 2.2, 5, 1.6);
+  echo.add(echoLight);
+  scene.add(echo);
 
   await pause();
 
@@ -426,21 +457,14 @@ export async function createWorld(canvas, opts) {
   face.position.set(0, 0.68, 0.48);
   face.renderOrder = 3;
   ghost.add(face);
-  // Two pale points where its eyes are: all you can see of it when your light is somewhere else.
-  // Her long hair, and her feet below the hem, turned backwards as in the old stories.
+  // Her long hair, falling over her face.
   const hairMat = new THREE.SpriteMaterial({ map: hairTexture(), transparent: true, depthWrite: false });
   const hair = new THREE.Sprite(hairMat);
   hair.scale.set(1.05, 1.25, 1);
   hair.position.set(0, 0.5, 0.5);
   hair.renderOrder = 3.5;
   ghost.add(hair);
-  const feet = [-0.1, 0.1].map((x) => {
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.26), bodyMat);
-    foot.position.set(x, -0.1, -0.12);
-    foot.rotation.y = x * 2;
-    ghost.add(foot);
-    return foot;
-  });
+  // Two pale points where her eyes are: all you can see of her when your light is somewhere else.
   const glintMat = new THREE.SpriteMaterial({ map: glowTexture("rgba(235,240,255,1)"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
   const glints = [-0.11, 0.11].map((x) => {
     const s = new THREE.Sprite(glintMat);
@@ -495,7 +519,7 @@ export async function createWorld(canvas, opts) {
     userMoved: false, intro: 0, camBase: new THREE.Vector3(), lookAt: new THREE.Vector3(),
     halfX: 2, gone: false, shake: 0,
     story: null, strays: [], label: null, flyers: [], closeAt: [], avoid: null,
-    lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
+    gs: 1.05, lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
   };
   const screenA = new THREE.Vector3();
   const screenB = new THREE.Vector3();
@@ -517,26 +541,30 @@ export async function createWorld(canvas, opts) {
     });
     const half = ((n - 1) / 2) * spacing + DOOR_W / 2;
     state.halfX = half;
-    const gs = aspect < 1 ? 1.1 : aspect > 2.8 ? 0.8 : 1.05;
-    ghost.scale.set(gs, gs * 1.35, gs);
+    state.gs = aspect < 1 ? 1.1 : aspect > 2.8 ? 0.8 : 1.05;
     const wallX = half + 1.1;
     backWall.scale.set(wallX * 2, 4.6, 1);
     backWall.position.set(0, 2.3, DOOR_Z - 0.03);
+    mirrorTex.wrapS = mirrorTex.wrapT = THREE.RepeatWrapping;
+    mirrorTex.repeat.set(wallX * 0.6, 1.5);
+    cracks.scale.set(wallX * 2, 4.6, 1);
+    cracks.position.set(0, 2.3, DOOR_Z + 0.08);
+    const nameW = Math.min(4.2, half * 1.6);
+    fogName.scale.set(nameW, nameW * (200 / 1024), 1);
+    fogName.position.set(0, DOOR_H + 0.42, DOOR_Z + 0.06);
     wallMat.map.repeat.set(wallX * 0.9, 2.2);
-    wainscot.scale.set(wallX * 2, 1, 1);
-    wainscot.position.set(0, 0.45, DOOR_Z - 0.01);
-    floor.scale.set(wallX * 2, 16, 1);
-    floor.position.set(0, 0, 4);
-    floorMat.map.repeat.set(wallX * 1.4, 10);
-    rug.scale.set(Math.min(1.8, half), 9, 1);
-    rug.position.set(0, 0.005, 2.6);
-    ceiling.scale.set(wallX * 2, 1, 1);
-    for (const { wall, side } of sideWalls) wall.position.set(side * wallX, 2.3, 4.5);
+    barre.scale.set(wallX * 2, 1, 1);
+    barre.position.set(0, 1.0, DOOR_Z + 0.3);
+    floor.scale.set(wallX * 2, 24, 1);
+    floor.position.set(0, 0, 0);
+    floorMat.map.repeat.set(wallX * 1.4, 15);
+    ceiling.scale.set(wallX * 2, 1.5, 1);
+    for (const { wall, side } of sideWalls) wall.position.set(side * wallX, 2.3, 1);
     windowGroup.position.set(-wallX + 0.01, 2.2, 1.4);
     windowGroup.rotation.y = Math.PI / 2;
     beam.position.set(-wallX + 1.3, 1.6, 1.5);
     beam.rotation.set(0, Math.PI / 2, -0.75);
-    scratch.position.set(0, DOOR_H + 0.75, DOOR_Z + 0.01);
+    scratch.position.set(0, DOOR_H + 0.95, DOOR_Z + 0.07);
     if (scratch.visible) scratch.scale.set(Math.min(6, half * 2), Math.min(6, half * 2) * (240 / 1024), 1);
 
     // Frame the doors inside the free band between the top bar and the talk panel.
@@ -555,7 +583,6 @@ export async function createWorld(canvas, opts) {
     state.ghostZ = DOOR_Z + dist * GHOST_SHARE;
     lightPlane.constant = -state.lightZ;
     state.lightGoal.z = state.lightZ;
-    if (!state.story && !state.gone) ghost.position.z = state.ghostZ;
     camera.updateProjectionMatrix();
     applyCamera(0);
   }
@@ -653,10 +680,46 @@ export async function createWorld(canvas, opts) {
     state.label = label;
     state.story = { t: reduced ? 20 : 0, door: d, label, start: ghost.position.clone(), cued: {} };
     state.warmGoal = 1;
+    // The finger finishes the name in the fog, and now it reads the right way round.
+    fogName.material.map.dispose();
+    fogName.material.map = fogNameTexture(opts.name, font, false);
+    fogName.material.needsUpdate = true;
+  }
+
+  // A wrong name cracks the glass: a star of jagged lines from a random point, adding up over time.
+  function crack() {
+    const g = crackCanvas.getContext("2d");
+    const x0 = 120 + Math.random() * 784;
+    const y0 = 80 + Math.random() * 300;
+    g.strokeStyle = "rgba(225,232,245,0.8)";
+    g.lineCap = "round";
+    const arms = 6 + Math.floor(Math.random() * 4);
+    for (let a = 0; a < arms; a++) {
+      let x = x0;
+      let y = y0;
+      let dir = (a / arms) * Math.PI * 2 + Math.random() * 0.4;
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(x, y);
+      const steps = 5 + Math.floor(Math.random() * 6);
+      for (let s = 0; s < steps; s++) {
+        dir += (Math.random() - 0.5) * 0.6;
+        x += Math.cos(dir) * (14 + Math.random() * 22);
+        y += Math.sin(dir) * (10 + Math.random() * 16);
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(x0, y0, 10 + Math.random() * 12, 0, Math.PI * 2);
+    g.stroke();
+    crackTex.needsUpdate = true;
   }
 
   function wrong(ch, doorIndex, hue, label) {
     flyLetter(ch, false);
+    crack();
     state.shake = reduced ? 0 : 0.6;
     state.camShake = reduced ? 0 : 0.25;
     if (doorIndex < 0) return;
@@ -669,8 +732,8 @@ export async function createWorld(canvas, opts) {
   // A small story ghost in its own tint, made of the letters of its own lost address. It peeks out of its door,
   // hovers there for a moment, then floats up and fades. The letter ghost steps aside while it is out.
   function releaseStray(d, hue, label = "") {
-    const tint = new THREE.Color().setHSL(hue, 0.6, 0.86);
-    const mat = new THREE.MeshLambertMaterial({ color: tint, emissive: new THREE.Color().setHSL(hue, 0.6, 0.22), transparent: true, opacity: 0, depthWrite: false });
+    const tint = new THREE.Color().setHSL(hue, 0.18, 0.8);
+    const mat = new THREE.MeshLambertMaterial({ color: tint, emissive: new THREE.Color().setHSL(hue, 0.15, 0.12), transparent: true, opacity: 0, depthWrite: false });
     const g = new THREE.Group();
     g.add(new THREE.Mesh(ghostGeo, mat));
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: ghostGlow.material.map, color: tint, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
@@ -711,7 +774,7 @@ export async function createWorld(canvas, opts) {
     releaseStray(d, 0.12, "?");
   }
 
-  // Earlier lost addresses in pale chalk, and the names of ghosts that came out of the doors gouged in dark red.
+  // Earlier lost addresses, and the names of reflections that came out of the doors, fogged on the glass.
   function setWallNames(names, gouged = []) {
     if (!names.length && !gouged.length) return;
     const tex = canvasTexture(1024, 240, (g) => {
@@ -722,7 +785,7 @@ export async function createWorld(canvas, opts) {
         g.translate(30 + k * 340, 200);
         g.rotate((k % 2 ? 1 : -1) * 0.05);
         for (let j = 0; j < 3; j++) {
-          g.fillStyle = j ? "rgba(70,8,10,0.55)" : "rgba(150,28,24,0.9)";
+          g.fillStyle = j ? "rgba(200,210,230,0.25)" : "rgba(225,232,245,0.7)";
           g.fillText(n.length > 12 ? n.slice(0, 11) : n, j * 1.6, j * 1.2);
         }
         g.restore();
@@ -774,7 +837,10 @@ export async function createWorld(canvas, opts) {
     }
     const camZ = state.camBase.z;
     const k = smooth(state.creep);
-    const z = THREE.MathUtils.lerp(DOOR_Z + 0.6, state.ghostZ + (camZ - state.ghostZ) * CLOSE_SHARE, k);
+    // She stands deep in the reflection and comes right up to the other side of the glass.
+    const z = THREE.MathUtils.lerp(DOOR_Z - 3.2, DOOR_Z - 0.12, k);
+    const grow = 1 + k * CLOSE_GROW;
+    ghost.scale.set(state.gs * grow, state.gs * 1.35 * grow, state.gs * grow);
     // Keep the whole ghost on screen: nearer the camera the visible width is smaller.
     const halfAt = ((state.halfX + 0.5) * (camZ - z)) / Math.max(0.1, camZ - DOOR_Z);
     const limit = Math.max(0, halfAt - 0.5 * ghost.scale.x);
@@ -804,7 +870,10 @@ export async function createWorld(canvas, opts) {
     const d = s.door;
     // Found out: she drifts back into the dark and is gone, and the real page opens its own door.
     const fade = smooth(Math.min(1, Math.max(0, (s.t - 0.3) / 1.6)));
-    const back = new THREE.Vector3(s.start.x, s.start.y + 0.5, DOOR_Z + 0.3);
+    const back = new THREE.Vector3(s.start.x, s.start.y + 0.3, DOOR_Z - 4);
+    fogName.material.opacity = 1 - smooth(Math.min(1, Math.max(0, (s.t - 1.4) / 2)));
+    glassMat.opacity = 0.32 - fade * 0.16;
+    cracks.material.opacity = 0.85 * (1 - fade);
     ghost.position.lerpVectors(s.start, back, fade);
     bodyMat.opacity = 0.5 * (1 - fade);
     face.material.opacity = 1 - fade;
@@ -861,6 +930,7 @@ export async function createWorld(canvas, opts) {
     if (reduced) state.light.copy(state.lightGoal);
     else state.light.lerp(state.lightGoal, 1 - Math.exp(-dt * 10));
     lantern.position.copy(state.light);
+    echo.position.set(state.light.x, state.light.y, 2 * DOOR_Z - state.light.z);
     // A slow, soft wobble (under one cycle a second), never a strobe.
     const flicker = reduced ? 1 : 0.86 + Math.sin(t * 2.3) * 0.06 + Math.sin(t * 5.1) * 0.05 + Math.sin(t * 0.7) * 0.03;
     lanternLight.intensity = 6.5 * flicker;
@@ -955,6 +1025,7 @@ export async function createWorld(canvas, opts) {
         opts.onCue?.("slam");
       }
       if (d.target === 0 && d.open < 0.01) d.room.material.color.set(0x000000);
+      d.room.visible = d.open > 0.01;
       if (d.under) {
         d.under.material.opacity = reduced ? 0.6 : 0.45 + Math.sin(t * 2) * 0.15;
         d.light.intensity = 0.7 + d.open * 4;

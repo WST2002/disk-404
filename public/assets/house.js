@@ -175,7 +175,7 @@ function whisper() {
 
 const HAND = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="50" cy="88" rx="30" ry="34"/><rect x="17" y="16" width="13" height="58" rx="6.5" transform="rotate(-14 23 70)"/><rect x="33" y="4" width="13" height="66" rx="6.5" transform="rotate(-4 39 70)"/><rect x="50" y="2" width="13" height="68" rx="6.5" transform="rotate(4 56 70)"/><rect x="66" y="12" width="12" height="58" rx="6" transform="rotate(12 72 70)"/><rect x="78" y="58" width="12" height="40" rx="6" transform="rotate(48 84 90)"/><rect x="47" y="118" width="4" height="12" rx="2"/><rect x="30" y="112" width="3" height="16" rx="1.5"/></g></svg>';
 
-// While the page is still lost, she knocks now and then (only heard with sound on; always captioned then).
+// While the page is still lost, she taps on the glass now and then (only heard with sound on; always captioned then).
 setInterval(() => {
   if (!solved && !document.hidden) sound.play("knock");
 }, 14000);
@@ -348,8 +348,8 @@ function attempt(raw) {
       world?.wrong(char, storyDoor(k), (k * 0.083) % 1, STORY_PATHS[k].slice(1));
       gouged.push(STORY_PATHS[k].slice(1).toUpperCase());
       world?.setWallNames(lost, gouged);
-      sound.play("knock");
-      setTimeout(() => sound.play("creak"), 900);
+      sound.play("crack");
+      setTimeout(() => sound.play("creak"), 700);
       if (!solved) world?.approach?.(0.22);
     } else {
       said = { kind: "empty", guess: shown };
@@ -508,6 +508,7 @@ async function startWorld() {
     if (mode !== "loading") return;
     const next = await createWorld($("scene"), {
       name: page.name,
+      masked: page.masked,
       font: FONT,
       reducedMotion: gentle,
       doors: ROUTES.map((_, i) => ({ warm: i === homeDoor, plate: room(i).plate })),

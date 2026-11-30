@@ -1,6 +1,6 @@
 // Offline support: pages and files come from the network first, so live status codes (404 included) stay real.
-// When the network is gone, the cached Gali 404 page still shows up for any address.
-const CACHE = "gali-404-v1";
+// When the network is gone, the cached Mirror 404 page still shows up for any address.
+const CACHE = "mirror-404-v1";
 const FILES = [
   "/404.html",
   "/assets/site.css",

@@ -156,25 +156,34 @@ export function createSound(caption) {
     caption("sfxSlam");
   }
 
-  // Three slow knocks on a wooden door: a short hollow thud and a dry tap for each.
+  // A short bright click, like a fingernail or a splinter of glass.
+  function tick(at, freq, level, length = 0.05) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(length + 0.02);
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = freq;
+    band.Q.value = 8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(level, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    src.connect(band).connect(g).connect(master);
+    src.start(at);
+  }
+
+  // Three slow taps of a fingernail on the mirror.
   function knock() {
     const now = ctx.currentTime + 0.05;
-    for (let i = 0; i < 3; i++) {
-      const at = now + i * 0.55;
-      thump(at, gentle ? 0.25 : 0.5);
-      const src = ctx.createBufferSource();
-      src.buffer = noiseBuffer(0.12);
-      const band = ctx.createBiquadFilter();
-      band.type = "bandpass";
-      band.frequency.value = 320;
-      band.Q.value = 3;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(gentle ? 0.5 : 1, at);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
-      src.connect(band).connect(g).connect(master);
-      src.start(at);
-    }
+    for (let i = 0; i < 3; i++) tick(now + i * 0.6, 2600, gentle ? 1.2 : 2.4);
     caption("sfxKnock");
+  }
+
+  // The glass cracks: a sharp snap and a spray of small ticks.
+  function crack() {
+    const now = ctx.currentTime;
+    tick(now, 1800, gentle ? 1.5 : 3, 0.12);
+    for (let i = 0; i < 9; i++) tick(now + 0.05 + Math.random() * 0.5, 3000 + Math.random() * 3000, (gentle ? 0.4 : 0.9) * Math.random());
+    caption("sfxCrack");
   }
 
   function note(freq, at, dur, type = "sine", level = 0.08, dest = master) {
@@ -295,7 +304,7 @@ export function createSound(caption) {
     caption("sfxSecret");
   }
 
-  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, music: musicBox };
+  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, crack, music: musicBox };
 
   return {
     get on() { return on; },
