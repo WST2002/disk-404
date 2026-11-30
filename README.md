@@ -12,14 +12,14 @@ A broken link is a dead end. Most 404 pages say "not found", show a joke, and le
 
 ## The idea
 
-You followed a link that doesn't exist, and now you are somewhere you shouldn't be: the washroom of the Larkspur Dance Studio, closed since 1987, facing one big old mirror. The page plays out as a short story that happens to you, in the second person, and waits for you whenever you have to act.
+You followed a link that doesn't exist, and now you are somewhere you shouldn't be: the washroom of the Larkspur Dance Studio, alone in front of an old, stained mirror that fills the screen. The page plays out as a short story that happens to you, in the second person, and waits for you whenever you have to act.
 
-1. **The dark.** A black screen, and blood dripping from the tap.
-2. **The washroom fades in.** The mirror, and you in it, a dark silhouette.
+1. **The dark.** A black screen, and blood dripping from the tap. A card asks, before anything else, for two optional things: your **microphone** (you will say her name out loud) and your **camera** (it becomes the mirror). Both stay on your device. Or play without them.
+2. **The washroom fades in.** The mirror, and you in it: your own camera picture, or a dark silhouette lit by the candle.
 3. **The lights buzz and die.** *Strike the match*: a candle lights. Your pointer, finger or the arrow keys move it.
 4. **The legend.** "They say if you say her name three times in the dark, she comes." The name is older than the story: Mary I of England, whose portrait hangs on the wall.
-5. **Say her name**, three times. Each time BLOODY MARY is written on the glass in blood and the candle gutters.
-6. **Silence.** She is in the glass, standing behind your shoulder. You never see her in the room, only in the mirror.
+5. **Say her name**, out loud, three times (or press the button). A red level meter answers your voice. Each time BLOODY MARY is written on the glass in blood and the candle gutters.
+6. **Silence.** She is in the glass, behind your shoulder: a mass of wet black hair, one pale eye, her fingers on your shoulder. You never see her in the room, only in the mirror.
 7. **She speaks:** "You came looking for /_bout-us. I took its first letter. Say it right… or stay." The address bar and the tab title lose that letter too.
 8. **Type the missing letter.**
    - **Right letter:** she screams without a sound and comes apart, the lights come back on, the mirror shows the real page, and a big **Go to Study** button takes you there. The page is guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room.
@@ -38,7 +38,7 @@ The plain way out is always on top: "Error 404: there is no page at this address
 ## Features
 
 - Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also `/404`). Only `/404.html`, the page file itself, answers 200.
-- A layered 2D scene in HTML, CSS and SVG over photographs: no framework, no canvas engine, no WebGL.
+- A layered scene in HTML, CSS and SVG over graded photographs, with depth: the layers move with your pointer, the camera pushes in slowly toward the glass and jolts when she appears. Film grain, candle flicker and a vignette. No framework, no WebGL.
 - Every control is a real link or button: keyboard play (the letter pad is one Tab stop with arrow keys, Home and End), focus moves to the control the story is waiting for, and every beat and prompt is announced to screen readers.
 - English, Hindi and Spanish for every line, including all twelve stories; picked from your browser language, switchable at any time.
 - Sound is **off** until you press the glowing "Turn on sound" button: a sub drone, blood dripping from the tap, the lights buzzing out, a match, breathing beside one ear, a whispered "Bloody Mary" on every call, a heartbeat that speeds up as she comes closer, a sudden hush before she moves, the glass cracking, her scream and a warm chord when she lets go. All made with the Web Audio API (no audio files), and every sound has a caption.
@@ -75,19 +75,19 @@ npm start          # http://localhost:4040 (set PORT to change it)
 npm test           # unit tests for the address, page guessing and story logic
 ```
 
-Browser checks (`e2e/`, Playwright): `node e2e/check.cjs`, `node e2e/responsive.cjs` and `node e2e/offline.cjs`, each with the site's address as the argument.
+Browser checks (`e2e/`, Playwright), each with the site's address as the argument: `check.cjs` (the whole story, keyboard, languages, gentle mode, reduced motion), `media.cjs` (camera and microphone with fake devices, refusals and missing devices), `responsive.cjs` (12 screen sizes × 3 languages × every beat: no overlapping text or controls, nothing off screen) and `offline.cjs`.
 
 ## Credits
 
 - Portrait: Antonis Mor, *Mary I of England*, 1554, Museo del Prado. Public domain. https://commons.wikimedia.org/wiki/File:Maria_Tudor1.jpg
 - Washroom wall and the room behind you: Greg Zaal, *Creepy Bathroom* (Poly Haven), CC0. https://commons.wikimedia.org/wiki/File:Creepy_bathroom_%E2%80%93_Panorama_(Greg_Zaal_via_Poly_Haven).jpg · https://polyhaven.com/a/creepy_bathroom
-- Mirror frame: Daderot, *Mirror, maker unknown, England, c. 1825* (Brooklyn Museum), CC0. https://commons.wikimedia.org/wiki/File:Mirror,_maker_unknown,_England,_c._1825,_wood,_gesso,_gilt,_silvered_glass_-_Brooklyn_Museum_-_DSC09319.JPG
 - Sink and tap: Tomwsulcer, *Faucet in a bathroom sink*, CC0 (tinted red). https://commons.wikimedia.org/wiki/File:Faucet_in_a_bathroom_sink.jpg
 - Candle: *Burning candle on black background*, public domain. https://commons.wikimedia.org/wiki/File:Burning_candle_on_black_background.jpg
 - Font: [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English) by Igino Marini, SIL Open Font License 1.1 (`public/assets/OFL-IMFellEnglish.txt`).
 - Sounds: generated in the browser with the Web Audio API; no audio files.
-- Her figure, the silhouette, the blood on the glass, the cracks and the handprints are drawn in SVG and CSS.
-- The legend of Bloody Mary is folklore. Mirror 404 and the Larkspur Dance Studio are invented.
+- Her shape, the silhouette, the blood on the glass, the cracks and the handprints are drawn in SVG and CSS.
+- Film grain: generated noise. Mirror smears: detail of *Pier glass* (Metropolitan Museum of Art), CC0. https://commons.wikimedia.org/wiki/File:Pier_glass_MET_83329.jpg
+- Story drawn from the Bloody Mary / Mary Worth folklore (see Dundes 1998, *Western Folklore*; Langlois 1978, *Indiana Folklore*). Mirror 404 and the Larkspur Dance Studio are invented.
 
 ## AI disclosure
 

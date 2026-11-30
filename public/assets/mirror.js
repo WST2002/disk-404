@@ -279,17 +279,8 @@ function awaitAction(kind) {
   document.querySelectorAll(".prompt-hand").forEach((n) => { n.hidden = true; });
   scene.classList.toggle("waiting", Boolean(kind));
   $("act-wrap").hidden = kind !== "strike" && kind !== "say";
-  $("consent").hidden = kind !== "consent";
-  scene.classList.toggle("consenting", kind === "consent");
   $("mic-meter").hidden = !(kind === "say" && mic);
   if (!kind) return;
-  if (kind === "consent") {
-    $("consent-allow").classList.add("await");
-    say(`${t("consentTitle")} ${t("consentMic")} ${t("consentCam")} ${t("consentNote")}`);
-    $("consent-allow").focus({ preventScroll: true });
-    waitTimer = setTimeout(() => beginStory(false), CONSENT_MS);
-    return;
-  }
   let target = $("act");
   let prompt = $("act-prompt");
   let text = "";
@@ -368,20 +359,11 @@ function playIntro() {
   setStage("black");
   narrate("beat1");
   sound.play("drip");
-  if (gentle) awaitAction("consent");
-  else at(1500, () => awaitAction("consent"));
-}
-
-// After the consent card: with the camera and microphone if the visitor allowed them, or without.
-function beginStory(withMedia) {
-  if (awaiting !== "consent") return;
-  awaitAction(null);
-  if (withMedia) askMedia();
   // Gentle mode: no build-up, straight to her, fading in slowly.
   if (gentle) return skipIntro();
-  at(400, () => { setStage("room"); narrate("beat2"); });
-  at(3000, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
-  at(4300, () => { setStage("dark"); awaitAction("strike"); });
+  at(3000, () => { setStage("room"); narrate("beat2"); });
+  at(5600, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
+  at(6900, () => { setStage("dark"); awaitAction("strike"); });
 }
 
 // She is in the glass, behind the visitor's shoulder. Only now is the first letter asked for.
@@ -414,7 +396,7 @@ function skipIntro() {
 /* ---------- the camera: a slow push-in toward the glass, depth layers that follow your hand, a jolt when she comes ---------- */
 
 // How close the camera has pushed in at each beat.
-const DOLLY = { black: 1, room: 1.02, buzz: 1.03, dark: 1.04, candle: 1.08, silence: 1.1, her: 1.14, free: 1.02 };
+const DOLLY = { black: 1, room: 1.01, buzz: 1.015, dark: 1.02, candle: 1.035, silence: 1.045, her: 1.06, free: 1.01 };
 const cam = { x: 0, y: 0, tx: 0, ty: 0, dolly: 1, shake: 0 };
 const shown = { x: "", y: "", d: "", sx: "", sy: "" };
 
@@ -543,6 +525,14 @@ function attempt(raw) {
     if (!solved) {
       crack();
       jolt();
+      // She reaches out: a scratch across the reflection at face height, and four fingertips pressed on the glass.
+      for (const id of ["scratch", "press"]) {
+        const node = $(id);
+        node.classList.remove("show");
+        void node.offsetWidth;
+        node.classList.add("show");
+      }
+      $("press").style.left = `${20 + Math.random() * 50}%`;
       sound.play("crack");
       step(gentle ? 0.12 : 0.34);
       const portrait = $("portrait");
@@ -651,22 +641,23 @@ setInterval(() => {
 
 /* ---------- camera and microphone: only after the visitor allows them on the card, and only on this device ---------- */
 
-// How long the consent card waits before the story goes on without camera and microphone.
-const CONSENT_MS = 20000;
 // How long without a voice before the visitor is told to say it louder or press.
 const LOUDER_MS = 10000;
 let stream = null;
 let mic = null;
 let awayTimer = 0;
 
-// One request for both. If that is refused, each is asked for alone, so whatever is allowed is used.
+// One request for both, explained by the strip on screen while the browser asks. A refusal, a closed prompt or no
+// device: the story simply goes on with the photo mirror and the buttons. It is never asked again by itself.
 async function askMedia() {
-  const get = (c) => navigator.mediaDevices?.getUserMedia ? navigator.mediaDevices.getUserMedia(c).catch(() => null) : Promise.resolve(null);
-  let both = await get({ video: { facingMode: "user" }, audio: true });
-  if (!both) {
-    const [video, audio] = [await get({ video: { facingMode: "user" }, audio: false }), await get({ audio: true, video: false })];
-    both = new MediaStream([...(video?.getTracks() || []), ...(audio?.getTracks() || [])]);
-  }
+  if (stream || mic || !navigator.mediaDevices?.getUserMedia) return;
+  $("consent").hidden = false;
+  let both = null;
+  try {
+    both = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+  } catch { /* refused or no device */ }
+  $("consent").hidden = true;
+  if (!both) return;
   const video = both.getVideoTracks();
   const audio = both.getAudioTracks();
   if (video.length) showCamera(new MediaStream(video));
@@ -840,7 +831,7 @@ function setGentle(on, byVisitor = false) {
   if (on) {
     creep = Math.min(creep, 0.5);
     scene.style.setProperty("--creep", creep.toFixed(3));
-    if (byVisitor && awaiting !== "consent") skipIntro();
+    if (byVisitor) skipIntro();
   }
 }
 
@@ -848,10 +839,13 @@ function setGentle(on, byVisitor = false) {
 
 function wire() {
   $("act").addEventListener("click", act);
-  $("consent-allow").addEventListener("click", () => beginStory(true));
-  $("consent-skip").addEventListener("click", () => beginStory(false));
   $("mic-off").addEventListener("click", micOff);
-  $("cam-toggle").addEventListener("click", () => (stream ? cameraOff() : cameraOn()));
+  $("cam-toggle").addEventListener("click", () => {
+    if (stream || mic) {
+      cameraOff();
+      micOff();
+    } else askMedia();
+  });
   addEventListener("pagehide", () => { cameraOff(); micOff(); });
   $("skip-intro").addEventListener("click", skipIntro);
   $("gentle").addEventListener("click", () => setGentle(!gentle, true));
@@ -922,6 +916,9 @@ function start() {
   watchTab();
   setGentle(gentle);
   playIntro();
+  // Asked once, right after the first paint, so the explanation strip is already on screen when the browser asks.
+  // Not if the visitor turned gentle mode on before. Never asked again by itself.
+  if (read(STORE_GENTLE) !== "1") requestAnimationFrame(() => requestAnimationFrame(askMedia));
   requestAnimationFrame(tick);
   fitBar();
   addEventListener("resize", fitBar);

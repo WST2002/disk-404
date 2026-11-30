@@ -57,66 +57,86 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   .guess { font-size: 0.8rem; }
 }
 
-/* ---------- the scene: the whole frame is the mirror ---------- */
+/* ---------- the scene: a derelict washroom wall, one framed mirror above the sink, a candle on the sink ---------- */
 .scene {
   --cx: 50%;
   --cy: 62%;
   --creep: 0;
   --her-lit: 1;
+  --mirror-top: 16%;
+  --mirror-h: 58%;
   position: relative;
-  height: clamp(300px, calc(100svh - 330px), 760px);
+  height: clamp(320px, 58svh, 720px);
   overflow: hidden;
   background: #000;
   touch-action: pan-y;
 }
-.space { position: absolute; inset: 0; }
-/* Depth: the room in the glass, her, you and the sink move by different amounts as you move, and the camera pushes in. */
-.r-room, .portrait, .her, .you, .fingers, .r-candle, .sink { will-change: transform; }
-.glass { position: absolute; inset: 0; overflow: hidden; background: #0b0d0c; }
-.reflection { position: absolute; inset: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)); }
-.r-room { position: absolute; inset: -4%; background: url("/assets/photo/reflection.webp") center 40% / cover; transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) scale(calc(var(--dolly, 1) * 1.04)) scaleX(-1); }
-.r-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) 72%, rgba(255, 170, 80, 0.32), transparent 38%); opacity: 0; transition: opacity 0.6s; }
-.portrait { position: absolute; left: 7%; top: 14%; z-index: 1; width: clamp(48px, 8%, 110px); margin: 0; transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) rotate(calc(var(--wrongs, 0) * 4deg)); transform-origin: 50% 0; transition: transform 0.6s; }
-.portrait.odd { transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) rotate(calc(var(--wrongs, 0) * -4deg)); }
-.portrait img { display: block; width: 100%; height: auto; border-radius: 50% / 50%; border: 4px solid #5a4422; filter: sepia(0.5) brightness(calc(0.6 - var(--wrongs, 0) * 0.08)) contrast(1.1); }
-.portrait figcaption { margin-top: 4px; padding: 2px 4px; border-radius: 3px; background: #4a3a22; color: #e9dcc0; font: clamp(0.8rem, 1vw, 1rem)/1.2 var(--display); text-align: center; }
+.space { position: absolute; inset: 0; transform: scale(var(--dolly, 1)); transform-origin: 50% 40%; }
+.wall { position: absolute; inset: -3%; background: url("/assets/photo/wall.webp") center 30% / cover; transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0); }
+.portrait { position: absolute; left: 6%; top: 18%; z-index: 2; width: clamp(48px, 7%, 110px); margin: 0; transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0) rotate(calc(var(--wrongs, 0) * 4deg)); transform-origin: 50% 0; transition: transform 0.6s; }
+.portrait.odd { transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0) rotate(calc(var(--wrongs, 0) * -4deg)); }
+.portrait img { display: block; width: 100%; height: auto; border-radius: 50% / 50%; border: 4px solid #4a3820; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.8); filter: sepia(0.5) brightness(calc(0.62 - var(--wrongs, 0) * 0.08)) contrast(1.1); }
+.portrait figcaption { margin-top: 4px; padding: 2px 4px; border-radius: 3px; background: #3a2c18; color: #e9dcc0; font: clamp(0.8rem, 1vw, 1rem)/1.2 var(--display); text-align: center; }
 .portrait.noticed img { box-shadow: 0 0 22px rgba(255, 170, 80, 0.6); }
 
-/* She is never a whole figure: a tall mass of black hair behind your shoulder, a sliver of grey face, one wet eye,
+/* The mirror hangs on the wall: a dark, worn wooden frame with depth, and a shadow on the wall behind it. */
+.mirror {
+  position: absolute;
+  left: 50%;
+  top: var(--mirror-top);
+  z-index: 3;
+  width: 50%;
+  height: var(--mirror-h);
+  padding: clamp(8px, 1.2vw, 16px);
+  transform: translate3d(calc(-50% + var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, rgba(255, 220, 170, 0.12), transparent 35%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(90deg, #2b1c12 0 3px, #24170e 3px 7px, #2f2015 7px 9px),
+    #261810;
+  box-shadow: inset 0 0 0 2px #0d0805, inset 0 0 12px rgba(0, 0, 0, 0.9), 0 0 0 1px #0a0604, 0 26px 50px rgba(0, 0, 0, 0.85), 18px 18px 40px rgba(0, 0, 0, 0.6);
+}
+.glass { position: absolute; inset: clamp(8px, 1.2vw, 16px); overflow: hidden; border-radius: 2px; background: #0b0d0c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9); }
+.reflection { position: absolute; inset: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)); }
+.r-room { position: absolute; inset: -6%; background: url("/assets/photo/reflection.webp") center 40% / cover; transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -8px), 0) scaleX(-1); }
+.r-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) 92%, rgba(255, 170, 80, 0.32), transparent 45%); opacity: 0; transition: opacity 0.6s; }
+
+/* She is never a whole figure: a tall mass of wet black hair behind your shoulder, a sliver of grey face, one eye,
    and her fingers on your shoulder. Each wrong letter brings her bigger and closer. */
 .her {
   position: absolute;
-  left: calc(66% - var(--creep) * 12%);
-  top: calc(30% + var(--creep) * 6%);
+  left: calc(70% - var(--creep) * 14%);
+  top: calc(34% + var(--creep) * 6%);
   z-index: 2;
-  height: 70%;
+  height: 86%;
   width: auto;
   overflow: visible;
   transform-origin: 57% 24%;
-  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -14px), 0) translate(-57%, -24%) scale(calc((1 + var(--creep) * 1.6) * var(--dolly, 1)));
+  transform: translate3d(calc(var(--px, 0) * -20px), calc(var(--py, 0) * -10px), 0) translate(-57%, -24%) scale(calc(1 + var(--creep) * 1.4));
   filter: brightness(calc(0.35 + 0.65 * var(--her-lit)));
   opacity: 0;
   transition: left 0.3s, top 0.3s, opacity 0.35s;
 }
-.you { position: absolute; left: 40%; bottom: -26%; z-index: 3; height: 92%; width: auto; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) translateX(-50%) scale(var(--dolly, 1)); transform-origin: 50% 100%; }
-.fingers { position: absolute; left: 52%; bottom: 14%; z-index: 4; width: clamp(60px, 9%, 150px); height: auto; opacity: 0; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) rotate(-12deg) scale(calc(0.8 + var(--creep) * 0.6)); transform-origin: 0 100%; transition: opacity 1.2s; }
-.r-candle { position: absolute; left: var(--cx); bottom: 18%; z-index: 5; width: clamp(28px, 3.2%, 54px); height: auto; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) translateX(-50%); mix-blend-mode: screen; opacity: 0; }
-.smears { position: absolute; inset: 0; z-index: 6; background: url("/assets/photo/smears.webp") center / cover; opacity: 0.1; pointer-events: none; }
+.you { position: absolute; left: 42%; bottom: -30%; z-index: 3; height: 100%; width: auto; transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -12px), 0) translateX(-50%); }
+.fingers { position: absolute; left: 54%; bottom: 14%; z-index: 4; width: clamp(40px, 13%, 130px); height: auto; opacity: 0; transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -12px), 0) rotate(-12deg) scale(calc(0.8 + var(--creep) * 0.6)); transform-origin: 0 100%; transition: opacity 1.2s; }
+.r-candle { position: absolute; left: var(--cx); bottom: 2%; z-index: 5; width: clamp(14px, 4%, 40px); height: auto; transform: translate3d(calc(var(--px, 0) * -26px), 0, 0) translateX(-50%); mix-blend-mode: screen; opacity: 0; }
+.smears { position: absolute; inset: 0; z-index: 6; background: url("/assets/photo/smears.webp") center / cover; opacity: 0.12; pointer-events: none; }
 .stains {
   position: absolute;
   inset: 0;
   z-index: 9;
   pointer-events: none;
   background:
-    radial-gradient(circle at 3% 10%, rgba(0, 0, 0, 0.85) 0 2%, transparent 5%),
-    radial-gradient(circle at 96% 22%, rgba(0, 0, 0, 0.8) 0 1.5%, transparent 4%),
-    radial-gradient(circle at 92% 88%, rgba(0, 0, 0, 0.85) 0 2.5%, transparent 6%),
-    radial-gradient(circle at 6% 80%, rgba(0, 0, 0, 0.75) 0 1.6%, transparent 4.5%),
-    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
-  box-shadow: inset 0 0 0 10px #0b0b09, inset 0 0 40px 18px rgba(0, 0, 0, 0.9);
+    radial-gradient(circle at 4% 8%, rgba(0, 0, 0, 0.85) 0 3%, transparent 7%),
+    radial-gradient(circle at 95% 18%, rgba(0, 0, 0, 0.8) 0 2%, transparent 5%),
+    radial-gradient(circle at 92% 90%, rgba(0, 0, 0, 0.85) 0 3.5%, transparent 8%),
+    radial-gradient(circle at 7% 84%, rgba(0, 0, 0, 0.75) 0 2.5%, transparent 6%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.8) 100%);
+  box-shadow: inset 0 0 30px 10px rgba(0, 0, 0, 0.85);
 }
+.sheen { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.05) 82%, rgba(255, 255, 255, 0) 92%); }
 
-.blood { position: absolute; left: 14%; right: 14%; top: 22%; z-index: 7; width: 72%; height: 30%; pointer-events: none; overflow: visible; }
+.blood { position: absolute; left: 8%; right: 8%; top: 6%; z-index: 7; width: 84%; height: 46%; pointer-events: none; overflow: visible; }
 .blood text { font-family: var(--display); font-style: italic; font-weight: 700; fill: #7d040c; letter-spacing: 0.02em; }
 .blood .mark { opacity: 0; transition: opacity 0.5s; }
 .blood .drip { stroke: #7d040c; stroke-linecap: round; fill: none; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 2.6s ease-in var(--d); }
@@ -126,14 +146,14 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .fogname {
   position: absolute;
   left: 50%;
-  top: 44%;
-  max-width: 90%;
-  overflow: hidden;
+  top: 56%;
   z-index: 7;
+  max-width: 92%;
+  overflow: hidden;
   margin: 0;
   text-align: center;
   font-family: var(--display);
-  font-size: clamp(1.1rem, 3vw, 2.6rem);
+  font-size: clamp(0.95rem, 2.4vw, 2.2rem);
   white-space: nowrap;
   letter-spacing: 0.08em;
   color: rgba(222, 228, 230, 0.6);
@@ -158,14 +178,17 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   transition: opacity 1.4s 1.2s;
   pointer-events: none;
 }
-.reveal-name { margin: 0; font-family: var(--display); font-size: clamp(2rem, 6vw, 4.6rem); color: #241104; }
+.reveal-name { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 4vw, 3.6rem); color: #241104; }
 .reveal-path { margin: 0; font-family: ui-monospace, monospace; color: #3a2410; }
 
-.sink { position: absolute; right: 3%; bottom: 0; z-index: 11; width: clamp(110px, 15%, 230px); transform: translate3d(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 10px), 0); }
-.sink img { display: block; width: 100%; height: auto; filter: saturate(0.6) brightness(0.7); }
-.drop { position: absolute; left: 27%; top: 47%; z-index: 1; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
+/* The sink under the mirror, and the candle standing on its edge. */
+.sink { position: absolute; left: 50%; bottom: 0; z-index: 4; width: clamp(130px, 24%, 300px); height: calc(100% - var(--mirror-top) - var(--mirror-h) + 2%); overflow: hidden; transform: translate3d(calc(-50% + var(--px, 0) * 14px), calc(var(--py, 0) * 6px), 0); border-radius: 10px 10px 0 0; }
+.sink img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: saturate(0.6) brightness(0.7); }
+.drop { position: absolute; left: 27%; top: 30%; z-index: 1; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
 .drop.late { animation-delay: 0.75s; }
-@keyframes drop { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 85% { opacity: 1; transform: translateY(34px) scale(1, 1.2); } 100% { opacity: 0; transform: translateY(38px) scale(1.4, 0.5); } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 85% { opacity: 1; transform: translateY(26px) scale(1, 1.2); } 100% { opacity: 0; transform: translateY(30px) scale(1.4, 0.5); } }
+.candle { position: absolute; left: var(--cx); bottom: calc(100% - var(--mirror-top) - var(--mirror-h) - 6%); z-index: 6; width: clamp(22px, 2.6vw, 44px); height: auto; transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 6px), 0) translateX(-50%); mix-blend-mode: screen; opacity: 0; transition: opacity 0.3s; }
+.scene:is([data-stage="candle"], [data-stage="silence"], [data-stage="her"], [data-stage="free"]) .candle { opacity: 1; }
 
 /* The darkness and the candle: a pool of light that moves with your hand and breathes softly. */
 .dark {
@@ -173,7 +196,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   inset: 0;
   z-index: 12;
   pointer-events: none;
-  background: radial-gradient(ellipse 60% 75% at var(--cx) var(--cy), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.7) 62%, rgba(0, 0, 0, 0.96) 100%);
+  background: radial-gradient(ellipse 60% 75% at var(--cx) var(--cy), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.7) 64%, rgba(0, 0, 0, 0.96) 100%);
   opacity: 1;
   transition: opacity 0.8s;
 }
@@ -193,7 +216,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .scene[data-stage="her"] .her { opacity: 1; }
 .scene[data-stage="her"] .fingers { opacity: 0.9; }
 .scene[data-stage="free"] .her, .scene[data-stage="free"] .fingers { opacity: 0; transition: opacity 1.4s, transform 1.4s; }
-.scene[data-stage="free"] .her { transform: translate(-57%, -24%) scale(calc(1.4 + var(--creep) * 1.6)); transition: opacity 1.4s, transform 1.4s; }
+.scene[data-stage="free"] .her { transform: translate(-57%, -24%) scale(calc(1.4 + var(--creep) * 1.4)); transition: opacity 1.4s, transform 1.4s; }
 .scene[data-stage="free"] .dark { opacity: 0.15; transition: opacity 1.6s 0.8s; }
 .scene[data-stage="free"] .reveal { opacity: 1; }
 .scene[data-stage="free"] .fogname { opacity: 0; }
@@ -370,22 +393,31 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 @media (min-width: 1100px) and (min-height: 620px) {
   .bar { position: fixed; inset: 0 0 auto; }
   main { position: relative; }
-  .scene { height: 100svh; }
+  .scene { --mirror-top: calc(var(--bar-h, 80px) + 84px); --mirror-h: 62%; height: 100svh; }
   .title-card { top: calc(var(--bar-h, 80px) + 10px); }
+  /* The story sits on the dark wall beside the mirror: the words on the left, the letters on the right. */
   .talk {
     position: absolute;
     left: 0;
     right: 0;
-    top: 100svh;
-    transform: translateY(-100%);
-    padding: 70px 24px 18px;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.7) 45%, rgba(0, 0, 0, 0.88));
+    top: 0;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52% minmax(0, 1fr);
+    align-items: end;
+    gap: 0 20px;
+    padding: calc(var(--bar-h, 80px) + 84px) 24px 6svh;
+    background: none;
+    pointer-events: none;
   }
-  .keys { grid-template-columns: repeat(13, 44px); width: auto; }
+  .talk > * { pointer-events: auto; }
+  .caption { grid-column: 1; width: 100%; }
+  .ask { grid-column: 3; }
+  .keys { grid-template-columns: repeat(6, 44px); width: auto; }
   .ghost-name, .howto, .keypad legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .caption { width: min(100%, 46rem); }
-  .line { font-size: clamp(1.2rem, 0.9rem + 0.9vw, 1.7rem); }
-  .portrait { top: 20%; }
+  .line { font-size: clamp(1.15rem, 0.8rem + 0.7vw, 1.6rem); }
+  .portrait { top: 22%; }
+  .consent { top: auto; bottom: 4svh; }
 }
 @media (orientation: landscape) and (max-height: 619px) {
   .scene { height: max(280px, 82svh); }
@@ -394,19 +426,12 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 @media (max-width: 599px) {
   .title-card h1 { font-size: 1.15rem; }
   .title-card p { font-size: 0.72rem; }
-  .portrait { top: 22%; left: 4%; }
-  .portrait figcaption { display: none; }
-  .you { height: 60%; }
+  .portrait { display: none; }
 }
 /* Upright phones: once she arrives, her line and the first row of letters fit on the first screen. */
 @media (max-width: 599px) and (orientation: portrait) {
-  .scene { height: max(260px, min(65svh, calc(100svh - 330px))); }
-  .talk { padding-top: 10px; }
-  .talk .voice { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 21; padding: 40px 14px 12px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.78) 40%, rgba(0, 0, 0, 0.9)); }
-  .line { font-size: 1.15rem; }
-  .story .line { font-size: 1rem; }
-  .fogname { top: 30%; }
-  .blood { top: 12%; height: 26%; }
+  .scene { --mirror-top: 15%; --mirror-h: 62%; height: max(300px, min(60svh, calc(100svh - 330px))); }
+  .mirror { width: 84%; }
 }
 
 /* ---------- gentle mode and reduced motion: slow fades, nothing sudden, no grain ---------- */
@@ -435,7 +460,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1) scale(var(--dolly, 1));
+  transform: scaleX(-1);
   filter: grayscale(0.7) sepia(0.25) hue-rotate(40deg) contrast(1.3) brightness(0.55);
 }
 .scene.camera .r-room, .scene.camera .you, .scene.camera .portrait { visibility: hidden; }
@@ -451,10 +476,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 }
 
 /* ---------- the consent card and the live voice meter ---------- */
-.consent { display: grid; justify-items: center; gap: 6px; max-width: 40rem; padding: 14px 18px; border: 1px solid rgba(255, 60, 70, 0.35); border-radius: 6px; background: rgba(8, 3, 4, 0.82); }
-.consent-title { margin: 0; font-family: var(--display); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); color: #efe8dc; }
-.consent-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: #e6dfd2; font-size: 1rem; }
-.consent-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 6px 0 0; }
+.consent { position: absolute; left: 50%; top: calc(var(--bar-h, 0px) + 70px); z-index: 15; width: min(92%, 40rem); margin: 0; transform: translateX(-50%); padding: 10px 14px; border: 1px solid rgba(255, 60, 70, 0.4); border-radius: 6px; background: rgba(8, 3, 4, 0.88); color: #efe8dc; font-size: 0.95rem; line-height: 1.4; text-align: center; }
 .mic-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 30px; }
 .mic-meter i { width: 5px; height: 100%; border-radius: 2px; background: #b3121c; box-shadow: 0 0 8px rgba(220, 20, 30, 0.7); transform-origin: 50% 100%; transform: scaleY(calc(0.12 + var(--mic, 0) * 0.88)); transition: transform 0.08s; }
 .mic-meter i:nth-child(2n) { transform: scaleY(calc(0.1 + var(--mic, 0) * 0.6)); }
@@ -466,9 +488,21 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .plain-long { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .plain-short { display: inline; }
 }
-/* Upright phones: while the camera and microphone card is up, the dark scene gives way so the whole card fits. */
-@media (max-width: 599px) and (orientation: portrait) {
-  .scene.consenting { height: max(120px, calc(100svh - 560px)); }
-  .consent { padding: 10px 12px; }
-  .consent-buttons .btn { width: 100%; }
-}
+
+/* ---------- she reaches out of the glass ---------- */
+.scratch { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.scratch path { fill: none; stroke: #9e0a14; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 400; stroke-dashoffset: 400; }
+.scratch.show { animation: scratch-fade 3.2s ease-out forwards; }
+.scratch.show path { animation: scratch-draw 0.25s ease-out forwards; }
+.scratch.show path:nth-child(2) { animation-delay: 0.05s; }
+.scratch.show path:nth-child(3) { animation-delay: 0.1s; }
+@keyframes scratch-draw { to { stroke-dashoffset: 0; } }
+@keyframes scratch-fade { 0% { opacity: 1; } 60% { opacity: 0.9; } 100% { opacity: 0; } }
+.press { position: absolute; left: 40%; top: 30%; z-index: 8; display: flex; gap: 6%; width: 14%; opacity: 0; pointer-events: none; }
+.press i { flex: 1; aspect-ratio: 0.75; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, rgba(225, 228, 226, 0.55), rgba(200, 205, 205, 0.15) 70%, transparent); }
+.press i:nth-child(1), .press i:nth-child(4) { transform: translateY(18%); }
+.press.show { animation: press 3s ease-out forwards; }
+@keyframes press { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; } }
+.gentle .scratch.show path { animation: none; stroke-dashoffset: 0; }
+.gentle .scratch.show, .gentle .press.show { animation: soft 4s ease-in-out forwards; }
+@media (prefers-reduced-motion: reduce) { .scratch.show path { animation: none; stroke-dashoffset: 0; } .scratch.show, .press.show { animation: soft 4s ease-in-out forwards; } }

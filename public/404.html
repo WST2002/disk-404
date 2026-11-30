@@ -38,11 +38,13 @@
 <main id="main">
   <section class="scene" id="scene" aria-labelledby="place-title">
     <div class="space" aria-hidden="true">
+      <div class="wall"></div>
+      <figure class="portrait" id="portrait"><img src="/assets/mary-i.webp" width="256" height="324" alt="" decoding="async"><figcaption>Mary I</figcaption></figure>
+      <div class="mirror" id="mirror">
       <div class="glass" id="glass">
         <div class="reflection">
           <div class="r-room"></div>
           <video class="cam" id="cam" muted playsinline hidden></video>
-          <figure class="portrait" id="portrait"><img src="/assets/mary-i.webp" width="256" height="324" alt="" decoding="async"><figcaption>Mary I</figcaption></figure>
           <div class="r-glow" id="r-glow"></div>
           <svg class="her" id="her" viewBox="0 0 300 520" focusable="false">
             <defs>
@@ -78,11 +80,16 @@
         <svg class="cracks" id="cracks" viewBox="0 0 600 400" preserveAspectRatio="none" focusable="false"></svg>
         <canvas class="mist" id="mist" width="300" height="200"></canvas>
         <div class="reveal" id="reveal"><p class="reveal-name" id="reveal-name"></p><p class="reveal-path" id="reveal-path"></p></div>
+        <svg class="scratch" id="scratch" viewBox="0 0 600 400" preserveAspectRatio="none" focusable="false"><path d="M210 120 Q300 150 380 230"/><path d="M228 112 Q314 146 396 222"/><path d="M246 108 Q330 140 410 212"/></svg>
+        <div class="press" id="press"><i></i><i></i><i></i><i></i></div>
         <div class="hands" id="hands"></div>
         <p class="scrawl" id="scrawl"></p>
         <div class="stains"></div>
+        <div class="sheen"></div>
+      </div>
       </div>
       <div class="sink"><img src="/assets/photo/blood-sink.webp" width="419" height="330" alt="" decoding="async"><i class="drop"></i><i class="drop late"></i></div>
+      <img class="candle" id="candle" src="/assets/photo/candle.webp" width="120" height="235" alt="" decoding="async">
       <div class="flicker"></div>
       <div class="dark" id="dark"></div>
       <div class="grain"></div>
@@ -91,6 +98,7 @@
       <h1 id="place-title"><span data-t="place">BLOODY MARY</span></h1>
       <p data-t="placeLine">Mirror 404 · Larkspur Dance Studio washroom</p>
     </div>
+    <p class="consent" id="consent" role="status" hidden><span aria-hidden="true">📷 🎤</span> <span data-t="consentStrip">She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent.</span></p>
     <p class="chant" id="chant" aria-hidden="true"></p>
     <p class="whisper" id="whisper" aria-hidden="true"></p>
   </section>
@@ -108,15 +116,6 @@
       <p class="line" id="story-line"></p>
     </div>
     <div class="intro-controls needs-js" id="intro-controls">
-      <div class="consent" id="consent" hidden>
-        <p class="consent-title" data-t="consentTitle">To call her you need two things:</p>
-        <ul class="consent-list">
-          <li><span aria-hidden="true">🎤</span> <span data-t="consentMic">Your microphone: you will say her name out loud, three times.</span></li>
-          <li><span aria-hidden="true">📷</span> <span data-t="consentCam">Your camera: it becomes the mirror.</span></li>
-        </ul>
-        <p class="cam-note" data-t="consentNote">Both stay on this device. Nothing is recorded or sent.</p>
-        <p class="consent-buttons"><button class="btn say" type="button" id="consent-allow" data-t="consentAllow">Allow camera and microphone, and begin</button> <button class="btn skip-story" type="button" id="consent-skip" data-t="consentSkip">Play without them</button></p>
-      </div>
       <p class="act-wrap" id="act-wrap" hidden><button class="btn big say" type="button" id="act">Strike the match</button> <span class="prompt-hand" id="act-prompt" aria-hidden="true" hidden></span> <span class="mic-meter" id="mic-meter" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <button class="btn skip-story" type="button" id="mic-off" data-t="micOff" hidden>Mic off</button></p>
       <button class="btn skip-story" type="button" id="skip-intro" data-t="skipIntro">Skip the story</button>
     </div>
@@ -140,10 +139,10 @@
     <section class="card note" aria-labelledby="rules-title">
       <h2 id="rules-title" data-t="rulesTitle">Rules taped beside the mirror</h2>
       <ol class="rules">
-        <li data-t="rule1">Lights off. Only the candle.</li>
-        <li data-t="rule2">Never say a name wrong in front of the glass.</li>
-        <li data-t="rule3">If something is missing, she took it.</li>
-        <li data-t="rule4">Say it right and she lets it go.</li>
+        <li data-t="rule1">Lights off. One candle.</li>
+        <li data-t="rule2">Say her name, three times. Some say thirteen.</li>
+        <li data-t="rule3">Never say a name wrong in front of the glass.</li>
+        <li data-t="rule4">If something is missing, she took it. Say it right and she lets it go.</li>
       </ol>
     </section>
     <section class="card" aria-labelledby="explain-title">
