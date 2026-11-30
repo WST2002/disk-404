@@ -28,7 +28,8 @@ Tap any robot to hear another silly line.
 - Reduced motion: no movement at all; Pip is already at the curtain and the door is a plain link.
 - Keyboard usable; the speech bubble is an `aria-live` region; text contrast meets WCAG AA.
 - English, Hindi and Spanish, picked from the browser language or the selector.
-- Optional sound (off by default): tiny robot beeps made in the browser with WebAudio.
+- Optional sound (off by default): each robot has its own gibberish voice (angry, calm or happy), plus footsteps, hops, a curtain whoosh, a door creak and a cheer, all made in the browser with WebAudio. Sound captions go to screen readers.
+- Robots walk properly: feet step in turn, the body bobs, the antenna lags and springs back, dust puffs at the feet, and Pip hops up the stage steps before leaning back to pull the curtain rope.
 - Fits the first screen from 320 px phones to 1920 px desktops and landscape phones.
 - Works offline after one visit (service worker, network first so status codes stay real).
 - No trackers, no third-party requests, no build step.
@@ -42,7 +43,8 @@ public/
   404.html             the robot workshop, served for every missing route
   index.html, readme/, programs/, letters/   the real pages
   assets/robots.css    scene, robots, curtain, door and zoom transition
-  assets/robots.js     the opening sequence, curtain, door, language and sound
+  assets/robots.js     the opening sequence, curtain, door, language and sound wiring
+  assets/robo-sound.js robot voices and sound effects (WebAudio, no audio files)
   assets/core.js       pure logic: address words and the nearest real page
   assets/strings.js    all text in English, Hindi and Spanish
   sw.js                offline copy of the 404 page
