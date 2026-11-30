@@ -1,8 +1,8 @@
 // Every required screen size × 3 languages, before and after the curtain: no sideways scroll, no overlapping controls,
-// and the whole scene plus the curtain button fit on the first screen. The real pages: 200 and no sideways scroll.
+// decorations stay out of text and controls, Pip stands apart from the crew, and the whole scene plus the curtain button fit on the first screen. The real pages: 200 and no sideways scroll.
 const { chromium } = require(process.env.PW || "playwright");
 const base = process.argv[2] || "http://localhost:4095";
-const sizes = [[320, 640], [360, 740], [390, 844], [768, 1024], [1366, 768], [1920, 1080], [844, 390]];
+const sizes = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1366, 768], [1920, 1080], [844, 390]];
 (async () => {
   const b = await chromium.launch();
   let fails = 0;
@@ -29,7 +29,15 @@ const sizes = [[320, 640], [360, 740], [390, 844], [768, 1024], [1366, 768], [19
           const offRight = boxes.filter((x) => x.box.right > vw + 1 || x.box.left < -1).map((x) => x.sel);
           const scene = document.getElementById("scene").getBoundingClientRect();
           const action = document.querySelector(".act .pull:not([hidden]), #go:not([hidden])").getBoundingClientRect();
-          return { scroll: document.documentElement.scrollWidth - vw, overlaps, offRight, fits: scene.bottom <= vh && action.bottom <= vh && scene.top >= 0 };
+          const m = Math.max(0, (vw - 1280) / 2 + 4);
+          const onDecor = boxes.filter((x) => x.box.left < m - 0.5 || x.box.right > vw - m + 0.5).map((x) => "decor:" + x.sel);
+          const pip = document.querySelector(".pip").getBoundingClientRect();
+          const crew = [...document.querySelectorAll(".crew")].map((n) => n.getBoundingClientRect());
+          if (crew.some((c) => c.right > pip.left + 2 && c.left < pip.right - 2 && c.bottom > pip.top + 2 && c.top < pip.bottom - 2)) overlaps.push("pip/crew");
+          const code = document.querySelector(".code").getBoundingClientRect();
+          const bar = document.querySelector(".bar").getBoundingClientRect();
+          if (code.top < bar.bottom + 4) overlaps.push("sticker/bar");
+          return { scroll: document.documentElement.scrollWidth - vw, overlaps: overlaps.concat(onDecor), offRight, fits: scene.bottom <= vh && action.bottom <= vh && scene.top >= 0 };
         });
         const ok = r.scroll <= 0 && !r.overlaps.length && !r.offRight.length && r.fits;
         if (!ok) fails++;
@@ -44,7 +52,12 @@ const sizes = [[320, 640], [360, 740], [390, 844], [768, 1024], [1366, 768], [19
               const box = n.getBoundingClientRect();
               return box.width > 0 && (box.right > vw + 1 || box.left < -1) && !n.closest(".skip");
             }).map((n) => n.tagName + "." + n.className).slice(0, 3);
-            return { scroll: document.documentElement.scrollWidth - vw, sticking };
+            const m = Math.max(0, (vw - 1040) / 2 + 4);
+            const onDecor = [...document.querySelectorAll("h1, p, a:not(.skip), li, .card, .note, .banner")].filter((n) => {
+              const box = n.getBoundingClientRect();
+              return box.width > 0 && (box.left < m - 0.5 || box.right > vw - m + 0.5);
+            }).map((n) => "decor:" + n.tagName).slice(0, 3);
+            return { scroll: document.documentElement.scrollWidth - vw, sticking: sticking.concat(onDecor) };
           });
           const ok = res.status() === 200 && r.scroll <= 0 && !r.sticking.length;
           if (!ok) fails++;
