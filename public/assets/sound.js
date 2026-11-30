@@ -2,13 +2,10 @@
 // `caption(key)` is called for every sound so it can be shown as text on screen.
 import { heartGap } from "/assets/core.js";
 
-const MELODY = [880, 1046.5, 1318.5, 1174.7, 1046.5, 987.8, 880, 659.3];
 
 export function createSound(caption) {
   let ctx = null;
   let master = null;
-  let wind = null;
-  let musicTimer = 0;
   let on = false;
   let drone = null;
   let closeness = 0;
@@ -37,28 +34,6 @@ export function createSound(caption) {
     return buf;
   }
 
-  function startWind() {
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(4);
-    src.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 500;
-    filter.Q.value = 0.8;
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.09;
-    lfoGain.gain.value = 300;
-    lfo.connect(lfoGain).connect(filter.frequency);
-    const gain = ctx.createGain();
-    gain.gain.value = 0.0001;
-    gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 2.5);
-    src.connect(filter).connect(gain).connect(master);
-    src.start();
-    lfo.start();
-    wind = { src, lfo, gain };
-    caption("sfxWind");
-  }
 
   // A low, uneasy hum under everything: two deep tones a little out of tune with each other, so they throb.
   function startDrone() {
@@ -147,22 +122,6 @@ export function createSound(caption) {
     caption("sfxWhisper");
   }
 
-  // A door slammed shut somewhere in the house: a deep thud with a short wooden crack.
-  function slam() {
-    const now = ctx.currentTime;
-    thump(now, gentle ? 0.3 : 0.75);
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(0.4);
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 900;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(gentle ? 0.4 : 0.9, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-    src.connect(lp).connect(g).connect(master);
-    src.start(now);
-    caption("sfxSlam");
-  }
 
   // A drop of water from a tap somewhere in the dark, with a small echo off the tiles.
   function drip() {
@@ -260,6 +219,48 @@ export function createSound(caption) {
     caption("sfxChant");
   }
 
+  // Old fluorescent tubes: a mains hum that stutters a few times and cuts out.
+  function buzz() {
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.value = 100;
+    const low = ctx.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 900;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    [[0, 0.12], [0.35, 0.02], [0.5, 0.14], [0.85, 0.01], [1.0, 0.1], [1.25, 0.0001]].forEach(([at, v]) => g.gain.setValueAtTime(v * (gentle ? 0.5 : 1), now + at));
+    o.connect(low).connect(g).connect(master);
+    o.start(now);
+    o.stop(now + 1.3);
+    caption("sfxBuzz");
+  }
+
+  // A match struck: a scrape, a hiss of flame catching.
+  function match() {
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(0.8);
+    const high = ctx.createBiquadFilter();
+    high.type = "highpass";
+    high.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gentle ? 0.6 : 1.2, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.25, now + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+    src.connect(high).connect(g).connect(master);
+    src.start(now);
+    caption("sfxMatch");
+  }
+
+  // Her scream as she comes apart: a breathy "ah" that falls away, soft rather than loud.
+  function scream() {
+    formantWhisper([[0, 900, 1400, 1], [0.3, 850, 1300, 0.9], [0.8, 700, 1150, 0.5], [1.2, 500, 1000, 0.1]], 1.3, gentle ? 0.4 : 0.85);
+    caption("sfxScream");
+  }
+
   // Everything drops away for a moment: the silence before she moves.
   function hush(seconds) {
     if (!ctx || !on || calmed) return;
@@ -308,12 +309,6 @@ export function createSound(caption) {
     src.start(at);
   }
 
-  // Three slow taps of a fingernail on the mirror.
-  function knock() {
-    const now = ctx.currentTime + 0.05;
-    for (let i = 0; i < 3; i++) tick(now + i * 0.6, 2600, gentle ? 1.2 : 2.4);
-    caption("sfxKnock");
-  }
 
   // The glass cracks: a sharp snap, a spray of small ticks, and the glass ringing on after it.
   function crack() {
@@ -337,76 +332,8 @@ export function createSound(caption) {
     osc.stop(at + dur + 0.05);
   }
 
-  function musicBox() {
-    const delay = ctx.createDelay();
-    delay.delayTime.value = 0.32;
-    const feedback = ctx.createGain();
-    feedback.gain.value = 0.32;
-    const out = ctx.createGain();
-    out.gain.value = 0.6;
-    delay.connect(feedback).connect(delay);
-    delay.connect(out).connect(master);
-    out.connect(master);
-    const start = ctx.currentTime + 0.1;
-    MELODY.forEach((f, i) => {
-      const at = start + i * 0.42 + (i === MELODY.length - 1 ? 0.3 : 0);
-      note(f, at, 1.4, "triangle", 0.045, delay);
-      note(f * 2, at, 0.5, "sine", 0.015, delay);
-    });
-    caption("sfxMusic");
-  }
 
-  function hum() {
-    const osc = ctx.createOscillator();
-    const vib = ctx.createOscillator();
-    const vibGain = ctx.createGain();
-    const g = ctx.createGain();
-    const now = ctx.currentTime;
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(330, now);
-    osc.frequency.exponentialRampToValueAtTime(260, now + 0.6);
-    osc.frequency.exponentialRampToValueAtTime(392, now + 1.3);
-    vib.frequency.value = 5.5;
-    vibGain.gain.value = 6;
-    vib.connect(vibGain).connect(osc.frequency);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.07, now + 0.2);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
-    osc.connect(g).connect(master);
-    osc.start(now);
-    vib.start(now);
-    osc.stop(now + 1.6);
-    vib.stop(now + 1.6);
-    caption("sfxHum");
-  }
 
-  function creak() {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(70, now);
-    osc.frequency.linearRampToValueAtTime(150, now + 0.5);
-    osc.frequency.linearRampToValueAtTime(95, now + 1);
-    const band = ctx.createBiquadFilter();
-    band.type = "bandpass";
-    band.frequency.value = 900;
-    band.Q.value = 6;
-    const trem = ctx.createOscillator();
-    const tremGain = ctx.createGain();
-    trem.frequency.value = 28;
-    tremGain.gain.value = 0.05;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.09, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-    trem.connect(tremGain).connect(g.gain);
-    osc.connect(band).connect(g).connect(master);
-    osc.start(now);
-    trem.start(now);
-    osc.stop(now + 1.1);
-    trem.stop(now + 1.1);
-    caption("sfxCreak");
-  }
 
   function chimes() {
     const now = ctx.currentTime + 0.2;
@@ -415,23 +342,6 @@ export function createSound(caption) {
     caption("sfxWarm");
   }
 
-  function rush() {
-    const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(1.2);
-    const hp = ctx.createBiquadFilter();
-    hp.type = "bandpass";
-    hp.Q.value = 2;
-    hp.frequency.setValueAtTime(400, now);
-    hp.frequency.exponentialRampToValueAtTime(3000, now + 1);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.4, now + 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-    src.connect(hp).connect(g).connect(master);
-    src.start(now);
-    caption("sfxRush");
-  }
 
   function bell() {
     const now = ctx.currentTime;
@@ -442,7 +352,7 @@ export function createSound(caption) {
     caption("sfxSecret");
   }
 
-  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, crack, mary, chant, music: musicBox };
+  const kinds = { chimes, bell, whisper, crack, mary, chant, drip, buzz, match, scream };
 
   return {
     get on() { return on; },
@@ -460,16 +370,11 @@ export function createSound(caption) {
         ctx.resume();
         master.gain.cancelScheduledValues(ctx.currentTime);
         master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.1);
-        if (!wind) startWind();
         if (!drone && !calmed) startDrone();
-        if (!calmed) knock();
-        else musicBox();
-        clearInterval(musicTimer);
-        musicTimer = setInterval(musicBox, 30000);
+        drip();
         heartbeat();
         startAmbience();
       } else if (ctx) {
-        clearInterval(musicTimer);
         clearTimeout(heartTimer);
         stopAmbience();
         master.gain.cancelScheduledValues(ctx.currentTime);

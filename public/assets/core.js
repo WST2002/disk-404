@@ -1,4 +1,4 @@
-// Pure logic for the Lantern House 404 page. No DOM here, so it runs in Node tests too.
+// Pure logic for the Bloody Mary mirror 404 page. No DOM here, so it runs in Node tests too.
 
 export const ROUTES = [
   { path: "/", id: "hall", keys: ["home", "index", "main", "start", "root", "hall", "lobby", "house", "welcome"] },
@@ -34,7 +34,7 @@ function toName(segment) {
     .replace(/-$/, "");
 }
 
-// The ghost is named after the last part of the address that still has plain letters in it.
+// The lost page is named after the last part of the address that still has plain letters in it.
 export function parsePath(pathname) {
   const parts = String(pathname || "/")
     .split(/[?#]/)[0]
@@ -74,7 +74,7 @@ export function editDistance(a, b) {
   return d[a.length][b.length];
 }
 
-// Best real room for the words in a broken URL. Falls back to the front hall.
+// Best real page for the words in a broken URL. Falls back to the home page.
 export function guessRoute(words) {
   let best = { route: ROUTES[0], score: Infinity };
   for (const word of words) {
@@ -92,54 +92,7 @@ export function guessRoute(words) {
   return { route: best.route, confident: best.score !== Infinity };
 }
 
-// The letters that make up the ghost's body: its name, repeated in reading order.
-export function ghostLetters(name, count) {
-  const chars = [...String(name)].filter((c) => c.trim());
-  const source = chars.length ? chars : [..."PAGE"];
-  return Array.from({ length: count }, (_, i) => source[i % source.length]);
-}
-
-// Points on the front of a little sheet ghost: a round head and a wider, wavy hem.
-// y runs from 0 (hem) to 1 (top of the head); x and z are inside a unit-ish radius.
-export function ghostShape(count) {
-  const rows = Math.max(3, Math.round(Math.sqrt(count * 0.9)));
-  const perRow = [];
-  let total = 0;
-  for (let r = 0; r < rows; r++) {
-    const t = r / (rows - 1);
-    const width = ghostRadius(1 - t);
-    perRow.push(Math.max(1, width));
-    total += Math.max(1, width);
-  }
-  const points = [];
-  let made = 0;
-  for (let r = 0; r < rows && made < count; r++) {
-    const left = count - made;
-    const rowsLeft = rows - r;
-    const weightLeft = perRow.slice(r).reduce((a, b) => a + b, 0);
-    const n = r === rows - 1 ? left : Math.max(1, Math.min(left - (rowsLeft - 1), Math.round((left * perRow[r]) / weightLeft)));
-    const y = 1 - r / (rows - 1);
-    const radius = ghostRadius(y);
-    const spread = Math.PI * 0.78;
-    for (let i = 0; i < n; i++) {
-      const a = n === 1 ? 0 : -spread / 2 + (spread * i) / (n - 1);
-      points.push({ x: Math.sin(a) * radius, y, z: Math.cos(a) * radius });
-    }
-    made += n;
-  }
-  return points;
-}
-
-// Radius of the ghost at height y (0 = hem, 1 = top).
-export function ghostRadius(y) {
-  if (y >= 0.6) {
-    const k = (y - 0.6) / 0.4;
-    return 0.5 * Math.sqrt(Math.max(0, 1 - k * k));
-  }
-  return 0.5 + (0.6 - y) * 0.25;
-}
-
-// Which story ghost comes out of a wrong door next: the first one not met yet, starting at `start`.
+// Which story is told next: the first one not heard yet, starting at `start`.
 export function nextStory(seen, start = 0, total = STORY_COUNT) {
   for (let i = 0; i < total; i++) {
     const k = (start + i) % total;
@@ -163,8 +116,8 @@ export function normaliseKey(key) {
   return /^[A-Z0-9?]$/.test(c) ? c : null;
 }
 
-// A wrong letter summons a story ghost. Each letter has its own starting story, so different
-// letters wake different ghosts, and a ghost already met makes way for the next one.
+// A wrong letter lets one person who said her name wrong speak. Each letter has its own starting story,
+// so different letters bring different people, and one already heard makes way for the next.
 export function storyFor(char, seen, total = STORY_COUNT) {
   const code = String(char).toUpperCase().charCodeAt(0);
   const start = Number.isFinite(code) ? (code - 48) % total : 0;
@@ -185,7 +138,7 @@ export function maskPath(pathname, firstChar) {
   return parts.join("/");
 }
 
-// How quickly the heart beats (seconds between beats) as the ghost comes closer (0 = far, 1 = right here).
+// How quickly the heart beats (seconds between beats) as she comes closer (0 = far, 1 = right behind you).
 export function heartGap(closeness) {
   const c = Math.min(1, Math.max(0, Number(closeness) || 0));
   return Math.round((1.15 - c * 0.7) * 100) / 100;

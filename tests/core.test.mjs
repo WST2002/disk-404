@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  parsePath, guessRoute, editDistance, ghostLetters, ghostShape, ghostRadius,
+  parsePath, guessRoute, editDistance,
   nextStory, rememberLost, normaliseKey, storyFor, maskPath, heartGap, ROUTES, STORY_COUNT,
 } from "../public/assets/core.js";
 
-test("the ghost is named after the last part of the address", () => {
+test("the lost page is named after the last part of the address", () => {
   assert.equal(parsePath("/deep/lost/page").name, "PAGE");
   assert.equal(parsePath("/about-us").name, "ABOUT-US");
   assert.equal(parsePath("/blog/My Post.html").name, "MY-POST");
@@ -52,27 +52,7 @@ test("edit distance counts a swap as one typo", () => {
   assert.equal(editDistance("blgo", "blog"), 1);
 });
 
-test("ghost letters repeat the name in reading order", () => {
-  assert.deepEqual(ghostLetters("AB", 5), ["A", "B", "A", "B", "A"]);
-  assert.deepEqual(ghostLetters("", 3), ["P", "A", "G"]);
-  assert.equal(ghostLetters("ABOUT-US", 48).length, 48);
-});
-
-test("ghost shape gives exactly the asked number of points inside the silhouette", () => {
-  for (const n of [12, 30, 48, 64]) {
-    const pts = ghostShape(n);
-    assert.equal(pts.length, n);
-    for (const p of pts) {
-      assert.ok(p.y >= 0 && p.y <= 1, `y in range for ${n}`);
-      assert.ok(Math.hypot(p.x, p.z) <= ghostRadius(p.y) + 1e-9, `inside radius for ${n}`);
-      assert.ok(p.z >= 0, "letters sit on the front");
-    }
-  }
-  assert.ok(ghostRadius(0) > ghostRadius(0.6), "hem is wider than the neck");
-  assert.equal(ghostRadius(1), 0);
-});
-
-test("story ghosts come out in order and never repeat until all are met", () => {
+test("stories are told in order and never repeat until all are heard", () => {
   assert.equal(nextStory(new Set()), 0);
   assert.equal(nextStory(new Set([0, 1]), 0), 2);
   assert.equal(nextStory(new Set([5]), 5), 6);
@@ -97,7 +77,7 @@ test("only letters, digits and ? count as a guess", () => {
   assert.equal(normaliseKey("-"), null);
 });
 
-test("the ghost is missing the first letter of its name", () => {
+test("the lost name is missing its first letter", () => {
   const p = parsePath("/about-us");
   assert.equal(p.firstChar, "A");
   assert.equal(p.masked, "_BOUT-US");
@@ -105,7 +85,7 @@ test("the ghost is missing the first letter of its name", () => {
   assert.equal(parsePath("/404").firstChar, "4");
 });
 
-test("different wrong letters wake different story ghosts", () => {
+test("different wrong letters bring different stories", () => {
   const none = new Set();
   assert.notEqual(storyFor("B", none), storyFor("C", none));
   const k = storyFor("M", none);
@@ -132,7 +112,7 @@ test("maskPath leaves addresses alone when the letter cannot be found safely", (
   assert.equal(maskPath("/-x", "Y"), null);
 });
 
-test("the heart beats faster as the ghost comes closer", () => {
+test("the heart beats faster as she comes closer", () => {
   assert.equal(heartGap(0), 1.15);
   assert.equal(heartGap(1), 0.45);
   assert.ok(heartGap(0.5) < heartGap(0.2));

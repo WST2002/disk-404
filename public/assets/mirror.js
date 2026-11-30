@@ -1,0 +1,676 @@
+// The Bloody Mary 404 page. A short scene happens to the visitor: dark, a candle, the legend, her name three
+// times, and then she is in the mirror behind them, holding the first letter of the page they asked for.
+import { parsePath, guessRoute, normaliseKey, storyFor, rememberLost, maskPath, ROUTES, STORY_COUNT, SECRET_KEY } from "/assets/core.js";
+import { TEXT, ROOMS, STORIES, STORY_PATHS } from "/assets/strings.js";
+import { createSound } from "/assets/sound.js";
+
+const STORE_LANG = "mirror.lang";
+const STORE_SEEN = "mirror.seen";
+const STORE_SECRET = "mirror.secret";
+const STORE_LOST = "mirror.lost";
+const STORE_GENTLE = "mirror.gentle";
+const STORE_REAL = "mirror.real";
+// After this long without any input, the mirror notices the visitor is still here. ?idle=ms shortens it for tests.
+const IDLE_MS = Number(new URLSearchParams(location.search).get("idle")) || 25000;
+
+const $ = (id) => document.getElementById(id);
+
+// Reloading the masked address (/_bout-us) still means the page the visitor first asked for.
+try {
+  const real = JSON.parse(sessionStorage.getItem(STORE_REAL) || "{}")[location.pathname];
+  if (real) history.replaceState(history.state, "", real + location.search + location.hash);
+} catch { /* no session storage: the masked address is simply read as typed */ }
+
+const page = parsePath(location.pathname);
+const guess = guessRoute(page.words);
+const homeDoor = ROUTES.indexOf(guess.route);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gentle = (read(STORE_GENTLE) ?? (reduced ? "1" : "0")) === "1";
+const realUrl = location.pathname + location.search + location.hash;
+const maskedPath = maskPath(location.pathname, page.firstChar);
+const maskedUrl = maskedPath && maskedPath + location.search + location.hash;
+const digitName = /[0-9]/.test(page.firstChar);
+const hasHistory = history.length > 1 && sameSiteReferrer();
+const scene = $("scene");
+
+let lang = pickLang();
+let phase = "intro";
+let solved = false;
+let wrongTries = 0;
+let said = { kind: "narrate", key: "beat1" };
+let seen = loadSeen();
+let secretFound = read(STORE_SECRET) === "1";
+let timers = [];
+let chantStarted = false;
+let creep = 0;
+let lit = 1;
+let whispered = false;
+let idleTimer = 0;
+let titleTimer = 0;
+const candle = { x: 0.5, y: 0.5 };
+const sound = createSound(showCaption);
+const lost = remember();
+
+function sameSiteReferrer() {
+  try { return new URL(document.referrer).origin === location.origin; } catch { return false; }
+}
+function read(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function write(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* private mode: keep going without saving */ }
+}
+function pickLang() {
+  const saved = read(STORE_LANG);
+  if (saved && TEXT[saved]) return saved;
+  const nav = (navigator.languages || [navigator.language || "en"]).map((l) => l.slice(0, 2).toLowerCase());
+  return nav.find((l) => TEXT[l]) || "en";
+}
+function loadSeen() {
+  try {
+    const list = JSON.parse(read(STORE_SEEN) || "[]");
+    return new Set(list.filter((n) => Number.isInteger(n) && n >= 0 && n < STORY_COUNT));
+  } catch {
+    return new Set();
+  }
+}
+function remember() {
+  let list = [];
+  try { list = JSON.parse(read(STORE_LOST) || "[]"); } catch { list = []; }
+  const { stored, earlier } = rememberLost(list, location.pathname);
+  write(STORE_LOST, JSON.stringify(stored));
+  return earlier;
+}
+
+function t(key, vars = {}) {
+  const s = TEXT[lang][key] ?? TEXT.en[key];
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+}
+const room = (i) => ROOMS[lang][ROUTES[i].id];
+const lowerMasked = () => (maskedPath || "/" + page.masked).toLowerCase();
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node;
+}
+const svg = (tag, attrs) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+/* ---------- text ---------- */
+
+function setTitle(key) {
+  const path = solved || !maskedPath ? page.path : maskedPath;
+  document.title = key ? t(key) : t("docTitle", { path });
+}
+
+function renderStatic() {
+  document.documentElement.lang = lang;
+  setTitle();
+  document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
+  document.querySelectorAll("[data-tl]").forEach((n) => { n.setAttribute("aria-label", t(n.dataset.tl)); });
+  document.querySelectorAll("[data-ta]").forEach((n) => { n.setAttribute("alt", t(n.dataset.ta)); });
+  $("sound-state").textContent = t(sound.on ? "on" : "off");
+  $("explain").textContent = t("explain", { path: page.path });
+  $("prompt").textContent = t("prompt", { masked: page.masked });
+  document.querySelectorAll("#rooms a").forEach((a, i) => { a.textContent = room(i).plate; });
+  const top = $("guess");
+  if (guess.confident) top.replaceChildren(withLink(t("guessTop", { room: "|L|" }), room(homeDoor).plate, guess.route.path));
+  renderName();
+  renderHint();
+  renderSaid(false);
+  renderBook();
+  renderWall();
+}
+
+function withLink(text, label, href) {
+  const [before, after = ""] = text.split("|L|");
+  return el("span", {}, before, el("a", { href }, label), after);
+}
+
+function renderName() {
+  const node = $("ghost-name");
+  if (solved) node.replaceChildren(el("span", { class: "slot found" }, page.firstChar), page.name.slice(1));
+  else node.replaceChildren(el("span", { class: "slot" }, "_"), page.name.slice(1));
+  const fog = $("fogname");
+  fog.textContent = solved ? page.name : page.masked;
+  fog.classList.toggle("true", solved);
+}
+
+function renderHint() {
+  const hint = $("hint");
+  hint.hidden = solved || wrongTries < 2;
+  hint.textContent = t(page.fallback ? "hintFallback" : "hint");
+}
+
+function renderSaid(announce = true) {
+  const voice = document.querySelector(".voice");
+  if (!announce) voice.removeAttribute("aria-live");
+  const s = said;
+  const story = $("story");
+  story.hidden = true;
+  $("cta").hidden = !solved;
+  if (solved) {
+    $("cta-link").href = guess.route.path;
+    $("cta-link").textContent = `${t("cta", { room: room(homeDoor).plate })} →`;
+  }
+  const speaker = $("speaker");
+  const line = $("line");
+  if (s.kind === "narrate") {
+    speaker.textContent = t("narrator");
+    line.textContent = t(s.key, { n: s.n });
+  }
+  if (s.kind === "her") {
+    speaker.textContent = t("herSpeaker");
+    const herLine = t("herLine", { lower: lowerMasked() });
+    line.textContent = s.story ? `${t("beat1")} ${t("legend")} ${herLine}` : herLine;
+  }
+  if (s.kind === "found") {
+    speaker.textContent = t("narrator");
+    line.textContent = `${t("found", { name: page.name })} ${t("foundGo", { room: room(homeDoor).in })}` + (s.after ? " " + t("afterWin") : "");
+  }
+  if (s.kind === "wrong" || s.kind === "empty") {
+    speaker.textContent = t("herSpeaker");
+    line.textContent = t(s.kind === "wrong" ? "wrong" : "wrongEmpty", { guess: s.guess });
+  }
+  if (s.kind === "wrong") {
+    story.hidden = false;
+    $("story-speaker").textContent = t("storyBy", { path: STORY_PATHS[s.story] });
+    $("story-line").textContent = STORIES[lang][s.story];
+  }
+  if (s.kind === "secret") {
+    speaker.textContent = t("secretBy");
+    line.textContent = t("secret");
+  }
+  if (!announce) voice.setAttribute("aria-live", "polite");
+}
+
+function renderBook() {
+  $("book-count").textContent = seen.size >= STORY_COUNT && secretFound ? t("allFound") : t("bookCount", { count: seen.size });
+  const list = [...seen].sort((a, b) => a - b).map((k) => el("li", {}, el("strong", {}, STORY_PATHS[k]), " ", STORIES[lang][k]));
+  if (secretFound) list.push(el("li", { class: "secret" }, el("strong", {}, "/?"), " ", t("secret")));
+  $("book-list").replaceChildren(...list);
+  $("book-list").hidden = !list.length;
+  if (!list.length) $("book-count").textContent = t("bookNone");
+  $("book-secret").hidden = secretFound;
+}
+
+function renderWall() {
+  if (!lost.length) return;
+  $("wall").hidden = false;
+  $("wall-list").replaceChildren(...lost.map((p) => el("li", {}, el("a", { href: p }, p))));
+}
+
+let captionTimer = 0;
+function showCaption(key) {
+  const node = $("sfx");
+  node.textContent = t(key);
+  node.classList.add("show");
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(() => node.classList.remove("show"), 3200);
+}
+
+function say(text) {
+  const node = $("sr-say");
+  node.textContent = "";
+  setTimeout(() => { node.textContent = text; }, 50);
+}
+
+/* ---------- the scene, beat by beat ---------- */
+
+function narrate(key, vars = {}) {
+  const node = $("narration");
+  node.textContent = t(key, vars);
+  node.classList.remove("show");
+  void node.offsetWidth;
+  node.classList.add("show");
+  said = { kind: "narrate", key, ...vars };
+  renderSaid();
+}
+
+function setStage(name) {
+  scene.dataset.stage = name;
+}
+
+function buildBlood() {
+  const box = $("blood");
+  const marks = [[300, 70, -4, 50], [330, 200, 3, 44], [290, 320, -2, 40]];
+  box.replaceChildren(...marks.map(([x, y, a, s], i) => {
+    const g = svg("g", { class: `mark m${i + 1}`, transform: `rotate(${a} ${x} ${y})` });
+    const text = svg("text", { x, y, "font-size": s, "text-anchor": "middle" });
+    text.textContent = "BLOODY MARY";
+    g.append(text);
+    for (let k = 0; k < 6; k++) {
+      const dx = x - s * 2.6 + Math.random() * s * 5.2;
+      const len = 14 + Math.random() * 46;
+      g.append(svg("path", { class: "drip", d: `M${dx.toFixed(1)} ${y + 6} v${len.toFixed(1)}`, "stroke-width": (2 + Math.random() * 3).toFixed(1), style: `--len:${len.toFixed(0)};--d:${(Math.random() * 0.6).toFixed(2)}s` }));
+    }
+    return g;
+  }));
+}
+
+function chant(n) {
+  $("blood").classList.add(`on${n}`);
+  const node = $("chant");
+  node.textContent = t("chantN", { n });
+  node.classList.remove("show");
+  void node.offsetWidth;
+  node.classList.add("show");
+  say(t("chantN", { n }));
+  scene.classList.remove("gutter");
+  void scene.offsetWidth;
+  scene.classList.add("gutter");
+  sound.play("chant");
+}
+
+function startChant(delay = 0) {
+  if (chantStarted || phase !== "intro") return;
+  chantStarted = true;
+  $("say-it").hidden = true;
+  clearTimers();
+  at(delay, () => chant(1));
+  at(delay + 850, () => chant(2));
+  at(delay + 1700, () => chant(3));
+  at(delay + 2500, () => {
+    setStage("silence");
+    narrate("silence");
+    sound.hush(1.1);
+  });
+  at(delay + 3500, arrive);
+}
+
+function at(ms, fn) {
+  timers.push(setTimeout(fn, ms));
+}
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+}
+
+function playIntro() {
+  setStage("black");
+  narrate("beat1");
+  sound.play("drip");
+  at(3000, () => { setStage("room"); narrate("beat2"); });
+  at(5600, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
+  at(6900, () => { setStage("candle"); sound.play("match"); });
+  at(7600, () => { narrate("legend"); $("say-it").hidden = false; });
+  at(9600, () => { narrate("origin"); $("portrait").classList.add("noticed"); });
+  at(11400, () => startChant());
+}
+
+// She is in the glass, behind the visitor's shoulder. Only now is the first letter asked for.
+function arrive(asStory = false) {
+  if (phase !== "intro") return;
+  clearTimers();
+  phase = "ask";
+  setStage("her");
+  $("blood").classList.add("on1", "on2", "on3");
+  $("say-it").hidden = true;
+  $("intro-controls").hidden = true;
+  $("narration").classList.remove("show");
+  $("ask").hidden = false;
+  sound.play("whisper");
+  said = { kind: "her", story: asStory };
+  renderSaid();
+  if (!asStory) say(t("herLine", { lower: lowerMasked() }));
+  if (document.activeElement === document.body || document.activeElement?.closest?.("#intro-controls")) {
+    document.querySelector("#keys button")?.focus({ preventScroll: true });
+  }
+  resetIdle();
+}
+
+function skipIntro() {
+  if (phase !== "intro") return;
+  chantStarted = true;
+  arrive(true);
+}
+
+/* ---------- her: she only moves while the candle is away from her ---------- */
+
+function herBox() {
+  return $("her").getBoundingClientRect();
+}
+
+function tick() {
+  requestAnimationFrame(tick);
+  if (phase !== "ask" || solved) return;
+  const box = herBox();
+  const sc = scene.getBoundingClientRect();
+  const cx = sc.left + candle.x * sc.width;
+  const dx = Math.abs(box.left + box.width / 2 - cx);
+  const target = 1 - Math.min(1, Math.max(0, (dx - sc.width * 0.08) / (sc.width * 0.16)));
+  lit += (target - lit) * 0.12;
+  scene.style.setProperty("--her-lit", lit.toFixed(3));
+}
+
+setInterval(() => {
+  if (phase !== "ask" || solved || document.hidden) return;
+  if (lit < 0.35) step(gentle ? 0.03 : 0.08);
+  if (creep >= 0.9 && lit > 0.6 && !whispered) {
+    whispered = true;
+    const node = $("whisper");
+    node.textContent = t("whisper");
+    node.classList.remove("show");
+    void node.offsetWidth;
+    node.classList.add("show");
+    say(t("whisper"));
+    sound.play("mary");
+  }
+}, 700);
+
+function step(amount) {
+  creep = Math.min(gentle ? 0.5 : 1, creep + amount);
+  scene.style.setProperty("--creep", creep.toFixed(3));
+  sound.setCloseness(creep);
+}
+
+/* ---------- the guess ---------- */
+
+function crack() {
+  const box = $("cracks");
+  const x0 = 80 + Math.random() * 440;
+  const y0 = 50 + Math.random() * 260;
+  const arms = 6 + Math.floor(Math.random() * 4);
+  for (let a = 0; a < arms; a++) {
+    let x = x0;
+    let y = y0;
+    let dir = (a / arms) * Math.PI * 2 + Math.random() * 0.4;
+    let d = `M${x0.toFixed(0)} ${y0.toFixed(0)}`;
+    for (let s = 0; s < 6 + Math.random() * 5; s++) {
+      dir += (Math.random() - 0.5) * 0.6;
+      x += Math.cos(dir) * (10 + Math.random() * 18);
+      y += Math.sin(dir) * (8 + Math.random() * 14);
+      d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
+    }
+    box.append(svg("path", { d }));
+  }
+  box.append(svg("circle", { cx: x0.toFixed(0), cy: y0.toFixed(0), r: (6 + Math.random() * 8).toFixed(0) }));
+}
+
+function attempt(raw) {
+  const char = normaliseKey(raw);
+  if (!char) return;
+  if (phase === "intro") {
+    skipIntro();
+    return;
+  }
+  if (/[0-9]/.test(char) && !digitName) return;
+  document.querySelectorAll("#keys button").forEach((b) => b.classList.toggle("tried", b.classList.contains("tried") || b.dataset.key === char));
+
+  if (char === SECRET_KEY) {
+    secretFound = true;
+    write(STORE_SECRET, "1");
+    said = { kind: "secret" };
+    sound.play("bell");
+  } else if (char === page.firstChar && !solved) {
+    solve();
+  } else if (char === page.firstChar) {
+    said = { kind: "found", after: true };
+  } else {
+    if (!solved) wrongTries++;
+    const k = storyFor(char, seen);
+    const shown = char + page.name.slice(1);
+    if (!solved) {
+      crack();
+      sound.play("crack");
+      step(gentle ? 0.1 : 0.25);
+      const portrait = $("portrait");
+      portrait.style.setProperty("--wrongs", String(wrongTries));
+      portrait.classList.toggle("odd", wrongTries % 2 === 1);
+    }
+    if (k >= 0) {
+      seen.add(k);
+      write(STORE_SEEN, JSON.stringify([...seen]));
+      said = { kind: "wrong", guess: shown, story: k };
+    } else {
+      said = { kind: "empty", guess: shown };
+    }
+  }
+  renderHint();
+  renderSaid();
+  renderBook();
+  if (solved && said.kind === "found" && !said.after) $("cta-link").focus({ preventScroll: true });
+}
+
+function solve() {
+  solved = true;
+  said = { kind: "found" };
+  phase = "done";
+  setStage("free");
+  sound.play("scream");
+  setTimeout(() => sound.play("chimes"), 900);
+  sound.calm();
+  sound.setCloseness(0);
+  $("reveal-name").textContent = room(homeDoor).plate;
+  $("reveal-path").textContent = guess.route.path;
+  renderName();
+  maskAddress();
+  setTitle();
+  clearTimeout(idleTimer);
+  $("scrawl").classList.remove("show");
+  $("hands").classList.remove("show");
+  $("whisper").classList.remove("show");
+}
+
+/* ---------- keypad (one Tab stop, arrow keys inside) ---------- */
+
+function buildKeys() {
+  const box = $("keys");
+  if (digitName) box.append(...[..."0123456789"].map((c) => el("button", { type: "button", "data-key": c }, c)));
+  const buttons = [...box.querySelectorAll("button")];
+  buttons.forEach((b, i) => {
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener("click", () => attempt(b.dataset.key));
+  });
+  box.addEventListener("keydown", (e) => {
+    const i = buttons.indexOf(document.activeElement);
+    if (i < 0) return;
+    const perRow = Math.max(1, Math.round(box.clientWidth / buttons[0].offsetWidth));
+    const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow };
+    let next = null;
+    if (e.key in moves) next = Math.min(buttons.length - 1, Math.max(0, i + moves[e.key]));
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = buttons.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    buttons[i].tabIndex = -1;
+    buttons[next].tabIndex = 0;
+    buttons[next].focus();
+  });
+}
+
+/* ---------- the candle, the mist and the glass ---------- */
+
+function moveCandle(fx, fy) {
+  candle.x = Math.min(0.72, Math.max(0.28, 0.5 + (fx - 0.5) * 0.6));
+  candle.y = Math.min(0.62, Math.max(0.38, 0.5 + (fy - 0.5) * 0.3));
+  scene.style.setProperty("--cx", `${(candle.x * 100).toFixed(1)}%`);
+  scene.style.setProperty("--cy", `${(candle.y * 100).toFixed(1)}%`);
+}
+
+const mist = $("mist").getContext("2d");
+function fogGlass() {
+  mist.fillStyle = "rgba(215,224,238,0.85)";
+  mist.fillRect(0, 0, 300, 200);
+}
+function wipe(clientX, clientY) {
+  const r = $("glass").getBoundingClientRect();
+  const x = ((clientX - r.left) / r.width) * 300;
+  const y = ((clientY - r.top) / r.height) * 200;
+  if (x < 0 || y < 0 || x > 300 || y > 200) return;
+  const hole = mist.createRadialGradient(x, y, 0, x, y, 22);
+  hole.addColorStop(0, "rgba(0,0,0,1)");
+  hole.addColorStop(1, "rgba(0,0,0,0)");
+  mist.globalCompositeOperation = "destination-out";
+  mist.fillStyle = hole;
+  mist.fillRect(x - 22, y - 22, 44, 44);
+  mist.globalCompositeOperation = "source-over";
+}
+setInterval(() => {
+  if (solved) {
+    mist.clearRect(0, 0, 300, 200);
+    return;
+  }
+  mist.fillStyle = "rgba(215,224,238,0.03)";
+  mist.fillRect(0, 0, 300, 200);
+}, 500);
+
+/* ---------- the page knows it is being watched ---------- */
+
+function maskAddress() {
+  if (!maskedUrl) return;
+  try {
+    const map = JSON.parse(sessionStorage.getItem(STORE_REAL) || "{}");
+    map[maskedPath] = realUrl.split(/[?#]/)[0];
+    sessionStorage.setItem(STORE_REAL, JSON.stringify(map));
+  } catch { /* nothing to remember without session storage */ }
+  try { history.replaceState(history.state, "", solved ? realUrl : maskedUrl); } catch { /* some embeds block it; the page still works */ }
+}
+
+function watchTab() {
+  document.addEventListener("visibilitychange", () => {
+    clearTimeout(titleTimer);
+    if (document.hidden) {
+      if (!solved) setTitle("leaveTitle");
+      return;
+    }
+    if (solved) return setTitle();
+    setTitle("backTitle");
+    titleTimer = setTimeout(() => setTitle(), 3000);
+  });
+}
+
+const HAND = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="50" cy="88" rx="30" ry="34"/><rect x="17" y="16" width="13" height="58" rx="6.5" transform="rotate(-14 23 70)"/><rect x="33" y="4" width="13" height="66" rx="6.5" transform="rotate(-4 39 70)"/><rect x="50" y="2" width="13" height="68" rx="6.5" transform="rotate(4 56 70)"/><rect x="66" y="12" width="12" height="58" rx="6" transform="rotate(12 72 70)"/><rect x="78" y="58" width="12" height="40" rx="6" transform="rotate(48 84 90)"/><rect x="47" y="118" width="4" height="12" rx="2"/><rect x="30" y="112" width="3" height="16" rx="1.5"/></g></svg>';
+
+function resetIdle() {
+  clearTimeout(idleTimer);
+  if (phase === "ask") idleTimer = setTimeout(haunt, IDLE_MS);
+}
+
+// Idle: the time is written in the fog on the glass, and handprints appear on it from the other side.
+function haunt() {
+  if (solved || document.hidden || phase !== "ask") return resetIdle();
+  const time = new Date().toLocaleTimeString(lang === "hi" ? "hi-IN" : lang, { hour: "2-digit", minute: "2-digit" });
+  const msg = t("idle", { time });
+  const scrawl = $("scrawl");
+  scrawl.textContent = msg;
+  scrawl.classList.remove("show");
+  void scrawl.offsetWidth;
+  scrawl.classList.add("show");
+  say(msg);
+  const hands = $("hands");
+  hands.replaceChildren();
+  const count = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < count; i++) {
+    const h = el("span", { class: "hand" });
+    h.innerHTML = HAND;
+    h.style.left = `${10 + Math.random() * 75}%`;
+    h.style.top = `${15 + Math.random() * 55}%`;
+    h.style.setProperty("--r", `${Math.round(Math.random() * 50 - 25)}deg`);
+    h.style.setProperty("--d", `${i * 0.7}s`);
+    h.style.setProperty("--s", i % 2 ? "-1" : "1");
+    hands.append(h);
+  }
+  hands.classList.remove("show");
+  void hands.offsetWidth;
+  hands.classList.add("show");
+  sound.play("mary");
+  idleTimer = setTimeout(haunt, IDLE_MS * 1.6);
+}
+
+function setGentle(on) {
+  gentle = on;
+  write(STORE_GENTLE, on ? "1" : "0");
+  document.body.classList.toggle("gentle", on);
+  $("gentle").setAttribute("aria-pressed", String(on));
+  sound.setGentle(on);
+  if (on) {
+    creep = Math.min(creep, 0.5);
+    scene.style.setProperty("--creep", creep.toFixed(3));
+    skipIntro();
+  }
+}
+
+/* ---------- wiring ---------- */
+
+function wire() {
+  $("say-it").addEventListener("click", () => startChant());
+  $("skip-intro").addEventListener("click", skipIntro);
+  $("gentle").addEventListener("click", () => setGentle(!gentle));
+  $("sound").addEventListener("click", () => {
+    const on = sound.toggle();
+    $("sound").setAttribute("aria-pressed", String(on));
+    $("sound-state").textContent = t(on ? "on" : "off");
+    $("sfx").hidden = !on;
+  });
+  const back = $("back");
+  back.hidden = !hasHistory;
+  back.addEventListener("click", () => {
+    if (hasHistory) history.back();
+    else location.href = "/";
+  });
+  const select = $("lang");
+  select.value = lang;
+  select.addEventListener("change", () => {
+    lang = select.value;
+    write(STORE_LANG, lang);
+    renderStatic();
+  });
+
+  scene.addEventListener("pointermove", (e) => {
+    const r = scene.getBoundingClientRect();
+    moveCandle((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    wipe(e.clientX, e.clientY);
+  });
+  scene.addEventListener("pointerdown", (e) => {
+    const r = scene.getBoundingClientRect();
+    moveCandle((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
+  ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((e) => addEventListener(e, resetIdle, { passive: true }));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && e.target.closest?.("#keys") === null && phase === "ask") {
+      e.preventDefault();
+      moveCandle((candle.x - 0.5) / 0.6 + 0.5 + (e.key === "ArrowLeft" ? -0.15 : 0.15), 0.5);
+      return;
+    }
+    if (normaliseKey(e.key)) {
+      e.preventDefault();
+      attempt(e.key);
+    }
+  });
+}
+
+function start() {
+  document.body.classList.toggle("gentle", gentle);
+  buildKeys();
+  buildBlood();
+  fogGlass();
+  moveCandle(0.5, 0.5);
+  $("ask").hidden = true;
+  wire();
+  renderStatic();
+  maskAddress();
+  watchTab();
+  setGentle(gentle);
+  if (!gentle) playIntro();
+  requestAnimationFrame(tick);
+}
+
+start();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => { /* the offline copy is optional */ });
+}
