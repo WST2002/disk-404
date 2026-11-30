@@ -1,5 +1,6 @@
 // Every sound is made in the browser with the Web Audio API. Nothing plays until the visitor turns sound on.
 // `caption(key)` is called for every sound so it can be shown as text on screen.
+import { heartGap } from "/assets/core.js";
 
 const MELODY = [880, 1046.5, 1318.5, 1174.7, 1046.5, 987.8, 880, 659.3];
 
@@ -9,6 +10,12 @@ export function createSound(caption) {
   let wind = null;
   let musicTimer = 0;
   let on = false;
+  let drone = null;
+  let closeness = 0;
+  let calmed = false;
+  let gentle = false;
+  let heartTimer = 0;
+  let heartCaptioned = false;
 
   function noiseBuffer(seconds) {
     const len = Math.floor(ctx.sampleRate * seconds);
@@ -43,6 +50,131 @@ export function createSound(caption) {
     lfo.start();
     wind = { src, lfo, gain };
     caption("sfxWind");
+  }
+
+  // A low, uneasy hum under everything: two deep tones a little out of tune with each other, so they throb.
+  function startDrone() {
+    const out = ctx.createGain();
+    out.gain.value = 0.0001;
+    out.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 4);
+    const low = ctx.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 220;
+    low.connect(out).connect(master);
+    const oscs = [55, 58.3, 82.4].map((f, i) => {
+      const o = ctx.createOscillator();
+      o.type = i === 2 ? "triangle" : "sawtooth";
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.value = i === 2 ? 0.25 : 0.5;
+      o.connect(g).connect(low);
+      o.start();
+      return o;
+    });
+    drone = { out, oscs };
+    caption("sfxDrone");
+  }
+
+  function thump(at, level) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(62, at);
+    o.frequency.exponentialRampToValueAtTime(38, at + 0.16);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(level, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+    o.connect(g).connect(master);
+    o.start(at);
+    o.stop(at + 0.25);
+  }
+
+  // A heartbeat that only starts once the ghost has come closer, and beats faster the nearer it is.
+  function heartbeat() {
+    clearTimeout(heartTimer);
+    const gap = heartGap(closeness);
+    if (on && !calmed && closeness > 0.15) {
+      const level = (gentle ? 0.12 : 0.22) + closeness * 0.25;
+      const now = ctx.currentTime + 0.02;
+      thump(now, level);
+      thump(now + 0.22, level * 0.7);
+      if (!heartCaptioned) {
+        heartCaptioned = true;
+        caption("sfxHeart");
+      }
+    }
+    heartTimer = setTimeout(heartbeat, gap * 1000);
+  }
+
+  // Breathy noise shaped into whisper-like vowels, swelling in slowly and cut off short, like speech played backwards.
+  function whisper() {
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    src.buffer = buf;
+    const f1 = ctx.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.Q.value = 9;
+    const f2 = ctx.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.Q.value = 7;
+    [[700, 1200], [400, 2300], [850, 1600], [300, 2600], [650, 1100]].forEach(([a, b], i) => {
+      f1.frequency.setValueAtTime(a, now + i * 0.34);
+      f2.frequency.setValueAtTime(b, now + i * 0.34);
+    });
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gentle ? 0.35 : 0.7, now + 1.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.75);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+    if (pan.pan) pan.pan.value = Math.random() < 0.5 ? -0.8 : 0.8;
+    src.connect(f1).connect(g);
+    src.connect(f2).connect(g);
+    g.connect(pan).connect(master);
+    src.start(now);
+    src.stop(now + 1.8);
+    caption("sfxWhisper");
+  }
+
+  // A door slammed shut somewhere in the house: a deep thud with a short wooden crack.
+  function slam() {
+    const now = ctx.currentTime;
+    thump(now, gentle ? 0.3 : 0.75);
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(0.4);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 900;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gentle ? 0.4 : 0.9, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+    src.connect(lp).connect(g).connect(master);
+    src.start(now);
+    caption("sfxSlam");
+  }
+
+  // Three slow knocks on a wooden door: a short hollow thud and a dry tap for each.
+  function knock() {
+    const now = ctx.currentTime + 0.05;
+    for (let i = 0; i < 3; i++) {
+      const at = now + i * 0.55;
+      thump(at, gentle ? 0.25 : 0.5);
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(0.12);
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.value = 320;
+      band.Q.value = 3;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gentle ? 0.5 : 1, at);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+      src.connect(band).connect(g).connect(master);
+      src.start(at);
+    }
+    caption("sfxKnock");
   }
 
   function note(freq, at, dur, type = "sine", level = 0.08, dest = master) {
@@ -132,6 +264,7 @@ export function createSound(caption) {
   function chimes() {
     const now = ctx.currentTime + 0.2;
     [440, 554.4, 659.3, 880, 1108.7].forEach((f, i) => note(f, now + i * 0.12, 2.4, "sine", 0.05));
+    [220, 277.2, 329.6].forEach((f) => note(f, now, 4, "triangle", 0.035));
     caption("sfxWarm");
   }
 
@@ -162,7 +295,7 @@ export function createSound(caption) {
     caption("sfxSecret");
   }
 
-  const kinds = { hum, creak, chimes, rush, bell, music: musicBox };
+  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, music: musicBox };
 
   return {
     get on() { return on; },
@@ -180,11 +313,15 @@ export function createSound(caption) {
         ctx.resume();
         master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.1);
         if (!wind) startWind();
-        musicBox();
+        if (!drone && !calmed) startDrone();
+        if (!calmed) knock();
+        else musicBox();
         clearInterval(musicTimer);
-        musicTimer = setInterval(musicBox, 16000);
+        musicTimer = setInterval(musicBox, 30000);
+        heartbeat();
       } else if (ctx) {
         clearInterval(musicTimer);
+        clearTimeout(heartTimer);
         master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
         setTimeout(() => { if (!on) ctx.suspend(); }, 400);
       }
@@ -192,6 +329,19 @@ export function createSound(caption) {
     },
     play(kind) {
       if (on && ctx && kinds[kind]) kinds[kind]();
+    },
+    setCloseness(c) { closeness = c; },
+    setGentle(v) { gentle = v; },
+    // The ghost is free: the drone fades out and the heart slows down and stops.
+    calm() {
+      calmed = true;
+      closeness = 0;
+      if (drone && ctx) {
+        drone.out.gain.setTargetAtTime(0.0001, ctx.currentTime, 1.2);
+        const d = drone;
+        drone = null;
+        setTimeout(() => d.oscs.forEach((o) => o.stop()), 6000);
+      }
     },
   };
 }
