@@ -142,7 +142,7 @@ main {
     repeating-linear-gradient(90deg, #5e0a1e 0 3%, #9c1a33 8%, #c42f48 11%, #8a1530 15%, #5e0a1e 19%);
   box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25);
   opacity: 0;
-  transition: transform 0.9s cubic-bezier(0.6, 0, 0.25, 1) 0.15s;
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.25, 1) 0.35s;
 }
 .curtain.left { left: 0; transform-origin: left center; }
 .curtain.right { right: 0; transform-origin: right center; }
@@ -152,7 +152,7 @@ main {
 
 /* Robots. Sizes follow the world's height so they stay on the painted floor. */
 .bot {
-  position: absolute; z-index: 3; width: 19.2cqh; height: 24cqh; padding: 0; border: 0; background: none;
+  position: absolute; z-index: 5; width: 19.2cqh; height: 24cqh; padding: 0; border: 0; background: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .bot-art { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -161,10 +161,54 @@ main {
 .cog { left: 47.5%; bottom: 10%; }
 .pip {
   left: 55.5%; bottom: 29%; width: 17cqh; height: 21.3cqh; z-index: 4; cursor: default;
-  transform: translateX(-75cqw); transition: transform 0.95s cubic-bezier(0.25, 0.7, 0.3, 1);
+  transform: translate(-75cqw, 19cqh);
 }
-.pip-in .pip { transform: none; }
-.still .pip { transition: none; }
+.pip-in .pip { transform: none; animation: pip-path 1s linear both; }
+.still .pip { animation: none; }
+/* Ease in, steady roll across the floor, then three little hops up the stage steps. */
+@keyframes pip-path {
+  0% { transform: translate(-75cqw, 19cqh); animation-timing-function: ease-in; }
+  15% { transform: translate(-62cqw, 19cqh); animation-timing-function: linear; }
+  50% { transform: translate(-15cqw, 19cqh); animation-timing-function: ease-out; }
+  58% { transform: translate(-12cqw, 9cqh); animation-timing-function: ease-in; }
+  64% { transform: translate(-9cqw, 13cqh); animation-timing-function: ease-out; }
+  72% { transform: translate(-6cqw, 3cqh); animation-timing-function: ease-in; }
+  78% { transform: translate(-3.5cqw, 6.5cqh); animation-timing-function: ease-out; }
+  86% { transform: translate(-1cqw, -3cqh); animation-timing-function: ease-in; }
+  92%, 100% { transform: none; }
+}
+.foot, .arm, .antenna { transform-box: fill-box; }
+.foot { transform-origin: 50% 100%; }
+.antenna { transform-origin: 50% 100%; }
+.arm-r { transform-origin: 50% 10%; transition: transform 0.3s ease; }
+.dust { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; pointer-events: none; }
+@keyframes step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22%); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3%) rotate(4deg); } }
+@keyframes antenna-lag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } }
+@keyframes spring { 0% { transform: rotate(-14deg); } 40% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+@keyframes land { 0% { transform: scale(1.14, 0.84); } 55% { transform: scale(0.95, 1.06); } 100% { transform: scale(1, 1); } }
+@keyframes dust { 0% { transform: translate(0, 0) scale(0.3); opacity: 0.8; } 100% { transform: translate(-3cqh, -2cqh) scale(1.3); opacity: 0; } }
+.walking .rig { animation: bob 0.28s ease-in-out infinite; }
+.walking .foot-l { animation: step 0.28s ease-in-out infinite; }
+.walking .foot-r { animation: step 0.28s ease-in-out 0.14s infinite; }
+.walking .antenna { animation: antenna-lag 0.28s ease-in-out 0.07s infinite; }
+.walking .dust::before, .walking .dust::after {
+  content: ""; position: absolute; left: -3cqh; bottom: 0; width: 2.6cqh; height: 2.6cqh; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 230, 0.95), rgba(230, 205, 185, 0));
+  animation: dust 0.56s ease-out infinite;
+}
+.walking .dust::after { left: 1cqh; animation-delay: 0.28s; }
+.land .rig { animation: land 0.35s ease-out; }
+.land .antenna { animation: spring 0.6s ease-out; }
+/* Pulling the curtain: Pip reaches up for the rope and leans back. */
+@keyframes lean { 0% { transform: rotate(0); } 30%, 70% { transform: rotate(-10deg) translateX(-4%); } 100% { transform: rotate(0); } }
+.open .pip .rig { animation: lean 1.1s ease-in-out; }
+.open .pip .arm-r { transform: rotate(-160deg); }
+.crew { transition: transform 0.4s ease; }
+.pip-in:not(.open) .bolt { transform: translateX(-10%); }
+.pip-in:not(.open) .cog { transform: translateX(8%); }
+@keyframes shift { 0%, 100% { transform: rotate(-3deg) translateX(-2%); } 50% { transform: rotate(3deg) translateX(2%); } }
+.bicker .cog .rig { animation: shift 0.6s ease-in-out infinite; }
 .rig { transform-box: fill-box; transform-origin: 50% 100%; }
 .eyes { transform-box: fill-box; transform-origin: center; }
 .eyes-angry, .eyes-happy { display: none; }
@@ -196,6 +240,8 @@ main {
 
 .bicker .crew .rig { animation: wobble 0.32s ease-in-out infinite alternate; }
 .bicker .bolt { animation: bumpR 1s ease-in-out infinite; }
+.bicker .crew .foot-l { animation: step 0.6s ease-in-out infinite; }
+.bicker .crew .foot-r { animation: step 0.6s ease-in-out 0.3s infinite; }
 .bicker .nib { animation: bumpL 1s ease-in-out infinite; }
 .bot.hop .rig { animation: hop 0.5s ease-out; }
 .pip-in:not(.still) .pip:not(.hop) .rig { animation: roll 0.32s ease-in-out 3; }
@@ -218,7 +264,7 @@ main {
 }
 @keyframes heart { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-6cqh) scale(1.1); opacity: 0; } }
 
-.confetti { position: absolute; left: 73.4%; top: 40%; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.confetti { position: absolute; left: 73.4%; top: 40%; width: 0; height: 0; z-index: 6; pointer-events: none; }
 .confetti i {
   position: absolute; width: 1.4cqh; height: 0.8cqh; border-radius: 2px; opacity: 0;
   animation: confetti 1.4s cubic-bezier(0.2, 0.6, 0.4, 1) var(--d) forwards;
