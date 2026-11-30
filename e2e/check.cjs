@@ -40,7 +40,7 @@ function watch(page) {
     check(page.url().endsWith("/deep/lost/_age"), `${vp.name}: address bar loses the first letter (${page.url()})`);
     check((await page.title()).includes("/deep/lost/_age"), `${vp.name}: tab title shows the masked address`);
     check(await page.locator(".rules li").count() === 4, `${vp.name}: the lane's four rules are on the notice board`);
-    check((await page.locator(".credit").textContent()).includes("Nale Ba legend"), `${vp.name}: legend credit line in the footer`);
+    check((await page.locator(".credit").textContent()).includes("Bloody Mary mirror legend"), `${vp.name}: legend credit line in the footer`);
     await page.locator("#gentle").click();
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode turns on`);
     await page.reload({ waitUntil: "load" });
@@ -78,7 +78,7 @@ function watch(page) {
     await page.keyboard.press("a");
     check(await page.locator("#cta-link").getAttribute("href") === "/study", `${vp.name}: /about-us leads to the Study`);
     await page.keyboard.press("?");
-    check((await page.locator("#speaker").textContent()) === "The chalk seller", `${vp.name}: ? finds the secret resident`);
+    check((await page.locator("#speaker").textContent()) === "The caretaker", `${vp.name}: ? finds the secret reflection`);
 
     await page.locator("#sound").click();
     check(await page.locator("#sound").getAttribute("aria-pressed") === "true", `${vp.name}: sound turns on only when pressed`);
