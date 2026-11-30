@@ -5,6 +5,7 @@ const FILES = [
   "/404.html",
   "/assets/robots.css",
   "/assets/robots.js",
+  "/assets/robo-sound.js",
   "/assets/core.js",
   "/assets/strings.js",
   "/assets/robo-bg.webp",

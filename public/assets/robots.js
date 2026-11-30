@@ -27,7 +27,7 @@ let current = { who: "bolt", key: "bolt" };
 let lastSilly = -1;
 let timers = [];
 let sound = false;
-let audio = null;
+let voice = null;
 
 function sameSiteReferrer() {
   try { return new URL(document.referrer).origin === location.origin; } catch { return false; }
@@ -59,19 +59,19 @@ function routeName() {
 
 function robotSvg(id, [light, body, shade, bulb, eye]) {
   const g = `grad-${id}`;
-  return `<span class="fx" aria-hidden="true"></span><svg class="bot-art" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
+  return `<span class="fx" aria-hidden="true"></span><span class="dust" aria-hidden="true"></span><svg class="bot-art" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
 <defs><radialGradient id="${g}" cx="34%" cy="26%" r="82%"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${body}"/><stop offset="1" stop-color="${shade}"/></radialGradient></defs>
 <ellipse cx="60" cy="145" rx="36" ry="5" fill="#5a3b4a" opacity=".28" filter="url(#soft)"/>
 <g class="rig">
-<ellipse cx="42" cy="137" rx="11" ry="8" fill="url(#tyre)"/><ellipse cx="78" cy="137" rx="11" ry="8" fill="url(#tyre)"/>
+<ellipse class="foot foot-l" cx="42" cy="137" rx="11" ry="8" fill="url(#tyre)"/><ellipse class="foot foot-r" cx="78" cy="137" rx="11" ry="8" fill="url(#tyre)"/>
 <rect class="arm arm-l" x="13" y="92" width="16" height="30" rx="8" fill="url(#${g})"/>
 <rect class="arm arm-r" x="91" y="92" width="16" height="30" rx="8" fill="url(#${g})"/>
 <rect x="26" y="82" width="68" height="56" rx="25" fill="url(#${g})"/>
 <circle cx="60" cy="111" r="8" fill="${bulb}" filter="url(#glow)"/>
 <ellipse cx="44" cy="93" rx="12" ry="5" fill="#fff" opacity=".5"/>
-<path d="M60 26 V10" stroke="${shade}" stroke-width="3.5" stroke-linecap="round"/>
+<g class="antenna"><path d="M60 26 V10" stroke="${shade}" stroke-width="3.5" stroke-linecap="round"/>
 <circle class="halo" cx="60" cy="8" r="11" fill="${bulb}" opacity=".45" filter="url(#soft)"/>
-<circle cx="60" cy="8" r="6" fill="${bulb}"/><circle cx="58" cy="6" r="2" fill="#fff" opacity=".9"/>
+<circle cx="60" cy="8" r="6" fill="${bulb}"/><circle cx="58" cy="6" r="2" fill="#fff" opacity=".9"/></g>
 <circle cx="13" cy="56" r="7" fill="${shade}"/><circle cx="107" cy="56" r="7" fill="${shade}"/>
 <rect x="13" y="22" width="94" height="68" rx="32" fill="url(#${g})"/>
 <rect x="25" y="35" width="70" height="43" rx="19" fill="url(#screen)"/>
@@ -119,7 +119,12 @@ function say(who, key, index) {
       b.classList.add("hop");
     }
   }
-  beep(who === "both" ? "bolt" : who);
+  const mood = key === "pip" ? "calm" : phase === "bicker" && key !== "silly" ? "angry" : "happy";
+  sfx("speak", who, text, mood);
+  if (mood === "angry") {
+    sfx("puff");
+    caption("robotsBicker");
+  }
 }
 
 function later(ms, fn) {
@@ -137,9 +142,19 @@ function play() {
 }
 
 function pipArrives() {
+  const pip = world.querySelector(".pip");
   scene.classList.remove("bicker");
   scene.classList.add("pip-in");
   say("pip", "pip");
+  if (scene.classList.contains("still")) return pip.classList.remove("walking");
+  pip.classList.add("walking");
+  later(300, () => sfx("aww"));
+  [0, 140, 280, 420].forEach((ms) => later(ms, () => sfx("step")));
+  [540, 700, 860].forEach((ms) => later(ms, () => sfx("hop")));
+  later(920, () => {
+    pip.classList.remove("walking");
+    pip.classList.add("land");
+  });
 }
 
 function ready() {
@@ -183,7 +198,9 @@ function pull() {
   $("go").hidden = false;
   $("maybe").hidden = !guess.confident;
   throwConfetti();
-  beep("cog");
+  sfx("whoosh");
+  caption("curtainCaption");
+  later(900, () => sfx("cheer"));
   $("go").focus({ preventScroll: true });
 }
 
@@ -194,29 +211,36 @@ function zoomThrough(e) {
   const href = e.currentTarget.href;
   if (phase !== "open") pull();
   document.body.classList.add("zoom");
+  sfx("creak");
+  caption("doorCaption");
+  setTimeout(() => sfx("chord"), 350);
   setTimeout(() => { location.href = href; }, 1150);
 }
 
-function beep(who) {
-  if (!sound) return;
+// Sound lives in its own module, loaded only when the visitor turns sound on.
+function sfx(name, ...args) {
+  if (!sound || !voice || typeof voice[name] !== "function") return;
+  try { voice[name](...args); } catch { /* a missing sound never breaks the page */ }
+}
+
+function caption(key) {
+  if (sound) $("sfx-caption").textContent = t(key);
+}
+
+async function setSound(on) {
+  sound = on;
+  $("sound").setAttribute("aria-pressed", String(on));
+  $("sound-state").textContent = t(on ? "on" : "off");
+  if (on && !voice) {
+    try { voice = await import("./robo-sound.js"); } catch { voice = null; }
+  }
+  if (!voice) return;
   try {
-    audio = audio || new AudioContext();
-    const base = { bolt: 660, nib: 520, cog: 780, pip: 440 }[who];
-    const now = audio.currentTime;
-    for (let i = 0; i < 2; i++) {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      const at = now + i * 0.09;
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(base * (i ? 1.25 : 1), at);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.08, at + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.08);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(at);
-      osc.stop(at + 0.1);
-    }
-  } catch { /* no audio support: stay silent */ }
+    if (sound) {
+      voice.enable();
+      voice.blip();
+    } else voice.disable();
+  } catch { /* keep the page working without sound */ }
 }
 
 function applyLang() {
@@ -258,10 +282,7 @@ function wire() {
     });
   }
   $("sound").addEventListener("click", () => {
-    sound = !sound;
-    $("sound").setAttribute("aria-pressed", String(sound));
-    $("sound-state").textContent = t(sound ? "on" : "off");
-    beep("pip");
+    setSound(!sound);
   });
   const select = $("lang");
   select.value = lang;
