@@ -69,13 +69,15 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   background: #000;
   touch-action: pan-y;
 }
-.space { position: absolute; inset: 0; }
+.space { position: absolute; inset: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)); }
+/* Depth: the room in the glass, her, you and the sink move by different amounts as you move, and the camera pushes in. */
+.r-room, .portrait, .her, .you, .fingers, .r-candle, .sink { will-change: transform; }
 .glass { position: absolute; inset: 0; overflow: hidden; background: #0b0d0c; }
 .reflection { position: absolute; inset: 0; }
-.r-room { position: absolute; inset: -2%; background: url("/assets/photo/reflection.webp") center 40% / cover; transform: scaleX(-1); }
+.r-room { position: absolute; inset: -4%; background: url("/assets/photo/reflection.webp") center 40% / cover; transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) scale(calc(var(--dolly, 1) * 1.04)) scaleX(-1); }
 .r-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) 72%, rgba(255, 170, 80, 0.32), transparent 38%); opacity: 0; transition: opacity 0.6s; }
-.portrait { position: absolute; left: 7%; top: 14%; z-index: 1; width: clamp(48px, 8%, 110px); margin: 0; transform: rotate(calc(var(--wrongs, 0) * 4deg)); transform-origin: 50% 0; transition: transform 0.6s; }
-.portrait.odd { transform: rotate(calc(var(--wrongs, 0) * -4deg)); }
+.portrait { position: absolute; left: 7%; top: 14%; z-index: 1; width: clamp(48px, 8%, 110px); margin: 0; transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) rotate(calc(var(--wrongs, 0) * 4deg)); transform-origin: 50% 0; transition: transform 0.6s; }
+.portrait.odd { transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) rotate(calc(var(--wrongs, 0) * -4deg)); }
 .portrait img { display: block; width: 100%; height: auto; border-radius: 50% / 50%; border: 4px solid #5a4422; filter: sepia(0.5) brightness(calc(0.6 - var(--wrongs, 0) * 0.08)) contrast(1.1); }
 .portrait figcaption { margin-top: 4px; padding: 2px 4px; border-radius: 3px; background: #4a3a22; color: #e9dcc0; font: clamp(0.8rem, 1vw, 1rem)/1.2 var(--display); text-align: center; }
 .portrait.noticed img { box-shadow: 0 0 22px rgba(255, 170, 80, 0.6); }
@@ -91,14 +93,14 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   width: auto;
   overflow: visible;
   transform-origin: 57% 24%;
-  transform: translate(-57%, -24%) scale(calc(1 + var(--creep) * 1.6));
+  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -14px), 0) translate(-57%, -24%) scale(calc((1 + var(--creep) * 1.6) * var(--dolly, 1)));
   filter: brightness(calc(0.35 + 0.65 * var(--her-lit)));
   opacity: 0;
-  transition: transform 0.3s ease-out, left 0.3s, top 0.3s, opacity 0.35s;
+  transition: left 0.3s, top 0.3s, opacity 0.35s;
 }
-.you { position: absolute; left: 44%; bottom: -6%; z-index: 3; height: 66%; width: auto; transform: translateX(-50%); }
-.fingers { position: absolute; left: calc(44% + 7%); bottom: 27%; z-index: 4; width: clamp(60px, 9%, 150px); height: auto; opacity: 0; transform: rotate(-12deg) scale(calc(0.8 + var(--creep) * 0.6)); transform-origin: 0 100%; transition: opacity 1.2s, transform 0.3s; }
-.r-candle { position: absolute; left: var(--cx); bottom: 18%; z-index: 5; width: clamp(28px, 3.2%, 54px); height: auto; transform: translateX(-50%); mix-blend-mode: screen; opacity: 0; }
+.you { position: absolute; left: 44%; bottom: -6%; z-index: 3; height: 66%; width: auto; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) translateX(-50%) scale(var(--dolly, 1)); transform-origin: 50% 100%; }
+.fingers { position: absolute; left: calc(44% + 7%); bottom: 27%; z-index: 4; width: clamp(60px, 9%, 150px); height: auto; opacity: 0; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) rotate(-12deg) scale(calc(0.8 + var(--creep) * 0.6)); transform-origin: 0 100%; transition: opacity 1.2s; }
+.r-candle { position: absolute; left: var(--cx); bottom: 18%; z-index: 5; width: clamp(28px, 3.2%, 54px); height: auto; transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -18px), 0) translateX(-50%); mix-blend-mode: screen; opacity: 0; }
 .smears { position: absolute; inset: 0; z-index: 6; background: url("/assets/photo/smears.webp") center / cover; opacity: 0.1; pointer-events: none; }
 .stains {
   position: absolute;
@@ -158,7 +160,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .reveal-name { margin: 0; font-family: var(--display); font-size: clamp(2rem, 6vw, 4.6rem); color: #241104; }
 .reveal-path { margin: 0; font-family: ui-monospace, monospace; color: #3a2410; }
 
-.sink { position: absolute; right: 3%; bottom: 0; z-index: 11; width: clamp(110px, 15%, 230px); }
+.sink { position: absolute; right: 3%; bottom: 0; z-index: 11; width: clamp(110px, 15%, 230px); transform: translate3d(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 10px), 0); }
 .sink img { display: block; width: 100%; height: auto; filter: saturate(0.6) brightness(0.7); }
 .drop { position: absolute; left: 27%; top: 47%; z-index: 1; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
 .drop.late { animation-delay: 0.75s; }
@@ -190,7 +192,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .scene[data-stage="her"] .her { opacity: 1; }
 .scene[data-stage="her"] .fingers { opacity: 0.9; }
 .scene[data-stage="free"] .her, .scene[data-stage="free"] .fingers { opacity: 0; transition: opacity 1.4s, transform 1.4s; }
-.scene[data-stage="free"] .her { transform: translate(-57%, -24%) scale(calc(1.4 + var(--creep) * 1.6)); }
+.scene[data-stage="free"] .her { transform: translate(-57%, -24%) scale(calc(1.4 + var(--creep) * 1.6)); transition: opacity 1.4s, transform 1.4s; }
 .scene[data-stage="free"] .dark { opacity: 0.15; transition: opacity 1.6s 0.8s; }
 .scene[data-stage="free"] .reveal { opacity: 1; }
 .scene[data-stage="free"] .fogname { opacity: 0; }

@@ -370,6 +370,7 @@ function arrive(asStory = false) {
   $("intro-controls").hidden = true;
   $("ask").hidden = false;
   sound.play("whisper");
+  if (!asStory) jolt();
   said = { kind: "her" };
   renderSaid();
   if (!asStory) say(t("herLine", { lower: lowerMasked() }));
@@ -384,20 +385,47 @@ function skipIntro() {
 
 /* ---------- her: she only moves while the candle is away from her ---------- */
 
-function herBox() {
-  return $("her").getBoundingClientRect();
+/* ---------- the camera: a slow push-in toward the glass, depth layers that follow your hand, a jolt when she comes ---------- */
+
+// How close the camera has pushed in at each beat.
+const DOLLY = { black: 1, room: 1.02, buzz: 1.03, dark: 1.04, candle: 1.08, silence: 1.1, her: 1.14, free: 1.02 };
+const cam = { x: 0, y: 0, tx: 0, ty: 0, dolly: 1, shake: 0 };
+const shown = { x: "", y: "", d: "", sx: "", sy: "" };
+
+function aim(fx, fy) {
+  cam.tx = (fx - 0.5) * 2;
+  cam.ty = (fy - 0.5) * 2;
+}
+
+function jolt() {
+  if (!gentle) cam.shake = 0.6;
+}
+
+function put(key, name, value) {
+  if (shown[key] === value) return;
+  shown[key] = value;
+  scene.style.setProperty(name, value);
 }
 
 function tick() {
   requestAnimationFrame(tick);
+  if (!gentle) {
+    cam.x += (cam.tx - cam.x) * 0.06;
+    cam.y += (cam.ty - cam.y) * 0.06;
+    cam.dolly += ((DOLLY[scene.dataset.stage] || 1) - cam.dolly) * 0.008;
+    cam.shake = Math.max(0, cam.shake - 1 / 60);
+    put("x", "--px", cam.x.toFixed(3));
+    put("y", "--py", cam.y.toFixed(3));
+    put("d", "--dolly", cam.dolly.toFixed(4));
+    put("sx", "--sx", cam.shake ? `${((Math.random() - 0.5) * cam.shake * 14).toFixed(1)}px` : "0px");
+    put("sy", "--sy", cam.shake ? `${((Math.random() - 0.5) * cam.shake * 10).toFixed(1)}px` : "0px");
+  }
   if (phase !== "ask" || solved) return;
-  const box = herBox();
-  const sc = scene.getBoundingClientRect();
-  const cx = sc.left + candle.x * sc.width;
-  const dx = Math.abs(box.left + box.width / 2 - cx);
-  const target = 1 - Math.min(1, Math.max(0, (dx - sc.width * 0.08) / (sc.width * 0.16)));
+  // Her place on screen, from the same numbers the stylesheet uses, so nothing has to be measured.
+  const herX = 0.66 - creep * 0.12;
+  const target = 1 - Math.min(1, Math.max(0, (Math.abs(herX - candle.x) - 0.08) / 0.16));
   lit += (target - lit) * 0.12;
-  scene.style.setProperty("--her-lit", lit.toFixed(3));
+  put("lit", "--her-lit", lit.toFixed(2));
 }
 
 setInterval(() => {
@@ -469,6 +497,7 @@ function attempt(raw) {
     const shown = char + page.name.slice(1);
     if (!solved) {
       crack();
+      jolt();
       sound.play("crack");
       step(gentle ? 0.12 : 0.34);
       const portrait = $("portrait");
@@ -679,11 +708,13 @@ function wire() {
   scene.addEventListener("pointermove", (e) => {
     const r = scene.getBoundingClientRect();
     moveCandle((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    aim((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     wipe(e.clientX, e.clientY);
   });
   scene.addEventListener("pointerdown", (e) => {
     const r = scene.getBoundingClientRect();
     moveCandle((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    aim((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   });
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((e) => addEventListener(e, resetIdle, { passive: true }));
 
