@@ -113,7 +113,7 @@ node e2e/responsive.cjs http://localhost:4040
 
 ## AI disclosure
 
-AI_DISCLOSURE_PLACEHOLDER
+AI tools: Claude Code (Anthropic) was used as a helping tool for parts of the code, text and tests.
 
 ## License
 
