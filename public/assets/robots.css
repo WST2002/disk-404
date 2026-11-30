@@ -32,11 +32,19 @@ body {
   color: var(--ink);
   font-family: var(--body);
   line-height: 1.35;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cpath d='M30 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4z' fill='%23ffe08a' opacity='.7'/%3E%3Cpath d='M128 30l9-5 9 5v10l-9 5-9-5z' fill='none' stroke='%23c9adff' stroke-width='2.5' opacity='.6'/%3E%3Ccircle cx='137' cy='35' r='3' fill='none' stroke='%23c9adff' stroke-width='2' opacity='.6'/%3E%3Cpath d='M70 128l-7 13h7l-4 12 11-16h-7l4-9z' fill='%23ff8c7b' opacity='.45'/%3E%3Cpath d='M150 132l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z' fill='%2394e6c7' opacity='.8'/%3E%3C/svg%3E") 0 0 / 180px 180px, radial-gradient(120% 80% at 50% 0%, #fff4ea 0%, #ffe3d3 60%, #f9d4c2 100%);
-  animation: drift 60s linear infinite;
+  background: radial-gradient(120% 80% at 50% 0%, #fff4ea 0%, #ffe3d3 60%, #f9d4c2 100%);
   overflow-x: hidden;
 }
-@keyframes drift { to { background-position: 180px -180px, 0 0; } }
+/* Decorations live only in the empty side margins, never behind text, buttons or the scene. */
+body::before {
+  --m: max(0px, calc((100vw - 1280px) / 2 + 4px));
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cpath d='M30 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4z' fill='%23ffe08a' opacity='.7'/%3E%3Cpath d='M128 30l9-5 9 5v10l-9 5-9-5z' fill='none' stroke='%23c9adff' stroke-width='2.5' opacity='.6'/%3E%3Ccircle cx='137' cy='35' r='3' fill='none' stroke='%23c9adff' stroke-width='2' opacity='.6'/%3E%3Cpath d='M70 128l-7 13h7l-4 12 11-16h-7l4-9z' fill='%23ff8c7b' opacity='.45'/%3E%3Cpath d='M150 132l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z' fill='%2394e6c7' opacity='.8'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--m), transparent var(--m), transparent calc(100% - var(--m)), #000 calc(100% - var(--m)));
+  mask-image: linear-gradient(90deg, #000 var(--m), transparent var(--m), transparent calc(100% - var(--m)), #000 calc(100% - var(--m)));
+  animation: drift 60s linear infinite;
+}
+@keyframes drift { to { background-position: 180px -180px; } }
 
 a { color: var(--plum); text-underline-offset: 3px; text-decoration-thickness: 2px; }
 
@@ -50,7 +58,7 @@ a { color: var(--plum); text-underline-offset: 3px; text-decoration-thickness: 2
 /* Top bar: Home and Back are always there. */
 .bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-  gap: 6px 10px; padding: 8px 12px 4px;
+  gap: 8px; padding: 8px 12px 4px;
   width: 100%; max-width: 1280px; margin: 0 auto;
 }
 .ways, .tools { display: flex; gap: 8px; align-items: center; }
@@ -203,11 +211,11 @@ main {
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .bot-art { display: block; width: 100%; height: 100%; overflow: visible; }
-.bolt { left: 29.5%; bottom: 11%; }
-.nib { left: 38.5%; bottom: 10%; }
-.cog { left: 47.5%; bottom: 12%; }
+.bolt { left: 27%; bottom: 11%; }
+.nib { left: 35%; bottom: 10%; }
+.cog { left: 43%; bottom: 12%; }
 .pip {
-  left: 52%; bottom: 29%; width: 17cqh; height: 21.3cqh; z-index: 4; cursor: default;
+  left: 54%; bottom: 29%; width: 17cqh; height: 21.3cqh; z-index: 4; cursor: default;
   transform: translate(-75cqw, 19cqh);
 }
 .pip-in .pip { transform: none; animation: pip-path 1s linear both; }
@@ -253,7 +261,7 @@ main {
 .open .pip .arm-r { transform: rotate(-160deg); }
 .crew { transition: transform 0.4s ease; }
 .pip-in:not(.open) .bolt { transform: translateX(-10%); }
-.pip-in:not(.open) .cog { transform: translateX(8%); }
+.pip-in:not(.open) .cog { transform: translateX(-6%); }
 @keyframes shift { 0%, 100% { transform: rotate(-3deg) translateX(-2%); } 50% { transform: rotate(3deg) translateX(2%); } }
 .bicker .cog .rig { animation: shift 0.6s ease-in-out infinite; }
 .rig { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -374,10 +382,10 @@ main {
 }
 .marching .leaf { transform: rotateY(-80deg); }
 /* Everyone walks into the doorway, Pip last; each shrinks and fades into the light. */
-.bolt { --dx: 38.5cqw; --dy: -19cqh; --i: 0ms; }
-.nib { --dx: 29.5cqw; --dy: -20cqh; --i: 180ms; }
-.cog { --dx: 20.5cqw; --dy: -18cqh; --i: 360ms; }
-.pip { --dx: 16.5cqw; --dy: -1cqh; --i: 540ms; }
+.bolt { --dx: 41cqw; --dy: -19cqh; --i: 0ms; }
+.nib { --dx: 33cqw; --dy: -20cqh; --i: 180ms; }
+.cog { --dx: 25cqw; --dy: -18cqh; --i: 360ms; }
+.pip { --dx: 14.6cqw; --dy: -1cqh; --i: 540ms; }
 .marching .bot { animation: march 0.9s ease-in var(--i) both; }
 @keyframes march {
   0% { transform: none; opacity: 1; }
@@ -392,6 +400,7 @@ main {
 .nojs { margin: 12px; padding: 12px; background: #fff; border-radius: 12px; }
 
 @media (max-width: 599px) {
+  .code::before, .code::after { display: none; }
   .pill { padding: 4px 10px; font-size: 0.88rem; }
   .pill.soft { padding: 4px 9px; }
   .lang select { padding: 4px 6px; font-size: 0.86rem; }
