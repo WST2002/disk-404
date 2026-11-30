@@ -115,7 +115,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   white-space: nowrap;
   letter-spacing: 0.08em;
   color: rgba(232, 238, 248, 0.72);
-  filter: blur(0.7px);
+  text-shadow: 0 0 6px rgba(232, 238, 248, 0.5);
   transform: scaleX(-1);
   transition: transform 0.8s, opacity 1.6s 1.6s;
 }
@@ -217,7 +217,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   opacity: 0;
 }
 .narration.show { animation: narrate 0.7s ease-out forwards; }
-@keyframes narrate { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+@keyframes narrate { from { opacity: 0; } to { opacity: 1; } }
 :lang(hi) .narration { font-family: var(--body); }
 .chant {
   position: absolute;
@@ -238,7 +238,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   opacity: 0;
 }
 .chant.show { animation: chant 0.85s ease-out forwards; }
-@keyframes chant { 0% { opacity: 0; filter: blur(5px); } 35% { opacity: 1; filter: blur(0); } 100% { opacity: 0; } }
+@keyframes chant { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
 .whisper {
   position: absolute;
   left: 50%;
@@ -258,7 +258,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   opacity: 0;
 }
 .whisper.show { animation: whisper 6.5s ease-in-out forwards; }
-@keyframes whisper { 0% { opacity: 0; filter: blur(6px); } 30% { opacity: 1; filter: blur(0); } 80% { opacity: 0.9; } 100% { opacity: 0; filter: blur(4px); } }
+@keyframes whisper { 0% { opacity: 0; } 30% { opacity: 1; } 80% { opacity: 0.9; } 100% { opacity: 0; } }
 
 /* Wet handprints from the other side of the glass, and the time written in the fog. */
 .hands { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
