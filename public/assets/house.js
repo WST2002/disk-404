@@ -211,7 +211,7 @@ function haunt() {
   hands.classList.remove("show");
   void hands.offsetWidth;
   hands.classList.add("show");
-  sound.play("whisper");
+  sound.play("mary");
   idleTimer = setTimeout(haunt, IDLE_MS * 1.6);
 }
 
@@ -458,6 +458,7 @@ function onCue(name) {
   if (name === "whole") sound.play("hum");
   if (name === "close") whisper();
   if (name === "slam") sound.play("slam");
+  if (name === "dark") sound.hush(gentle ? 0.6 : 1.3);
   if (name === "home" && said.kind === "found") {
     said.after = true;
     renderSaid(false);
