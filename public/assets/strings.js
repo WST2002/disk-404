@@ -4,7 +4,7 @@ export const TEXT = {
   en: {
     homeShort: "Home",
     backShort: "Back",
-    skip: "Skip to the doors",
+    skip: "Skip to the letters",
     escapeLabel: "Page not found",
     waysOut: "Ways out",
     plain: "Error 404: there is no page at this address.",
@@ -56,7 +56,7 @@ export const TEXT = {
   hi: {
     homeShort: "होम",
     backShort: "वापस",
-    skip: "दरवाज़ों पर जाएँ",
+    skip: "अक्षरों पर जाएँ",
     escapeLabel: "पेज नहीं मिला",
     waysOut: "बाहर जाने के रास्ते",
     plain: "त्रुटि 404: इस पते पर कोई पेज नहीं है।",
@@ -108,7 +108,7 @@ export const TEXT = {
   es: {
     homeShort: "Inicio",
     backShort: "Atrás",
-    skip: "Saltar a las puertas",
+    skip: "Saltar a las letras",
     escapeLabel: "Página no encontrada",
     waysOut: "Salidas",
     plain: "Error 404: no hay ninguna página en esta dirección.",

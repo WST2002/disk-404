@@ -444,7 +444,6 @@ function wire() {
     $("sfx").hidden = !on;
   });
   const back = $("back");
-  back.hidden = !hasHistory;
   back.addEventListener("click", () => {
     if (hasHistory) history.back();
     else location.href = "/";
