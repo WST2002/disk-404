@@ -70,6 +70,13 @@ function watchErrors(page) {
     check(await page.locator("#maybe-link").getAttribute("href") === "/programs", `${vp.name}: /projetcs guesses PROGRAMS`);
     const [nav] = await Promise.all([page.waitForNavigation(), page.locator("#door").click()]);
     check(nav.status() === 200 && new URL(page.url()).pathname === "/", `${vp.name}: Home door lands on / with 200`);
+    await page.waitForSelector("#pip svg");
+    check((await page.locator("h1").textContent()).includes("Welcome to the workshop"), `${vp.name}: home page is the robot workshop`);
+    for (const path of ["/readme", "/programs", "/letters"]) {
+      const res = await page.goto(base + path, { waitUntil: "load" });
+      const text = await page.locator("body").textContent();
+      check(res.status() === 200 && !/museum|floppy|archive/i.test(text), `${vp.name}: ${path} is 200 and in the robot story`);
+    }
 
     await page.goto(base + "/nope", { waitUntil: "load" });
     await page.locator("button.bot.cog").click();
