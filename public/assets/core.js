@@ -170,3 +170,23 @@ export function storyFor(char, seen, total = STORY_COUNT) {
   const start = Number.isFinite(code) ? (code - 48) % total : 0;
   return nextStory(seen, start, total);
 }
+
+// The visitor's own address with the lost letter swapped for "_" in its last part (/about-us -> /_bout-us).
+// Returns null when that letter cannot be pointed at safely (no letters, or percent-encoded text before it).
+export function maskPath(pathname, firstChar) {
+  const parts = String(pathname || "/").split("/");
+  let last = parts.length - 1;
+  while (last > 0 && !parts[last]) last--;
+  const segment = parts[last];
+  if (!segment) return null;
+  const at = segment.search(/[A-Za-z0-9]/);
+  if (at < 0 || segment.slice(0, at).includes("%") || segment[at].toUpperCase() !== firstChar) return null;
+  parts[last] = segment.slice(0, at) + "_" + segment.slice(at + 1);
+  return parts.join("/");
+}
+
+// How quickly the heart beats (seconds between beats) as the ghost comes closer (0 = far, 1 = right here).
+export function heartGap(closeness) {
+  const c = Math.min(1, Math.max(0, Number(closeness) || 0));
+  return Math.round((1.15 - c * 0.7) * 100) / 100;
+}

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   parsePath, guessRoute, editDistance, ghostLetters, ghostShape, ghostRadius,
-  nextStory, rememberLost, normaliseKey, storyFor, ROUTES, STORY_COUNT,
+  nextStory, rememberLost, normaliseKey, storyFor, maskPath, heartGap, ROUTES, STORY_COUNT,
 } from "../public/assets/core.js";
 
 test("the ghost is named after the last part of the address", () => {
@@ -117,4 +117,24 @@ test("different wrong letters wake different story ghosts", () => {
 test("every room has a unique path and id", () => {
   assert.equal(new Set(ROUTES.map((r) => r.path)).size, ROUTES.length);
   assert.equal(new Set(ROUTES.map((r) => r.id)).size, ROUTES.length);
+});
+
+test("maskPath erases the first letter of the last part of the address", () => {
+  assert.equal(maskPath("/about-us", "A"), "/_bout-us");
+  assert.equal(maskPath("/deep/lost/page", "P"), "/deep/lost/_age");
+  assert.equal(maskPath("/ghost/", "G"), "/_host/");
+  assert.equal(maskPath("/.env", "E"), "/._nv");
+});
+
+test("maskPath leaves addresses alone when the letter cannot be found safely", () => {
+  assert.equal(maskPath("/%E0%A4%AE", "P"), null);
+  assert.equal(maskPath("/", "P"), null);
+  assert.equal(maskPath("/-x", "Y"), null);
+});
+
+test("the heart beats faster as the ghost comes closer", () => {
+  assert.equal(heartGap(0), 1.15);
+  assert.equal(heartGap(1), 0.45);
+  assert.ok(heartGap(0.5) < heartGap(0.2));
+  assert.equal(heartGap(7), 0.45);
 });
