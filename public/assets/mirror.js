@@ -831,7 +831,7 @@ function haunt() {
   idleTimer = setTimeout(haunt, IDLE_MS * 1.6);
 }
 
-function setGentle(on) {
+function setGentle(on, byVisitor = false) {
   gentle = on;
   write(STORE_GENTLE, on ? "1" : "0");
   document.body.classList.toggle("gentle", on);
@@ -840,7 +840,7 @@ function setGentle(on) {
   if (on) {
     creep = Math.min(creep, 0.5);
     scene.style.setProperty("--creep", creep.toFixed(3));
-    if (awaiting !== "consent") skipIntro();
+    if (byVisitor && awaiting !== "consent") skipIntro();
   }
 }
 
@@ -854,7 +854,7 @@ function wire() {
   $("cam-toggle").addEventListener("click", () => (stream ? cameraOff() : cameraOn()));
   addEventListener("pagehide", () => { cameraOff(); micOff(); });
   $("skip-intro").addEventListener("click", skipIntro);
-  $("gentle").addEventListener("click", () => setGentle(!gentle));
+  $("gentle").addEventListener("click", () => setGentle(!gentle, true));
   $("sound").addEventListener("click", () => {
     const on = sound.toggle();
     $("sound").setAttribute("aria-pressed", String(on));
