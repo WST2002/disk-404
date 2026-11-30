@@ -523,7 +523,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 }
 
 /* The dripping 404 beside the title. */
-.tag404 { position: absolute; left: -2.6em; top: 0.1em; margin: 0; font: 1.4rem/1 "BM Display", var(--display); color: #a3101a; text-shadow: 0 0 10px rgba(200, 10, 20, 0.5); }
+.tag404 { position: absolute; left: -2.2em; top: 0; margin: 0; font: 2rem/1 "BM Display", var(--display); color: #a3101a; text-shadow: 0 0 10px rgba(200, 10, 20, 0.5); }
 .tag404 i { position: absolute; top: 0.9em; width: 2px; border-radius: 0 0 2px 2px; background: #8e0710; }
 .tag404 i:nth-child(1) { left: 0.3em; height: 0.7em; }
 .tag404 i:nth-child(2) { left: 1.05em; height: 1.1em; }
@@ -539,3 +539,11 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .flicker, .scene .flicker, .drop { animation: none !important; }
   .drop, .drop.late { opacity: 0.9; transform: translateY(20px); }
 }
+
+/* ---------- clarity: the room is readable from the first moment, and she is plain to see ---------- */
+.dark { background: radial-gradient(ellipse 70% 85% at var(--cx) var(--cy), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.85) 100%); }
+.scene[data-stage="her"] .her { opacity: 1; }
+.her { height: 96%; filter: brightness(calc(0.6 + 0.4 * var(--her-lit))) contrast(1.15); }
+.rules-box { margin-top: 10px; padding: 8px 12px; text-align: left; }
+.rules-box summary { cursor: pointer; font-family: var(--display); font-size: 1.05rem; color: #22190f; }
+.rules-box .rules { margin-top: 6px; font-size: 1rem; }

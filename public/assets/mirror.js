@@ -38,7 +38,7 @@ let lang = pickLang();
 let phase = "intro";
 let solved = false;
 let wrongTries = 0;
-let said = { kind: "narrate", key: "beat1" };
+let said = { kind: "narrate", key: "intro", path: page.path };
 let seen = loadSeen();
 let secretFound = read(STORE_SECRET) === "1";
 let timers = [];
@@ -87,7 +87,6 @@ function t(key, vars = {}) {
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 }
 const room = (i) => ROOMS[lang][ROUTES[i].id];
-const lowerMasked = () => (maskedPath || "/" + page.masked).toLowerCase();
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -166,11 +165,11 @@ function renderSaid(announce = true) {
   const line = $("line");
   if (s.kind === "narrate") {
     speaker.textContent = t("narrator");
-    line.textContent = t(s.key, { n: s.n });
+    line.textContent = t(s.key, s);
   }
   if (s.kind === "her") {
     speaker.textContent = t("herSpeaker");
-    const herLine = t("herLine", { lower: lowerMasked() });
+    const herLine = t("herLine", { masked: page.masked });
     line.textContent = herLine;
   }
   if (s.kind === "found") {
@@ -279,16 +278,12 @@ function awaitAction(kind) {
   document.querySelectorAll(".await").forEach((n) => n.classList.remove("await"));
   document.querySelectorAll(".prompt-hand").forEach((n) => { n.hidden = true; });
   scene.classList.toggle("waiting", Boolean(kind));
-  $("act-wrap").hidden = kind !== "strike" && kind !== "say";
+  $("act-wrap").hidden = kind !== "say";
   $("mic-meter").hidden = !(kind === "say" && mic);
   if (!kind) return;
   let target = $("act");
   let prompt = $("act-prompt");
   let text = "";
-  if (kind === "strike") {
-    $("act").textContent = t("strikeBtn");
-    text = t("promptStrike");
-  }
   if (kind === "say") {
     $("act").textContent = t("sayBtn");
     text = t(mic ? "promptSayVoice" : "promptSay", { n: chants + 1 });
@@ -310,24 +305,14 @@ function awaitAction(kind) {
   say(text);
   const tag = document.activeElement?.tagName;
   if (tag !== "SELECT" && tag !== "INPUT") (kind === "type" ? $("keys").querySelector("button[tabindex='0']") : target).focus({ preventScroll: true });
-  if (kind === "strike" || (kind === "say" && !mic)) waitTimer = setTimeout(act, AUTO_MS);
+  if (kind === "say" && !mic) waitTimer = setTimeout(act, AUTO_MS);
   if (kind === "say" && mic) waitTimer = setTimeout(() => { $("act-prompt").textContent = t("louder"); }, LOUDER_MS);
 }
 
 // The one action button: strike the match, then say her name, once per press.
+// The one action button: each press says her name once.
 function act() {
-  if (awaiting === "strike") strike();
-  else if (awaiting === "say") callHer();
-}
-
-function strike() {
-  awaitAction(null);
-  setStage("candle");
-  sound.play("match");
-  narrate("struck");
-  at(1600, () => narrate("legend"));
-  at(3800, () => { narrate("origin"); $("portrait").classList.add("noticed"); });
-  at(6000, () => { narrate("sayThree"); awaitAction("say"); });
+  if (awaiting === "say") callHer();
 }
 
 let chants = 0;
@@ -356,15 +341,14 @@ function clearTimers() {
   timers = [];
 }
 
+// From the first moment: the washroom, the mirror and the candle, what happened, and what to do.
 function playIntro() {
-  setStage("black");
-  narrate("beat1");
+  setStage("candle");
+  narrate("intro", { path: page.path });
   sound.play("drip");
   // Gentle mode: no build-up, straight to her, fading in slowly.
   if (gentle) return skipIntro();
-  at(3000, () => { setStage("room"); narrate("beat2"); });
-  at(5600, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
-  at(6900, () => { setStage("dark"); awaitAction("strike"); });
+  awaitAction("say");
 }
 
 // She is in the glass, behind the visitor's shoulder. Only now is the first letter asked for.
@@ -665,7 +649,6 @@ async function askMedia() {
   if (audio.length && phase !== "intro") audio.forEach((track) => track.stop());
   else if (audio.length) {
     mic = { stream: new MediaStream(audio) };
-    $("mic-off").hidden = false;
     if (awaiting === "say") awaitAction("say");
   }
 }
@@ -715,7 +698,6 @@ function micOff() {
   mic.ctx?.close();
   mic.stream.getTracks().forEach((track) => track.stop());
   mic = null;
-  $("mic-off").hidden = true;
   $("mic-meter").hidden = true;
   scene.style.setProperty("--mic", "0");
   if (awaiting === "say") awaitAction("say");
@@ -724,7 +706,8 @@ function micOff() {
 function renderCamera() {
   const on = Boolean(stream);
   $("cam-toggle").setAttribute("aria-pressed", String(on));
-  $("cam-text").textContent = t(on ? "camOff" : "camOn");
+  $("cam-text").textContent = t(on || mic ? "camOff" : "camOn");
+  $("cam-toggle").setAttribute("aria-pressed", String(on || Boolean(mic)));
 }
 
 // The camera button in the top bar asks for the camera alone. Any refusal or error leaves the photo mirror as it was.
@@ -840,7 +823,6 @@ function setGentle(on, byVisitor = false) {
 
 function wire() {
   $("act").addEventListener("click", act);
-  $("mic-off").addEventListener("click", micOff);
   $("cam-toggle").addEventListener("click", () => {
     if (stream || mic) {
       cameraOff();
@@ -848,7 +830,6 @@ function wire() {
     } else askMedia();
   });
   addEventListener("pagehide", () => { cameraOff(); micOff(); });
-  $("skip-intro").addEventListener("click", skipIntro);
   $("gentle").addEventListener("click", () => setGentle(!gentle, true));
   $("sound").addEventListener("click", () => {
     const on = sound.toggle();
