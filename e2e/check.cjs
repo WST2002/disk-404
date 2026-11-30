@@ -37,6 +37,15 @@ function watch(page) {
     check((await page.locator(".plain").textContent()).includes("Error 404"), `${vp.name}: plain 404 explanation visible at once`);
     check(await page.getByRole("link", { name: "Go to the home page" }).isVisible(), `${vp.name}: home link visible`);
     check(await page.locator("#ghost-name").textContent() === "_AGE", `${vp.name}: ghost is missing its first letter (_AGE)`);
+    check(page.url().endsWith("/deep/lost/_age"), `${vp.name}: address bar loses the first letter (${page.url()})`);
+    check((await page.title()).includes("/deep/lost/_age"), `${vp.name}: tab title shows the masked address`);
+    check(await page.locator(".rules li").count() === 4, `${vp.name}: the lane's four rules are on the notice board`);
+    check((await page.locator(".credit").textContent()).includes("Nale Ba legend"), `${vp.name}: legend credit line in the footer`);
+    await page.locator("#gentle").click();
+    check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode turns on`);
+    await page.reload({ waitUntil: "load" });
+    check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode is remembered`);
+    await page.locator("#gentle").click();
     await ready(page);
     const mode = await page.evaluate(() => (document.body.classList.contains("three") ? "3D" : "flat (no GPU)"));
     check(mode === "3D" || process.env.ALLOW_FLAT, `${vp.name}: hallway mode ${mode}`);
@@ -58,6 +67,7 @@ function watch(page) {
     check(await page.locator("#cta").isVisible(), `${vp.name}: right letter shows the way home`);
     check(await page.locator("#cta-link").getAttribute("href") === "/", `${vp.name}: /deep/lost/page goes to the front hall`);
     check(await page.evaluate(() => document.activeElement.id) === "cta-link", `${vp.name}: focus moves to the way home`);
+    check(page.url().endsWith("/deep/lost/page"), `${vp.name}: right letter restores the address bar`);
     check(await page.locator("#ghost-name").textContent() === "PAGE", `${vp.name}: ghost name is whole again`);
     await page.waitForTimeout(5000);
     await page.screenshot({ path: `${shots}/${vp.name}-3-found.png` });
@@ -68,7 +78,7 @@ function watch(page) {
     await page.keyboard.press("a");
     check(await page.locator("#cta-link").getAttribute("href") === "/study", `${vp.name}: /about-us leads to the Study`);
     await page.keyboard.press("?");
-    check((await page.locator("#speaker").textContent()) === "The lantern keeper", `${vp.name}: ? finds the secret ghost`);
+    check((await page.locator("#speaker").textContent()) === "The chalk seller", `${vp.name}: ? finds the secret resident`);
 
     await page.locator("#sound").click();
     check(await page.locator("#sound").getAttribute("aria-pressed") === "true", `${vp.name}: sound turns on only when pressed`);
