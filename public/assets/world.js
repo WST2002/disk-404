@@ -347,7 +347,7 @@ export async function createWorld(canvas, opts) {
   mistyCtx.fillStyle = "rgba(215,224,238,0.85)";
   mistyCtx.fillRect(0, 0, 512, 256);
   const mistyTex = new THREE.CanvasTexture(misty);
-  const condensation = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mistyTex, transparent: true, depthWrite: false, opacity: 0.26 }));
+  const condensation = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mistyTex, transparent: true, depthWrite: false, opacity: 0.18 }));
   condensation.renderOrder = 7;
   scene.add(condensation);
   const glassPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -DOOR_Z);
@@ -456,7 +456,7 @@ export async function createWorld(canvas, opts) {
   const smoke = [
     { z: DOOR_Z - 2.4, y: 1.5, h: 3.4, speed: 0.006, alpha: 0.32, order: 1 },
     { z: DOOR_Z - 1.1, y: 1.1, h: 2.8, speed: -0.009, alpha: 0.28, order: 1 },
-    { z: DOOR_Z + 0.6, y: 0.7, h: 1.8, speed: 0.012, alpha: 0.22, order: 8 },
+    { z: DOOR_Z + 0.6, y: 0.7, h: 1.8, speed: 0.012, alpha: 0.18, order: 8 },
     { z: DOOR_Z + 1.6, y: 0.45, h: 1.3, speed: -0.016, alpha: 0.18, order: 8 },
   ].map((s, i) => {
     const map = smokeTex.clone();
