@@ -41,7 +41,6 @@ let said = { kind: "narrate", key: "beat1" };
 let seen = loadSeen();
 let secretFound = read(STORE_SECRET) === "1";
 let timers = [];
-let chantStarted = false;
 let creep = 0;
 let lit = 1;
 let whispered = false;
@@ -270,20 +269,82 @@ function chant(n) {
   sound.play("chant");
 }
 
-function startChant(delay = 0) {
-  if (chantStarted || phase !== "intro") return;
-  chantStarted = true;
-  $("say-it").hidden = true;
-  clearTimers();
-  at(delay, () => chant(1));
-  at(delay + 850, () => chant(2));
-  at(delay + 1700, () => chant(3));
-  at(delay + 2500, () => {
+/* ---------- waiting for the visitor: the control to use glows, with a short order in blood-red handwriting ---------- */
+
+// After this long without action, the story moves on by itself, so it never gets stuck.
+const AUTO_MS = 6000;
+let awaiting = null;
+let waitTimer = 0;
+
+function awaitAction(kind) {
+  clearTimeout(waitTimer);
+  awaiting = kind;
+  document.querySelectorAll(".await").forEach((n) => n.classList.remove("await"));
+  document.querySelectorAll(".prompt-hand").forEach((n) => { n.hidden = true; });
+  scene.classList.toggle("waiting", Boolean(kind));
+  $("act-wrap").hidden = kind !== "strike" && kind !== "say";
+  if (!kind) return;
+  let target = $("act");
+  let prompt = $("act-prompt");
+  let text = "";
+  if (kind === "strike") {
+    $("act").textContent = t("strikeBtn");
+    text = t("promptStrike");
+  }
+  if (kind === "say") {
+    $("act").textContent = t("sayBtn");
+    text = t("promptSay", { n: chants + 1 });
+  }
+  if (kind === "type") {
+    target = $("keys");
+    prompt = $("type-prompt");
+    text = t("promptType");
+  }
+  if (kind === "go") {
+    target = $("cta-link");
+    prompt = $("go-prompt");
+    text = t("promptGo", { room: room(homeDoor).plate });
+  }
+  target.classList.add("await");
+  prompt.textContent = text;
+  prompt.hidden = false;
+  say(text);
+  const tag = document.activeElement?.tagName;
+  if (tag !== "SELECT" && tag !== "INPUT") (kind === "type" ? $("keys").querySelector("button[tabindex='0']") : target).focus({ preventScroll: true });
+  if (kind === "strike" || kind === "say") waitTimer = setTimeout(act, AUTO_MS);
+}
+
+// The one action button: strike the match, then say her name, once per press.
+function act() {
+  if (awaiting === "strike") strike();
+  else if (awaiting === "say") callHer();
+}
+
+function strike() {
+  awaitAction(null);
+  setStage("candle");
+  sound.play("match");
+  narrate("struck");
+  at(1600, () => narrate("legend"));
+  at(3800, () => { narrate("origin"); $("portrait").classList.add("noticed"); });
+  at(6000, () => { narrate("sayThree"); awaitAction("say"); });
+}
+
+let chants = 0;
+function callHer() {
+  chants++;
+  chant(chants);
+  if (chants < 3) {
+    awaitAction("say");
+    return;
+  }
+  awaitAction(null);
+  at(900, () => {
     setStage("silence");
     narrate("silence");
     sound.hush(1.1);
   });
-  at(delay + 3500, arrive);
+  at(1900, arrive);
 }
 
 function at(ms, fn) {
@@ -300,10 +361,7 @@ function playIntro() {
   sound.play("drip");
   at(3000, () => { setStage("room"); narrate("beat2"); });
   at(5600, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
-  at(6900, () => { setStage("candle"); sound.play("match"); });
-  at(7600, () => { narrate("legend"); $("say-it").hidden = false; });
-  at(9600, () => { narrate("origin"); $("portrait").classList.add("noticed"); });
-  at(11400, () => startChant());
+  at(6900, () => { setStage("dark"); awaitAction("strike"); });
 }
 
 // She is in the glass, behind the visitor's shoulder. Only now is the first letter asked for.
@@ -313,7 +371,7 @@ function arrive(asStory = false) {
   phase = "ask";
   setStage("her");
   $("blood").classList.add("on1", "on2", "on3");
-  $("say-it").hidden = true;
+  awaitAction(null);
   $("intro-controls").hidden = true;
   $("narration").classList.remove("show");
   $("ask").hidden = false;
@@ -321,15 +379,12 @@ function arrive(asStory = false) {
   said = { kind: "her", story: asStory };
   renderSaid();
   if (!asStory) say(t("herLine", { lower: lowerMasked() }));
-  if (document.activeElement === document.body || document.activeElement?.closest?.("#intro-controls")) {
-    document.querySelector("#keys button")?.focus({ preventScroll: true });
-  }
+  awaitAction("type");
   resetIdle();
 }
 
 function skipIntro() {
   if (phase !== "intro") return;
-  chantStarted = true;
   arrive(true);
 }
 
@@ -437,7 +492,7 @@ function attempt(raw) {
   renderHint();
   renderSaid();
   renderBook();
-  if (solved && said.kind === "found" && !said.after) $("cta-link").focus({ preventScroll: true });
+  if (solved && said.kind === "found" && !said.after) awaitAction("go");
 }
 
 function solve() {
@@ -603,7 +658,7 @@ function setGentle(on) {
 /* ---------- wiring ---------- */
 
 function wire() {
-  $("say-it").addEventListener("click", () => startChant());
+  $("act").addEventListener("click", act);
   $("skip-intro").addEventListener("click", skipIntro);
   $("gentle").addEventListener("click", () => setGentle(!gentle));
   $("sound").addEventListener("click", () => {

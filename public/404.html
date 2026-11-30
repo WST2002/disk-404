@@ -61,7 +61,7 @@
               <path class="hair-front" d="M70 40 Q78 90 74 150 L80 150 Q86 92 84 46 M128 40 Q122 92 128 150 L122 150 Q116 96 116 46 M96 26 Q92 70 96 104 L99 104 Q97 66 100 28" fill="#050405"/>
             </svg>
             <svg class="you" viewBox="0 0 300 240" focusable="false"><path d="M150 18 C118 18 104 44 106 74 C108 98 120 114 132 120 L132 134 C96 140 46 156 28 200 L18 240 L282 240 L272 200 C254 156 204 140 168 134 L168 120 C180 114 192 98 194 74 C196 44 182 18 150 18 Z" fill="#030304"/></svg>
-            <i class="r-candle" id="r-candle"></i>
+            <img class="r-candle" id="r-candle" src="/assets/photo/candle.webp" width="120" height="235" alt="" decoding="async">
           </div>
           <svg class="blood" id="blood" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" focusable="false"></svg>
           <p class="fogname" id="fogname"></p>
@@ -72,9 +72,8 @@
           <p class="scrawl" id="scrawl"></p>
         </div>
       </div>
-      <div class="sink"><i class="basin"></i><i class="trail"></i></div>
-      <div class="tap"><i class="drop"></i><i class="drop late"></i></div>
-      <div class="candle" id="candle"><i class="flame"></i></div>
+      <div class="sink"><img src="/assets/photo/blood-sink.webp" width="419" height="330" alt="" decoding="async"><i class="drop"></i><i class="drop late"></i></div>
+      <img class="candle" id="candle" src="/assets/photo/candle.webp" width="120" height="235" alt="" decoding="async">
       <div class="dark" id="dark"></div>
     </div>
     <div class="title-card">
@@ -94,10 +93,14 @@
         <p class="speaker" id="story-speaker"></p>
         <p class="line" id="story-line"></p>
       </div>
-      <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a></p>
+      <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a> <span class="prompt-hand" id="go-prompt" aria-hidden="true" hidden></span></p>
     </div>
-    <p class="intro-controls needs-js" id="intro-controls"><button class="btn big say" type="button" id="say-it" data-t="sayIt" hidden>Say it</button> <button class="btn skip" type="button" id="skip-intro" data-t="skipIntro">Skip the story</button></p>
+    <div class="intro-controls needs-js" id="intro-controls">
+      <p class="act-wrap" id="act-wrap" hidden><button class="btn big say" type="button" id="act">Strike the match</button> <span class="prompt-hand" id="act-prompt" aria-hidden="true" hidden></span></p>
+      <button class="btn skip-story" type="button" id="skip-intro" data-t="skipIntro">Skip the story</button>
+    </div>
     <div class="ask needs-js" id="ask">
+      <p class="prompt-hand" id="type-prompt" aria-hidden="true" hidden></p>
       <p class="ghost-name" id="ghost-name" aria-hidden="true">_AGE</p>
       <fieldset class="keypad">
         <legend id="prompt">Say the true first letter of _AGE</legend>

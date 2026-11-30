@@ -68,15 +68,6 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
 }
 .space { position: absolute; inset: var(--top, 0px) 0 var(--bottom, 0px) 0; }
 
-.tiles {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, transparent 70%, rgba(0, 0, 0, 0.45) 70.5%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px 46px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px 46px),
-    linear-gradient(160deg, #4a5149, #2c312d 60%, #1f2320);
-}
 .bulb {
   position: absolute;
   left: 50%;
@@ -87,30 +78,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   background: radial-gradient(ellipse at 50% 0, rgba(235, 245, 225, 0.35), transparent 70%);
 }
 
-.mirror {
-  position: absolute;
-  left: 50%;
-  top: 14%;
-  height: 80%;
-  aspect-ratio: 0.8;
-  max-width: 78%;
-  transform: translateX(-50%);
-  border: 12px solid #6b4c22;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 3px #c99a4c, 0 0 0 2px #2a1b0c, 0 18px 40px rgba(0, 0, 0, 0.8);
-  background: #111;
-}
-.glass { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: linear-gradient(170deg, #5f6a7a, #2b313b); }
 .reflection { position: absolute; inset: 0; }
-.r-tiles {
-  position: absolute;
-  inset: 0;
-  opacity: 0.55;
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px 30px),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px 30px),
-    linear-gradient(160deg, #3c423d, #1a1d1b);
-}
 .r-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) 86%, rgba(255, 190, 110, 0.4), transparent 45%); opacity: 0; transition: opacity 0.6s; }
 .her {
   position: absolute;
@@ -121,25 +89,12 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   width: auto;
   overflow: visible;
   transform-origin: 50% 100%;
-  transform: translateX(calc(-50% - var(--creep) * 30%)) scale(calc(0.72 + var(--creep) * 0.5));
+  transform: translateX(calc(-50% - var(--creep) * 30%)) scale(calc(0.95 + var(--creep) * 0.45));
   filter: brightness(calc(0.16 + 0.84 * var(--her-lit))) drop-shadow(0 0 12px rgba(0, 0, 0, 0.8));
   opacity: 0;
   transition: transform 0.18s ease-out, opacity 0.35s;
 }
 .you { position: absolute; left: 50%; bottom: -2%; z-index: 3; width: 74%; transform: translateX(-50%); }
-.r-candle {
-  position: absolute;
-  left: var(--cx);
-  bottom: 8%;
-  z-index: 4;
-  width: 10px;
-  height: 16px;
-  transform: translateX(-50%);
-  border-radius: 50% 50% 45% 45%;
-  background: radial-gradient(ellipse at 50% 70%, #fff3c4, #ffb347 60%, rgba(255, 140, 40, 0));
-  opacity: 0;
-}
-
 .blood { position: absolute; inset: 3% 4% 52% 4%; z-index: 5; width: 92%; height: 45%; pointer-events: none; overflow: visible; }
 .blood text { font-family: var(--display); font-style: italic; font-weight: 700; fill: #8e0710; letter-spacing: 0.02em; }
 .blood .mark { opacity: 0; transition: opacity 0.5s; }
@@ -156,8 +111,9 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
   margin: 0;
   text-align: center;
   font-family: var(--display);
-  font-size: clamp(1.3rem, 3.4vw, 2.6rem);
-  letter-spacing: 0.1em;
+  font-size: clamp(0.9rem, 2.1vw, 1.9rem);
+  white-space: nowrap;
+  letter-spacing: 0.08em;
   color: rgba(232, 238, 248, 0.72);
   filter: blur(0.7px);
   transform: scaleX(-1);
@@ -182,44 +138,6 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
 }
 .reveal-name { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 4vw, 3rem); color: #2a1306; }
 .reveal-path { margin: 0; font-family: ui-monospace, monospace; color: #4a2a10; }
-
-.sink {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  z-index: 2;
-  width: 64%;
-  height: 13%;
-  transform: translateX(-50%);
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(#e2ddd2, #9a958a 60%, #5d5a54);
-}
-.candle {
-  position: absolute;
-  left: var(--cx);
-  bottom: 10%;
-  z-index: 6;
-  width: 14px;
-  height: 48px;
-  transform: translateX(-50%);
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(90deg, #cfc4ab, #f3ead6 45%, #b6aa90);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.flame {
-  position: absolute;
-  left: 50%;
-  top: -26px;
-  width: 14px;
-  height: 26px;
-  transform: translateX(-50%);
-  border-radius: 50% 50% 45% 45%;
-  background: radial-gradient(ellipse at 50% 72%, #fff8d6, #ffc35c 45%, rgba(255, 120, 30, 0.1) 80%);
-  box-shadow: 0 0 30px 10px rgba(255, 170, 70, 0.35);
-  animation: flame 2.2s ease-in-out infinite alternate;
-}
-@keyframes flame { from { transform: translateX(-50%) scale(1, 1); } to { transform: translateX(-52%) scale(0.92, 1.08); } }
 
 /* The darkness: only a pool of candlelight is left. */
 .dark {
@@ -266,9 +184,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --bone: #efe6d6; backgroun
 .scene[data-stage="free"] .reveal { opacity: 1; }
 .scene[data-stage="free"] .fogname { opacity: 0; }
 .scene[data-stage="free"] .blood, .scene[data-stage="free"] .cracks { opacity: 0.25; transition: opacity 2s; }
-.scene.gutter .flame { animation: gutter 0.7s ease-out; }
 .scene.gutter .dark { animation: gutter-dark 0.7s ease-out; }
-@keyframes gutter { 40% { transform: translateX(-50%) scale(0.4, 0.35); opacity: 0.5; } }
 @keyframes gutter-dark { 40% { filter: brightness(0.4); } }
 
 .title-card {
@@ -502,33 +418,79 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 @media (max-width: 599px) {
   .title-card h1 { font-size: 1.2rem; }
   .title-card p { font-size: 0.72rem; }
-  .mirror { top: 15%; height: 72%; max-width: 76%; }
+  .mirror { top: 16%; height: auto; width: 80%; }
   .portrait { width: 13%; top: 14%; left: 1%; }
 }
 
 /* ---------- gentle mode and reduced motion: slow fades, nothing sudden ---------- */
 .gentle .her { transition: opacity 4s, transform 2s; }
 .gentle .scene[data-stage="buzz"] .dark { animation: none; opacity: 1; transition: opacity 2s; }
-.gentle .flame, .gentle #sound[aria-pressed="false"] { animation: none; }
+.gentle .candle, .gentle #sound[aria-pressed="false"] { animation: none; }
 .gentle #sound[aria-pressed="false"] { box-shadow: 0 0 0 3px rgba(232, 180, 90, 0.35); }
 .gentle .portrait, .gentle .portrait.odd { transform: none; }
 .gentle .hands.show .hand { animation: soft 14s ease-in-out var(--d, 0s) forwards; }
 .gentle .scrawl.show, .gentle .whisper.show { animation-name: soft; }
 .gentle .chant.show { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .flame, .slot, #sound[aria-pressed="false"], .scene[data-stage="buzz"] .dark { animation: none; }
+  .candle, .slot, #sound[aria-pressed="false"], .scene[data-stage="buzz"] .dark { animation: none; }
   .her { transition: opacity 4s; }
   .hands.show .hand, .scrawl.show, .whisper.show { animation-name: soft; }
 }
 
-/* Blood drips from the tap into the basin. The drops show even in the first black second. */
-.basin { position: absolute; left: 50%; top: 12%; width: 70%; height: 38%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #6d6a63, #3b3934 70%); }
-.trail { position: absolute; left: 66%; top: 18%; width: 9%; height: 26%; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, rgba(120, 0, 10, 0.9), rgba(90, 0, 8, 0.55) 55%, transparent 75%); transform: rotate(-8deg); }
-.tap { position: absolute; left: 67%; bottom: 13%; z-index: 7; width: 34px; height: 16px; transform: translateX(-50%); border-radius: 8px 8px 2px 2px; background: linear-gradient(#d9dde2, #7d838b); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
-.tap::before { content: ""; position: absolute; right: 2px; top: 10px; width: 8px; height: 12px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #8b9198, #d6dade); }
-.drop { position: absolute; right: 3px; top: 20px; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
-.drop.late { animation-delay: 0.75s; }
 @keyframes drop { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 85% { opacity: 1; transform: translateY(34px) scale(1, 1.2); } 100% { opacity: 0; transform: translateY(38px) scale(1.4, 0.5); } }
 .gentle .drop { animation-duration: 3.4s; }
 .gentle .drop.late { animation-delay: 1.7s; }
 @media (prefers-reduced-motion: reduce) { .drop { animation-duration: 3.4s; } .drop.late { animation-delay: 1.7s; } }
+
+/* ---------- the photographs: the room, the mirror, the sink and the candle ---------- */
+.tiles { position: absolute; inset: 0; background: linear-gradient(rgba(10, 8, 8, 0.35), rgba(10, 6, 6, 0.55)), url("/assets/photo/wall.webp") center / cover; }
+.mirror {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  z-index: 3;
+  height: 84%;
+  aspect-ratio: 1;
+  max-width: 90%;
+  transform: translateX(-50%);
+  background: url("/assets/photo/mirror-frame.webp") center / contain no-repeat;
+  clip-path: circle(48.5% at 50% 50%);
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.8));
+}
+.glass { position: absolute; inset: 21.5%; overflow: hidden; border-radius: 50%; background: #2b313b; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7); }
+.r-tiles { position: absolute; inset: -4%; opacity: 0.75; background: url("/assets/photo/behind-you.webp") center / cover; transform: scaleX(-1); filter: blur(0.6px) brightness(0.8); }
+.r-candle { position: absolute; left: var(--cx); bottom: 3%; z-index: 4; width: 9%; height: auto; transform: translateX(-50%); mix-blend-mode: screen; opacity: 0; }
+.sink { position: absolute; left: 50%; bottom: 0; z-index: 4; width: min(26%, 220px); transform: translateX(-50%); }
+.sink img { display: block; width: 100%; height: auto; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 45% 45%, #000 45%, transparent 75%); mask-image: radial-gradient(ellipse 50% 50% at 45% 45%, #000 45%, transparent 75%); }
+.drop { position: absolute; left: 27%; top: 47%; z-index: 7; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
+.drop.late { animation-delay: 0.75s; }
+.candle { position: absolute; left: var(--cx); bottom: 6%; z-index: 6; width: clamp(34px, 4.4vw, 60px); height: auto; transform: translateX(-50%); transform-origin: 50% 100%; mix-blend-mode: screen; opacity: 0; transition: opacity 0.3s; animation: candle 2.4s ease-in-out infinite alternate; }
+@keyframes candle { from { transform: translateX(-50%) scale(1, 1); } to { transform: translateX(-51%) scale(0.98, 1.03); } }
+.scene.gutter .candle { animation: gutter 0.7s ease-out; }
+@keyframes gutter { 40% { transform: translateX(-50%) scale(0.95, 0.85); opacity: 0.45; } }
+
+/* ---------- the moments the visitor must act: a glowing ring and an order in blood-red handwriting ---------- */
+.scene[data-stage="dark"] .dark { background: #000; opacity: 0.94; }
+.scene .space { transition: filter 0.6s; }
+.scene.waiting .space { filter: brightness(0.82); }
+.act-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0; }
+.prompt-hand {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+  color: #ff2a36;
+  text-shadow: 0 0 12px rgba(220, 0, 20, 0.55), 0 1px 1px #000;
+  transform: rotate(-2deg);
+}
+#type-prompt { margin-bottom: 4px; }
+.await { border-radius: 12px; box-shadow: 0 0 0 3px var(--gold), 0 0 26px 6px rgba(255, 160, 60, 0.55); animation: await 1.6s ease-in-out infinite; }
+.keys.await { padding: 6px; }
+@keyframes await { 50% { box-shadow: 0 0 0 6px rgba(232, 180, 90, 0.95), 0 0 40px 14px rgba(255, 120, 40, 0.6); } }
+.gentle .await { animation: none; }
+@media (prefers-reduced-motion: reduce) { .await { animation: none; } }
+
+@media (max-width: 599px) {
+  .mirror { top: 15%; width: 90%; height: auto; }
+  .sink { width: 40%; }
+}
