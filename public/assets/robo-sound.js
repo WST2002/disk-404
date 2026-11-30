@@ -197,27 +197,29 @@ export function isOn() {
 }
 
 const TALK = {
-  bolt: { pitch: 1.9, rate: 1.45 },
-  nib: { pitch: 0.55, rate: 1.3 },
-  cog: { pitch: 2, rate: 1.55 },
-  pip: { pitch: 1.3, rate: 1.2 },
-  both: { pitch: 1.5, rate: 1.45 },
+  bolt: { pitch: 1.6, rate: 1.2 },
+  nib: { pitch: 0.8, rate: 1.15 },
+  cog: { pitch: 1.8, rate: 1.25 },
+  pip: { pitch: 1.25, rate: 1.05 },
+  both: { pitch: 1.4, rate: 1.2 },
 };
 
 function talk(robot, text, mood) {
   if (!('speechSynthesis' in window)) return 0;
   const v = TALK[robot] || TALK.pip;
+  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.split('/').join(' '));
   u.lang = document.documentElement.lang || 'en';
   u.pitch = v.pitch;
   u.rate = v.rate * (mood === 'angry' ? 1.15 : 1);
   u.volume = 0.9;
   speechSynthesis.speak(u);
-  return Math.round((text.length * 62) / u.rate);
+  return Math.round((text.length * 60) / u.rate);
 }
 
 export const speak = safe((robot, text, mood = 'happy') => {
   const said = talk(robot, text, mood);
+  if (said) return said;
   const m = MOODS[mood] || MOODS.happy;
   const units = syllables(text);
   if (!units.includes('s')) return 0;

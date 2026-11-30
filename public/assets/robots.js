@@ -104,14 +104,20 @@ function later(ms, fn) {
   timers.push(setTimeout(fn, ms));
 }
 
+function lineTime(key) {
+  if (!sound) return STEP;
+  return Math.max(STEP, t(key, { path, route: routeName() }).length * 52 + 300);
+}
+
 function play() {
   if (reduceMotion) return settle();
-  say("bolt", "bolt");
-  later(STEP, () => say("nib", "nib"));
-  later(STEP * 2, () => say("cog", "cog"));
-  later(STEP * 3, () => say("both", "bothLine"));
-  later(STEP * 4, pipArrives);
-  later(STEP * 5, ready);
+  let at = 0;
+  for (const [who, key] of [["bolt", "bolt"], ["nib", "nib"], ["cog", "cog"], ["both", "bothLine"]]) {
+    later(at, () => say(who, key));
+    at += lineTime(key);
+  }
+  later(at, pipArrives);
+  later(at + STEP, ready);
 }
 
 function pipArrives() {
@@ -223,6 +229,11 @@ async function setSound(on) {
     if (sound) {
       voice.enable();
       voice.blip();
+      if (phase === "bicker" && !reduceMotion) {
+        timers.forEach(clearTimeout);
+        timers.length = 0;
+        play();
+      }
     } else voice.disable();
   } catch { /* keep the page working without sound */ }
 }

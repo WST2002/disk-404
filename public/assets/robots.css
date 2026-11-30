@@ -431,3 +431,8 @@ main {
   .fx, .confetti, .stage::after, .crew::after { display: none; }
   .pull, .go { box-shadow: 0 4px 0 var(--ring, #3a1747), 0 0 0 6px var(--butter), 0 0 18px 4px rgba(255, 210, 90, 0.8); }
 }
+
+/* The robot that is speaking stands out: it lifts, glows and gets a soft spotlight under it. */
+.bot { transition: filter .25s ease, opacity .25s ease; }
+.bot.talking { filter: drop-shadow(0 0 10px rgba(255, 236, 160, .95)) drop-shadow(0 0 22px rgba(255, 190, 120, .7)) brightness(1.08); z-index: 5; }
+.bot.talking::after { content: ""; position: absolute; left: 50%; bottom: -6%; width: 110%; height: 18%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 236, 160, .75), transparent); pointer-events: none; z-index: -1; }
