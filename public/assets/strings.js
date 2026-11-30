@@ -100,7 +100,8 @@ export const TEXT = {
     "consentSkip": "Play without them",
     "promptSayVoice": "Say it out loud: Bloody Mary… ({n} of 3)",
     "louder": "Say it louder… or press",
-    "micOff": "Mic off"
+    "micOff": "Mic off",
+    "plainShort": "Error 404 · no page here"
   },
   "hi": {
     "homeShort": "होम",
@@ -201,7 +202,8 @@ export const TEXT = {
     "consentSkip": "इनके बिना खेलें",
     "promptSayVoice": "ज़ोर से बोलो: ब्लडी मैरी… (3 में से {n})",
     "louder": "और ज़ोर से बोलो… या दबाओ",
-    "micOff": "माइक बंद करें"
+    "micOff": "माइक बंद करें",
+    "plainShort": "त्रुटि 404 · यहाँ कोई पेज नहीं"
   },
   "es": {
     "homeShort": "Inicio",
@@ -302,7 +304,8 @@ export const TEXT = {
     "consentSkip": "Jugar sin ellos",
     "promptSayVoice": "Dilo en voz alta: Bloody Mary… ({n} de 3)",
     "louder": "Dilo más fuerte… o pulsa",
-    "micOff": "Apagar micrófono"
+    "micOff": "Apagar micrófono",
+    "plainShort": "Error 404 · aquí no hay página"
   }
 };
 

@@ -280,6 +280,7 @@ function awaitAction(kind) {
   scene.classList.toggle("waiting", Boolean(kind));
   $("act-wrap").hidden = kind !== "strike" && kind !== "say";
   $("consent").hidden = kind !== "consent";
+  scene.classList.toggle("consenting", kind === "consent");
   $("mic-meter").hidden = !(kind === "say" && mic);
   if (!kind) return;
   if (kind === "consent") {
@@ -367,7 +368,8 @@ function playIntro() {
   setStage("black");
   narrate("beat1");
   sound.play("drip");
-  at(1500, () => awaitAction("consent"));
+  if (gentle) awaitAction("consent");
+  else at(1500, () => awaitAction("consent"));
 }
 
 // After the consent card: with the camera and microphone if the visitor allowed them, or without.
@@ -375,6 +377,8 @@ function beginStory(withMedia) {
   if (awaiting !== "consent") return;
   awaitAction(null);
   if (withMedia) askMedia();
+  // Gentle mode: no build-up, straight to her, fading in slowly.
+  if (gentle) return skipIntro();
   at(400, () => { setStage("room"); narrate("beat2"); });
   at(3000, () => { setStage("buzz"); narrate("beat3"); sound.play("buzz"); });
   at(4300, () => { setStage("dark"); awaitAction("strike"); });
@@ -477,25 +481,40 @@ function step(amount) {
 
 /* ---------- the guess ---------- */
 
+// One impact point, off to one side of the glass. Every wrong letter adds longer, thinner, uneven fractures
+// from it, and a sliver of glass that sits a little out of line, like real broken mirror.
+const impact = { x: 140 + Math.random() * 90 + (Math.random() < 0.5 ? 0 : 230), y: 90 + Math.random() * 140 };
 function crack() {
   const box = $("cracks");
-  const x0 = 170 + Math.random() * 260;
-  const y0 = 110 + Math.random() * 180;
-  const arms = 6 + Math.floor(Math.random() * 4);
+  const reach = 0.6 + wrongTries * 0.35;
+  const arms = 3 + Math.floor(Math.random() * 3);
+  const start = Math.random() * Math.PI * 2;
+  const ends = [];
   for (let a = 0; a < arms; a++) {
-    let x = x0;
-    let y = y0;
-    let dir = (a / arms) * Math.PI * 2 + Math.random() * 0.4;
-    let d = `M${x0.toFixed(0)} ${y0.toFixed(0)}`;
-    for (let s = 0; s < 6 + Math.random() * 5; s++) {
-      dir += (Math.random() - 0.5) * 0.6;
-      x += Math.cos(dir) * (18 + Math.random() * 26);
-      y += Math.sin(dir) * (14 + Math.random() * 20);
-      d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
+    let x = impact.x;
+    let y = impact.y;
+    let dir = start + (a / arms) * Math.PI * 2 + (Math.random() - 0.5) * 1.1;
+    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    const steps = Math.round((4 + Math.random() * 6) * reach);
+    for (let s = 0; s < steps; s++) {
+      dir += (Math.random() - 0.5) * 0.5;
+      const len = (6 + Math.random() * 22) * (s < 2 ? 0.6 : 1);
+      x += Math.cos(dir) * len;
+      y += Math.sin(dir) * len * 0.8;
+      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      if (Math.random() < 0.25) {
+        const bx = x + Math.cos(dir + 1.2) * (8 + Math.random() * 16);
+        const by = y + Math.sin(dir + 1.2) * (6 + Math.random() * 12);
+        box.append(svg("path", { d: `M${x.toFixed(1)} ${y.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}`, style: `opacity:${(0.2 + Math.random() * 0.3).toFixed(2)}` }));
+      }
     }
-    box.append(svg("path", { d }));
+    ends.push([x, y]);
+    box.append(svg("path", { d, style: `opacity:${(0.35 + Math.random() * 0.35).toFixed(2)}` }));
   }
-  box.append(svg("circle", { cx: x0.toFixed(0), cy: y0.toFixed(0), r: (6 + Math.random() * 8).toFixed(0) }));
+  if (ends.length >= 2) {
+    const [a, b] = ends;
+    box.append(svg("polygon", { class: "shard", points: `${impact.x.toFixed(1)},${impact.y.toFixed(1)} ${a[0].toFixed(1)},${a[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}` }));
+  }
 }
 
 function attempt(raw) {
@@ -651,7 +670,8 @@ async function askMedia() {
   const video = both.getVideoTracks();
   const audio = both.getAudioTracks();
   if (video.length) showCamera(new MediaStream(video));
-  if (audio.length) {
+  if (audio.length && phase !== "intro") audio.forEach((track) => track.stop());
+  else if (audio.length) {
     mic = { stream: new MediaStream(audio) };
     $("mic-off").hidden = false;
     if (awaiting === "say") awaitAction("say");
@@ -820,7 +840,7 @@ function setGentle(on) {
   if (on) {
     creep = Math.min(creep, 0.5);
     scene.style.setProperty("--creep", creep.toFixed(3));
-    skipIntro();
+    if (awaiting !== "consent") skipIntro();
   }
 }
 
@@ -901,7 +921,7 @@ function start() {
   maskAddress();
   watchTab();
   setGentle(gentle);
-  if (!gentle) playIntro();
+  playIntro();
   requestAnimationFrame(tick);
   fitBar();
   addEventListener("resize", fitBar);

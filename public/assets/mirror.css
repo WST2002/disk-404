@@ -143,8 +143,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 }
 .fogname.true { transform: translateX(-50%); color: #fff8e6; }
 .cracks { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
-.cracks { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); }
-.cracks path, .cracks circle { stroke: rgba(236, 240, 242, 0.95); stroke-width: 2.6; fill: none; vector-effect: non-scaling-stroke; }
+.cracks path { stroke: rgba(214, 220, 222, 0.55); stroke-width: 1.2; stroke-linejoin: bevel; fill: none; vector-effect: non-scaling-stroke; }
 .mist { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; opacity: 0.14; pointer-events: none; }
 .reveal {
   position: absolute;
@@ -460,3 +459,16 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 .mic-meter i { width: 5px; height: 100%; border-radius: 2px; background: #b3121c; box-shadow: 0 0 8px rgba(220, 20, 30, 0.7); transform-origin: 50% 100%; transform: scaleY(calc(0.12 + var(--mic, 0) * 0.88)); transition: transform 0.08s; }
 .mic-meter i:nth-child(2n) { transform: scaleY(calc(0.1 + var(--mic, 0) * 0.6)); }
 .mic-meter i:nth-child(3n) { transform: scaleY(calc(0.1 + var(--mic, 0) * 0.75)); }
+
+.cracks .shard { fill: rgba(220, 230, 232, 0.06); stroke: rgba(235, 240, 242, 0.35); stroke-width: 0.8; vector-effect: non-scaling-stroke; transform: translate(2px, 1px); }
+.plain-short { display: none; }
+@media (max-width: 479px) {
+  .plain-long { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .plain-short { display: inline; }
+}
+/* Upright phones: while the camera and microphone card is up, the dark scene gives way so the whole card fits. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .scene.consenting { height: max(120px, calc(100svh - 560px)); }
+  .consent { padding: 10px 12px; }
+  .consent-buttons .btn { width: 100%; }
+}

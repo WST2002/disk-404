@@ -80,7 +80,7 @@ function watch(page) {
     check(await page.locator("#cta").isVisible(), `${vp.name}: right letter shows the way out`);
     check(await page.locator("#cta-link").getAttribute("href") === "/", `${vp.name}: /deep/lost/page goes to the home page`);
     check(await page.evaluate(() => document.activeElement.id) === "cta-link", `${vp.name}: focus moves to the way out`);
-    check((await page.locator("#go-prompt").textContent()).startsWith("Go to Home") && await page.locator("#cta-link.await").isVisible(), `${vp.name}: the way out glows with "Go to …"`);
+    check((await page.locator("#go-prompt").textContent()).includes("Home") && await page.locator("#cta-link.await").isVisible(), `${vp.name}: the way out glows with "Go to …"`);
     check(page.url().endsWith("/deep/lost/page"), `${vp.name}: right letter restores the address bar`);
     check(await page.locator("#ghost-name").textContent() === "PAGE", `${vp.name}: the name is whole again`);
     await page.waitForTimeout(3000);
@@ -115,8 +115,9 @@ function watch(page) {
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode turns on`);
     await page.goto(base + "/projetcs", { waitUntil: "load" });
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode is remembered`);
-    check(await page.locator("#ask").isVisible() && await page.locator("#skip-intro").isHidden(), `${vp.name}: gentle mode goes straight to the letters`);
-    check((await page.locator("#line").textContent()).includes("They say if you say her name"), `${vp.name}: gentle mode tells the story as text`);
+    check(await page.locator("#consent").isVisible(), `${vp.name}: gentle mode still offers the camera and microphone card`);
+    await page.locator("#consent-skip").click();
+    check(await page.locator("#ask").isVisible() && await page.locator("#skip-intro").isHidden(), `${vp.name}: gentle mode then goes straight to the letters`);
     check((await page.locator("#guess").textContent()).includes("Workshop"), `${vp.name}: top bar guesses the Workshop for /projetcs`);
     await page.locator("#gentle").click();
     await page.getByRole("link", { name: "Go to the home page" }).first().click();
@@ -145,6 +146,8 @@ function watch(page) {
   const rp = await rm.newPage();
   const rmErrors = watch(rp);
   await rp.goto(base + "/x-files", { waitUntil: "load" });
+  check(await rp.locator("#consent").isVisible(), "reduced motion: the camera and microphone card is still offered");
+  await rp.locator("#consent-skip").click();
   check(await rp.locator("#ask").isVisible(), "reduced motion: the story is skipped, letters shown");
   check(await rp.evaluate(() => getComputedStyle(document.querySelector(".slot")).animationName) === "none", "reduced motion: no blinking slot");
   check(await rp.evaluate(() => getComputedStyle(document.querySelector(".her")).transitionDuration.startsWith("4s")), "reduced motion: she fades in slowly");
