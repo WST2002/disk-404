@@ -1,10 +1,10 @@
-// Pure logic for the undelete page. No DOM here, so it runs in Node tests too.
+// Pure logic for the robot 404 page. No DOM here, so it runs in Node tests too.
 
 export const ROUTES = [
-  { path: "/", dos: "C:\\", keys: ["home", "index", "main", "start", "root", "c"] },
-  { path: "/readme", dos: "C:\\README", keys: ["readme", "about", "info", "help", "faq", "contact", "who", "me", "team"] },
-  { path: "/programs", dos: "C:\\PROGRAMS", keys: ["programs", "program", "projects", "apps", "tools", "software", "games", "work", "download", "downloads", "exe"] },
-  { path: "/letters", dos: "C:\\LETTERS", keys: ["letters", "letter", "blog", "posts", "notes", "writing", "news", "articles", "journal", "mail", "txt"] },
+  { path: "/", keys: ["home", "index", "main", "start", "root"] },
+  { path: "/readme", keys: ["readme", "about", "info", "help", "faq", "contact", "who", "me", "team"] },
+  { path: "/programs", keys: ["programs", "program", "projects", "apps", "tools", "software", "games", "work", "download", "downloads", "exe"] },
+  { path: "/letters", keys: ["letters", "letter", "blog", "posts", "notes", "writing", "news", "articles", "journal", "mail", "txt"] },
 ];
 
 const MAX_SEGMENTS = 6;
@@ -17,34 +17,22 @@ function safeDecode(part) {
   }
 }
 
-export function toDosName(segment, fallback = "PAGE") {
-  const base = safeDecode(segment).replace(/^\.+/, "").replace(/\.[a-z0-9]{1,5}$/i, "");
-  const clean = base.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return (clean || fallback).slice(0, 8);
-}
-
-export function parsePath(pathname) {
-  const parts = String(pathname || "/")
+// Lower-case words from the last few parts of a path: "/About-Us.html" -> ["about", "us"].
+export function pathWords(pathname) {
+  return String(pathname || "/")
     .split(/[?#]/)[0]
     .split("/")
     .filter(Boolean)
-    .slice(-MAX_SEGMENTS);
-  const fileName = toDosName(parts.length ? parts[parts.length - 1] : "", "PAGE");
-  const fallback = toDosName(parts.length ? parts[parts.length - 1] : "", "") === "";
-  const dirs = parts.slice(0, -1).map((p) => toDosName(p, "DIR"));
-  const words = parts
+    .slice(-MAX_SEGMENTS)
     .map((p) => safeDecode(p).toLowerCase().replace(/\.[a-z0-9]{1,5}$/, ""))
     .flatMap((p) => p.split(/[^a-z0-9]+/))
     .filter(Boolean);
-  return {
-    fileName,
-    fallback,
-    firstChar: fileName[0],
-    masked: "?" + fileName.slice(1),
-    directory: "C:\\" + dirs.join("\\"),
-    fullPath: "C:\\" + [...dirs, fileName].join("\\") + ".HTM",
-    words,
-  };
+}
+
+// The address as a robot would shout it: decoded, and cut short with "…" when long.
+export function shortPath(pathname, max = 24) {
+  const clean = safeDecode(String(pathname || "/").split(/[?#]/)[0]) || "/";
+  return clean.length > max ? clean.slice(0, max - 1) + "…" : clean;
 }
 
 // Edit distance where swapping two neighbouring letters (a common typo) costs 1.
@@ -79,31 +67,4 @@ export function guessRoute(words) {
     }
   }
   return { route: best.route, confident: best.score !== Infinity };
-}
-
-export function normaliseKey(key) {
-  if (typeof key !== "string" || key.length !== 1) return null;
-  const c = key.toUpperCase();
-  return /^[A-Z0-9?]$/.test(c) ? c : null;
-}
-
-// 1991-style size, stable for the same name so it never looks random on revisit.
-export function fakeSize(name) {
-  let h = 404;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 9973;
-  return (1000 + h * 7).toLocaleString("en-US");
-}
-
-// The visitor's own address with the lost letter swapped for "_" in its last part (/about-us -> /_bout-us).
-// Returns null when that letter cannot be pointed at safely (no letters, or percent-encoded text before it).
-export function maskPath(pathname, firstChar) {
-  const parts = String(pathname || "/").split("/");
-  let last = parts.length - 1;
-  while (last > 0 && !parts[last]) last--;
-  const segment = parts[last];
-  if (!segment) return null;
-  const at = segment.search(/[A-Za-z0-9]/);
-  if (at < 0 || segment.slice(0, at).includes("%") || segment[at].toUpperCase() !== firstChar) return null;
-  parts[last] = segment.slice(0, at) + "_" + segment.slice(at + 1);
-  return parts.join("/");
 }
