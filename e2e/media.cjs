@@ -1,5 +1,5 @@
-// Camera and microphone: never asked for until the visitor allows them on the card; with a fake camera and
-// microphone the mirror shows the camera and the voice meter listens; Mic off and Camera off stop them; the right
+// Camera and microphone: asked for once, right after load, with the explanation strip on screen (not if gentle mode
+// was chosen before); with a fake camera and microphone the mirror shows the camera and the voice meter listens; Mic off and Camera off stop them; the right
 // letter stops the camera; a refusal or a missing camera falls back to the photo mirror and tap mode.
 // Usage: node e2e/media.cjs [baseUrl] [shotDir]
 const { chromium } = require(process.env.PW || "playwright");
@@ -21,12 +21,9 @@ const out = process.argv[3];
       navigator.mediaDevices.getUserMedia = (c) => { window.asked++; return real(c); };
     });
     await p.goto(base + "/about-us");
-    await p.waitForSelector("#consent:not([hidden])", { timeout: 6000 });
-    await p.waitForTimeout(1500);
-    check(await p.evaluate(() => window.asked) === 0, `${vp.width}: camera and microphone are never asked for by themselves`);
-    await p.locator("#consent-allow").click();
     await p.waitForFunction(() => document.querySelector("#scene").classList.contains("camera"), null, { timeout: 5000 });
-    check(await p.evaluate(() => window.asked) === 1, `${vp.width}: one request for both`);
+    check(await p.evaluate(() => window.asked) === 1, `${vp.width}: one request for both, right after load`);
+    check((await p.locator("#consent").textContent()).includes("Nothing is recorded or sent"), `${vp.width}: the strip explains why`);
     check(await p.locator("#cam-toggle").getAttribute("aria-pressed") === "true", `${vp.width}: Camera off is visible while the camera is on`);
     await p.waitForSelector("#act-wrap:not([hidden])", { timeout: 9000 });
     await p.keyboard.press("Enter");
@@ -63,15 +60,25 @@ const out = process.argv[3];
     p.on("pageerror", (e) => errs.push(e.message));
     await p.addInitScript(script);
     await p.goto(base + "/about-us");
-    await p.waitForSelector("#consent:not([hidden])", { timeout: 6000 });
-    await p.locator("#consent-allow").click();
-    await p.waitForTimeout(800);
+    await p.waitForTimeout(1200);
     check(await p.evaluate(() => !document.querySelector("#scene").classList.contains("camera") && document.querySelector("#cam").hidden && document.querySelector("#mic-off").hidden), `${name}: falls back to the photo mirror and tap mode`);
     await p.keyboard.press("z");
     await p.keyboard.press("a");
     check(await p.locator("#cta").isVisible() && !errs.length, `${name}: the page still works ${errs.join(" | ")}`);
     await ctx.close();
   }
+  const gentle = await b.newContext();
+  await gentle.addInitScript(() => localStorage.setItem("mirror.gentle", "1"));
+  const gp = await gentle.newPage();
+  await gp.addInitScript(() => {
+    window.asked = 0;
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => { window.asked++; return real(c); };
+  });
+  await gp.goto(base + "/about-us");
+  await gp.waitForTimeout(1500);
+  check(await gp.evaluate(() => window.asked) === 0, "gentle mode chosen before: nothing is asked for");
+  await gentle.close();
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL PASSED");
   process.exit(fails ? 1 : 0);

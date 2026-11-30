@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PW || "playwright");
 const base = process.argv[2] || "http://localhost:4040";
 const shots = process.argv[3];
 const sizes = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1024, 768], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [740, 360], [844, 390]];
-const BLOCKS = ["#consent", ".bar", "#place-title", ".title-card p", ".portrait", "#fogname", ".caption .voice", "#act-wrap", "#skip-intro", "#type-prompt", "#ghost-name", "#keys", "#hint", ".howto", "#cta"];
+const BLOCKS = ["#consent", "#mirror", ".bar", "#place-title", ".title-card p", ".portrait", "#fogname", ".caption .voice", "#act-wrap", "#skip-intro", "#type-prompt", "#ghost-name", "#keys", "#hint", ".howto", "#cta"];
 
 function measure(blocks) {
   const vw = document.documentElement.clientWidth;
@@ -56,9 +56,8 @@ function measure(blocks) {
       };
       await p.goto(base + "/about-us", { waitUntil: "load" });
       await p.waitForTimeout(600);
-      await p.waitForSelector("#consent:not([hidden])", { timeout: 6000 });
+      await p.waitForTimeout(300);
       await beat("1-intro");
-      await p.locator("#consent-skip").click();
       await p.waitForSelector("#act-wrap:not([hidden])", { timeout: 10000 });
       await beat("2-match");
       await p.locator("#act").click();

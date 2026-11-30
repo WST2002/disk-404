@@ -41,10 +41,8 @@ function watch(page) {
     check(await page.locator("#skip-intro").isVisible(), `${vp.name}: the story can be skipped`);
     check(await page.locator("#ask").isHidden(), `${vp.name}: letters wait until she arrives`);
     await page.screenshot({ path: `${shots}/${vp.name}-0-black.png` });
-    await page.waitForSelector("#consent:not([hidden])", { timeout: 5000 });
-    check(await page.evaluate(() => document.activeElement.id) === "consent-allow", `${vp.name}: the consent card offers camera and microphone first`);
-    check((await page.locator("#consent").textContent()).includes("Nothing is recorded or sent"), `${vp.name}: the card says nothing leaves the device`);
-    await page.locator("#consent-skip").click();
+    check((await page.locator("#consent").textContent()).includes("Nothing is recorded or sent"), `${vp.name}: the camera and microphone strip says nothing leaves the device`);
+    await page.waitForTimeout(3000);
     await page.waitForTimeout(900);
     check(await page.locator("#scene").getAttribute("data-stage") === "room", `${vp.name}: beat 2 shows the washroom`);
     await page.waitForSelector("#act-wrap:not([hidden])", { timeout: 9000 });
@@ -115,8 +113,6 @@ function watch(page) {
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode turns on`);
     await page.goto(base + "/projetcs", { waitUntil: "load" });
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode is remembered`);
-    check(await page.locator("#consent").isVisible(), `${vp.name}: gentle mode still offers the camera and microphone card`);
-    await page.locator("#consent-skip").click();
     check(await page.locator("#ask").isVisible() && await page.locator("#skip-intro").isHidden(), `${vp.name}: gentle mode then goes straight to the letters`);
     check((await page.locator("#guess").textContent()).includes("Workshop"), `${vp.name}: top bar guesses the Workshop for /projetcs`);
     await page.locator("#gentle").click();
@@ -146,8 +142,6 @@ function watch(page) {
   const rp = await rm.newPage();
   const rmErrors = watch(rp);
   await rp.goto(base + "/x-files", { waitUntil: "load" });
-  check(await rp.locator("#consent").isVisible(), "reduced motion: the camera and microphone card is still offered");
-  await rp.locator("#consent-skip").click();
   check(await rp.locator("#ask").isVisible(), "reduced motion: the story is skipped, letters shown");
   check(await rp.evaluate(() => getComputedStyle(document.querySelector(".slot")).animationName) === "none", "reduced motion: no blinking slot");
   check(await rp.evaluate(() => getComputedStyle(document.querySelector(".her")).transitionDuration.startsWith("4s")), "reduced motion: she fades in slowly");
