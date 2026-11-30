@@ -49,13 +49,13 @@ a { color: var(--plum); text-underline-offset: 3px; text-decoration-thickness: 2
 }
 .pill:hover { background: #f6ecff; }
 .pill.soft { font-weight: 600; border-width: 1.5px; padding: 4px 12px; }
+.sound-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lang select {
   min-height: 38px; border: 1.5px solid var(--plum); border-radius: 999px; padding: 4px 10px;
   background: #fff; color: var(--ink); font: 600 0.9rem var(--body);
 }
 
 main {
-  justify-content: center;
   flex: 1; min-height: 0; width: 100%; max-width: 1280px; margin: 0 auto;
   display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px;
 }
@@ -83,7 +83,7 @@ main {
 
 /* The scene keeps the background's own proportions, cropped like "cover" but never too much. */
 .scene {
-  position: relative; flex: 1 1 auto; min-height: 150px; max-height: 88vw;
+  position: relative; flex: 1 1 auto; min-height: 150px; max-height: 100vw;
   container-type: size; overflow: hidden; border-radius: 18px;
   background: linear-gradient(#ffe6d6 0 66%, #f2c8ae 66% 100%);
   box-shadow: 0 6px 22px rgba(91, 42, 110, 0.18);
@@ -92,7 +92,7 @@ main {
   position: absolute;
   width: min(max(100cqw, 179cqh), 210cqh);
   height: calc(min(max(100cqw, 179cqh), 210cqh) / 1.79);
-  left: calc((100cqw - min(max(100cqw, 179cqh), 210cqh)) * 0.66);
+  left: calc((100cqw - min(max(100cqw, 179cqh), 210cqh)) * 0.64);
   top: calc((100cqh - min(max(100cqw, 179cqh), 210cqh) / 1.79) * 0.7);
   container-type: size;
   overflow: hidden;
@@ -139,13 +139,16 @@ main {
   position: absolute; top: 0; bottom: -2%; width: 51%; z-index: 2;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 25%, transparent 80%, rgba(0, 0, 0, 0.3)),
-    repeating-linear-gradient(90deg, #7a0f2a 0 4%, #b8243f 9%, #d23b55 12%, #a01b36 16%, #7a0f2a 20%);
+    repeating-linear-gradient(90deg, #5e0a1e 0 3%, #9c1a33 8%, #c42f48 11%, #8a1530 15%, #5e0a1e 19%);
   box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25);
-  transition: transform 0.9s cubic-bezier(0.6, 0, 0.25, 1) 0.2s;
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.25, 1) 0.15s;
 }
-.curtain.left { left: 0; transform-origin: left center; border-radius: 0 0 0 30% / 0 0 0 8%; }
-.curtain.right { right: 0; transform-origin: right center; border-radius: 0 0 30% 0 / 0 0 8% 0; }
-.open .curtain { transform: scaleX(0.14); }
+.curtain.left { left: 0; transform-origin: left center; }
+.curtain.right { right: 0; transform-origin: right center; }
+.open .curtain { opacity: 1; transform: scaleX(0.14); }
+.door { opacity: 0; transition: opacity 0.4s ease 0.35s; }
+.open .door { opacity: 1; }
 
 /* Robots. Sizes follow the world's height so they stay on the painted floor. */
 .bot {
@@ -153,9 +156,9 @@ main {
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .bot-art { display: block; width: 100%; height: 100%; overflow: visible; }
-.bolt { left: 27.5%; bottom: 9%; }
-.nib { left: 37%; bottom: 8%; }
-.cog { left: 46.5%; bottom: 10%; }
+.bolt { left: 29.5%; bottom: 9%; }
+.nib { left: 38.5%; bottom: 8%; }
+.cog { left: 47.5%; bottom: 10%; }
 .pip {
   left: 55.5%; bottom: 29%; width: 17cqh; height: 21.3cqh; z-index: 4; cursor: default;
   transform: translateX(-75cqw); transition: transform 0.95s cubic-bezier(0.25, 0.7, 0.3, 1);
@@ -255,6 +258,8 @@ main {
 .nojs { margin: 12px; padding: 12px; background: #fff; border-radius: 12px; }
 
 @media (max-width: 599px) {
+  .pill { padding: 4px 12px; }
+  .bar { gap: 6px; }
   .bubble { min-height: calc(3 * 1.35em + 14px); }
 }
 @media (max-height: 480px) {

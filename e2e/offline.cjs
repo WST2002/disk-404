@@ -1,6 +1,6 @@
-// Visit once online, then go offline: a new missing address must still show the undelete page.
+// Visit once online, then go offline: a new missing address must still show the robot page.
 const { chromium } = require(process.env.PW || "playwright");
-const base = process.argv[2] || "http://localhost:4040";
+const base = process.argv[2] || "http://localhost:4095";
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext();
@@ -15,9 +15,9 @@ const base = process.argv[2] || "http://localhost:4040";
   page.on("pageerror", (e) => errs.push(e.message));
   await ctx.setOffline(true);
   await page.goto(base + "/offline/ghost", { waitUntil: "load" }).catch((e) => console.log("nav err", e.message));
-  const masked = await page.locator("#file-masked").textContent().catch(() => null);
-  console.log(masked === "?HOST" ? "PASS offline page shows ?HOST" : "FAIL offline shows " + masked);
+  const shown = await page.locator("#pull").isVisible().catch(() => false);
+  console.log(shown ? "PASS offline page shows the robots" : "FAIL offline page missing");
   console.log(errs.length ? "FAIL errors " + errs.join(" | ") : "PASS no page errors offline");
   await browser.close();
-  process.exit(masked === "?HOST" && !errs.length ? 0 : 1);
+  process.exit(shown && !errs.length ? 0 : 1);
 })();

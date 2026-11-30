@@ -92,9 +92,11 @@ function drawBots() {
 
 function botCentre(who) {
   const ids = who === "both" ? ["bolt", "nib"] : [who];
+  const left = world.getBoundingClientRect().left;
+  // Layout position, not the drawn one: Pip is still rolling in when it starts to talk.
   const xs = ids.map((id) => {
-    const box = world.querySelector(`[data-bot="${id}"]`).getBoundingClientRect();
-    return box.left + box.width / 2;
+    const bot = world.querySelector(`[data-bot="${id}"]`);
+    return left + bot.offsetLeft + bot.offsetWidth / 2;
   });
   return xs.reduce((a, b) => a + b, 0) / xs.length;
 }
