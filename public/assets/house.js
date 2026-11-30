@@ -1,4 +1,4 @@
-import { parsePath, guessRoute, normaliseKey, storyFor, rememberLost, ghostShape, ghostLetters, ROUTES, STORY_COUNT, SECRET_KEY } from "/assets/core.js";
+import { parsePath, guessRoute, normaliseKey, storyFor, rememberLost, ghostShape, ghostLetters, maskPath, heartGap, ROUTES, STORY_COUNT, SECRET_KEY } from "/assets/core.js";
 import { TEXT, ROOMS, STORIES, STORY_PATHS } from "/assets/strings.js";
 import { createSound } from "/assets/sound.js";
 
@@ -6,6 +6,9 @@ const STORE_LANG = "lantern.lang";
 const STORE_SEEN = "lantern.seen";
 const STORE_SECRET = "lantern.secret";
 const STORE_LOST = "lantern.lost";
+const STORE_GENTLE = "lantern.gentle";
+// After this long without any input, the house starts to notice that the visitor is still here.
+const IDLE_MS = Number(new URLSearchParams(location.search).get("idle")) || 25000;
 const FONT = '"IM Fell English", Georgia, serif';
 // Laptops and desktops (a mouse) get the 3D hallway right after load. Touch devices, usually phones with
 // slower processors, get it on the first touch or scroll, or after a quiet moment, so their first screen stays fast.
@@ -13,10 +16,21 @@ const hasMouse = matchMedia("(pointer: fine)").matches;
 const START_DELAY = hasMouse ? 800 : 5500;
 
 const $ = (id) => document.getElementById(id);
+const STORE_REAL = "lantern.real";
+// Reloading the masked address (/_bout-us) still means the page the visitor first asked for.
+try {
+  const real = JSON.parse(sessionStorage.getItem(STORE_REAL) || "{}")[location.pathname];
+  if (real) history.replaceState(history.state, "", real + location.search + location.hash);
+} catch { /* no session storage: the masked address is simply read as typed */ }
 const page = parsePath(location.pathname);
 const guess = guessRoute(page.words);
 const homeDoor = ROUTES.indexOf(guess.route);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Gentle mode: no shaking, no sudden appearances, slower and softer scares. On by default for reduced motion.
+let gentle = (read(STORE_GENTLE) ?? (reduced ? "1" : "0")) === "1";
+const realUrl = location.pathname + location.search + location.hash;
+const maskedPath = maskPath(location.pathname, page.firstChar);
+const maskedUrl = maskedPath && maskedPath + location.search + location.hash;
 const digitName = /[0-9]/.test(page.firstChar);
 const hasHistory = history.length > 1 && sameSiteReferrer();
 const stage = $("stage");
@@ -31,6 +45,9 @@ let secretFound = read(STORE_SECRET) === "1";
 let world = null;
 let mode = "loading";
 let starting = false;
+let titleTimer = 0;
+let idleTimer = 0;
+const gouged = [];
 const sound = createSound(showCaption);
 const lost = remember();
 
@@ -85,7 +102,7 @@ function el(tag, attrs = {}, ...children) {
 
 function renderStatic() {
   document.documentElement.lang = lang;
-  document.title = t("docTitle", { path: page.path });
+  setTitle();
   document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
   document.querySelectorAll("[data-tl]").forEach((n) => { n.setAttribute("aria-label", t(n.dataset.tl)); });
   $("sound-state").textContent = t(sound.on ? "on" : "off");
@@ -103,6 +120,108 @@ function renderStatic() {
   renderSaid(false);
   renderBook();
   renderWall();
+}
+
+/* ---------- the page knows it is being watched ---------- */
+
+function setTitle(key) {
+  const path = solved || !maskedPath ? page.path : maskedPath;
+  document.title = key ? t(key) : t("docTitle", { path });
+}
+
+// The lost letter goes missing from the address bar too, and comes back with the right answer.
+function maskAddress() {
+  if (!maskedUrl) return;
+  try {
+    const map = JSON.parse(sessionStorage.getItem(STORE_REAL) || "{}");
+    map[maskedPath] = realUrl.split(/[?#]/)[0];
+    sessionStorage.setItem(STORE_REAL, JSON.stringify(map));
+  } catch { /* nothing to remember without session storage */ }
+  try { history.replaceState(history.state, "", solved ? realUrl : maskedUrl); } catch { /* some embeds block it; the page still works */ }
+}
+
+function watchTab() {
+  document.addEventListener("visibilitychange", () => {
+    clearTimeout(titleTimer);
+    if (document.hidden) {
+      if (!solved) setTitle("leaveTitle");
+      return;
+    }
+    if (solved) return setTitle();
+    setTitle("backTitle");
+    titleTimer = setTimeout(() => setTitle(), 3000);
+  });
+}
+
+function say(text) {
+  const node = $("sr-say");
+  node.textContent = "";
+  setTimeout(() => { node.textContent = text; }, 50);
+}
+
+// The ghost's whisper when it has crept right up to the visitor.
+function whisper() {
+  if (solved) return;
+  const node = $("whisper");
+  node.textContent = t("whisper");
+  node.classList.remove("show");
+  void node.offsetWidth;
+  node.classList.add("show");
+  say(t("whisper"));
+  sound.play("whisper");
+}
+
+/* ---------- idle: the house notices you are still here ---------- */
+
+const HAND = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="50" cy="88" rx="30" ry="34"/><rect x="17" y="16" width="13" height="58" rx="6.5" transform="rotate(-14 23 70)"/><rect x="33" y="4" width="13" height="66" rx="6.5" transform="rotate(-4 39 70)"/><rect x="50" y="2" width="13" height="68" rx="6.5" transform="rotate(4 56 70)"/><rect x="66" y="12" width="12" height="58" rx="6" transform="rotate(12 72 70)"/><rect x="78" y="58" width="12" height="40" rx="6" transform="rotate(48 84 90)"/><rect x="47" y="118" width="4" height="12" rx="2"/><rect x="30" y="112" width="3" height="16" rx="1.5"/></g></svg>';
+
+// While the page is still lost, she knocks now and then (only heard with sound on; always captioned then).
+setInterval(() => {
+  if (!solved && !document.hidden) sound.play("knock");
+}, 14000);
+
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(haunt, IDLE_MS);
+}
+
+function haunt() {
+  if (solved || document.hidden) return resetIdle();
+  const time = new Date().toLocaleTimeString(lang === "hi" ? "hi-IN" : lang, { hour: "2-digit", minute: "2-digit" });
+  const msg = t("idle", { time });
+  const scrawl = $("scrawl");
+  scrawl.textContent = msg;
+  scrawl.classList.remove("show");
+  void scrawl.offsetWidth;
+  scrawl.classList.add("show");
+  say(msg);
+  const hands = $("hands");
+  hands.replaceChildren();
+  const count = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < count; i++) {
+    const h = el("span", { class: "hand" });
+    h.innerHTML = HAND;
+    h.style.left = `${8 + Math.random() * 76}%`;
+    h.style.top = `${12 + Math.random() * 55}%`;
+    h.style.setProperty("--r", `${Math.round(Math.random() * 50 - 25)}deg`);
+    h.style.setProperty("--d", `${i * 0.7}s`);
+    h.style.setProperty("--s", i % 2 ? "-1" : "1");
+    hands.append(h);
+  }
+  hands.classList.remove("show");
+  void hands.offsetWidth;
+  hands.classList.add("show");
+  sound.play("whisper");
+  idleTimer = setTimeout(haunt, IDLE_MS * 1.6);
+}
+
+function setGentle(on) {
+  gentle = on;
+  write(STORE_GENTLE, on ? "1" : "0");
+  document.body.classList.toggle("gentle", on);
+  $("gentle").setAttribute("aria-pressed", String(on));
+  world?.setGentle?.(on);
+  sound.setGentle(on);
 }
 
 function withLink(text, label, href) {
@@ -136,7 +255,11 @@ function renderSaid(announce = true) {
   }
   const s = said;
   if (s.kind === "intro") $("line").textContent = t("intro", { masked: page.masked });
-  if (s.kind === "found") $("line").textContent = t("found", { name: page.name, room: room(homeDoor).in }) + (s.after ? " " + t("afterWin") : "");
+  if (s.kind === "found") $("whisper").classList.remove("show");
+  if (s.kind === "found") {
+    $("speaker").textContent = t("speakerReal", { path: page.path });
+    $("line").textContent = t("found", { name: page.name, room: room(homeDoor).in }) + (s.after ? " " + t("afterWin") : "");
+  }
   if (s.kind === "wrong" || s.kind === "empty") {
     $("line").textContent = t(s.kind === "wrong" ? "wrong" : "wrongEmpty", { guess: s.guess });
   }
@@ -203,7 +326,14 @@ function attempt(raw) {
     said = { kind: "found" };
     world?.restore(char, homeDoor, room(homeDoor).plate);
     sound.play("chimes");
+    sound.calm();
+    document.body.classList.add("freed");
     renderName();
+    maskAddress();
+    setTitle();
+    clearTimeout(idleTimer);
+    $("scrawl").classList.remove("show");
+    $("hands").classList.remove("show");
     if (!world) said.after = true;
   } else if (char === page.firstChar) {
     said = { kind: "found", after: true };
@@ -216,8 +346,11 @@ function attempt(raw) {
       write(STORE_SEEN, JSON.stringify([...seen]));
       said = { kind: "wrong", guess: shown, story: k };
       world?.wrong(char, storyDoor(k), (k * 0.083) % 1, STORY_PATHS[k].slice(1));
-      sound.play("rush");
-      setTimeout(() => sound.play("creak"), 200);
+      gouged.push(STORY_PATHS[k].slice(1).toUpperCase());
+      world?.setWallNames(lost, gouged);
+      sound.play("knock");
+      setTimeout(() => sound.play("creak"), 900);
+      if (!solved) world?.approach?.(0.22);
     } else {
       said = { kind: "empty", guess: shown };
       world?.wrong(char, -1, 0);
@@ -305,8 +438,8 @@ function createFlat() {
         place((d.left + d.width / 2 - s.left) / s.width);
         doorEl(i).classList.add("open", "warm");
         sound.play("creak");
-      }, reduced ? 0 : 900);
-      setTimeout(() => { box.classList.add("home"); onCue("home"); }, reduced ? 0 : 2600);
+      }, gentle ? 0 : 900);
+      setTimeout(() => { box.classList.add("home"); onCue("home"); }, gentle ? 0 : 2600);
     },
     wrong(_, i) {
       box.classList.remove("shake");
@@ -323,6 +456,8 @@ function createFlat() {
 function onCue(name) {
   if (name === "door") sound.play("creak");
   if (name === "whole") sound.play("hum");
+  if (name === "close") whisper();
+  if (name === "slam") sound.play("slam");
   if (name === "home" && said.kind === "found") {
     said.after = true;
     renderSaid(false);
@@ -374,10 +509,11 @@ async function startWorld() {
     const next = await createWorld($("scene"), {
       name: page.name,
       font: FONT,
-      reducedMotion: reduced,
+      reducedMotion: gentle,
       doors: ROUTES.map((_, i) => ({ warm: i === homeDoor, plate: room(i).plate })),
       onFrame: placeDoors,
       onCue,
+      onCreep: (c) => sound.setCloseness(c),
     });
     sizeWorld(next);
     await next.prepare();
@@ -389,7 +525,7 @@ async function startWorld() {
     document.body.classList.add("three");
     document.body.classList.remove("loading");
     sizeWorld();
-    world.setWallNames(lost);
+    world.setWallNames(lost, gouged);
     if (solved) world.restore(page.firstChar, homeDoor, room(homeDoor).plate);
     if (!document.hidden) world.start();
   } catch {
@@ -443,6 +579,8 @@ function wire() {
     $("sound-state").textContent = t(on ? "on" : "off");
     $("sfx").hidden = !on;
   });
+  $("gentle").addEventListener("click", () => setGentle(!gentle));
+  ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((e) => addEventListener(e, resetIdle, { passive: true }));
   const back = $("back");
   back.hidden = !hasHistory;
   back.addEventListener("click", () => {
@@ -503,11 +641,16 @@ function wire() {
 }
 
 document.body.classList.add("loading");
+document.body.classList.toggle("gentle", gentle);
 world = createFlat();
 buildKeys();
 wire();
 renderStatic();
 bands();
+setGentle(gentle);
+maskAddress();
+watchTab();
+resetIdle();
 
 if (document.readyState === "complete") armWorld();
 else addEventListener("load", armWorld, { once: true });

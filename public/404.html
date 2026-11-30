@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>404: page not found · The Lantern House</title>
-<meta name="description" content="Error 404. In the Lantern House a missing page becomes a small ghost made of the letters of its address. Type the first letter it forgot to send it home, or go to the home page.">
+<title>404: page not found · Gali 404</title>
+<meta name="description" content="Error 404. In Gali 404 a missing page hides behind a shut door while something outside calls its name with the first letter wrong. Type the true first letter to let the real page answer, or go to the home page.">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" href="/assets/lantern.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fell.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,6 +24,7 @@
       <button class="btn" type="button" id="back" hidden><span class="long" data-t="back">Go back</span><span class="short" aria-hidden="true" data-t="backShort">Back</span></button>
     </nav>
     <div class="tool-buttons needs-js">
+      <button class="btn icon" type="button" id="gentle" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="gentle-text" data-t="gentle">Gentle mode</span></button>
       <label class="lang"><span class="sr-only" data-t="language">Language</span>
         <select id="lang"><option value="en" lang="en">EN</option><option value="hi" lang="hi">हिं</option><option value="es" lang="es">ES</option></select>
       </label>
@@ -38,13 +39,16 @@
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="veil" aria-hidden="true"></div>
     <div class="flat-light" aria-hidden="true"></div>
+    <div class="hands" id="hands" aria-hidden="true"></div>
+    <p class="scrawl" id="scrawl" aria-hidden="true"></p>
+    <p class="whisper" id="whisper" aria-hidden="true"></p>
     <div class="ghost2d needs-js" id="ghost2d" aria-hidden="true"></div>
     <div class="title-card">
-      <h1 id="place-title"><span data-t="place">The Lantern House</span></h1>
-      <p data-t="placeLine">where web addresses go when they stop working</p>
+      <h1 id="place-title"><span data-t="place">Gali 404</span></h1>
+      <p data-t="placeLine">a narrow lane where every door stays shut after dark</p>
     </div>
     <nav class="doors" id="doors" data-tl="doorsLabel" aria-label="Doors in the hallway">
-      <a class="door" href="/" data-room="hall"><span class="plate">Front Hall</span></a>
+      <a class="door" href="/" data-room="hall"><span class="plate">Lane Gate</span></a>
       <a class="door" href="/study" data-room="study"><span class="plate">Study</span></a>
       <a class="door" href="/workshop" data-room="workshop"><span class="plate">Workshop</span></a>
       <a class="door" href="/letters" data-room="letters"><span class="plate">Letter Room</span></a>
@@ -53,8 +57,8 @@
 
   <section class="talk" id="talk" aria-labelledby="speaker">
     <div class="voice" aria-live="polite">
-      <p class="speaker" id="speaker">The ghost of this address</p>
-      <p class="line" id="line">Oh… a light. Hello. I was a page once. My name was… _AGE? The first letter is gone, and without it I can’t find my room.</p>
+      <p class="speaker" id="speaker">A voice outside the door</p>
+      <p class="line" id="line">Knock… knock… It's me. _AGE. Open the door… let me in…</p>
       <div class="story" id="story" hidden>
         <p class="speaker" id="story-speaker"></p>
         <p class="line" id="story-line"></p>
@@ -71,10 +75,20 @@
     </div>
     <p class="howto needs-js" data-t="howTo">Type the missing letter on your keyboard, or pick it below.</p>
     <p class="sfx" id="sfx" aria-hidden="true" hidden></p>
+    <p class="sr-only" id="sr-say" aria-live="polite"></p>
     <noscript><p class="line">Error 404. This address does not exist on this site. Pick a room below, or <a href="/">go to the home page</a>.</p></noscript>
   </section>
 
   <div class="more">
+    <section class="card board" aria-labelledby="rules-title">
+      <h2 id="rules-title" data-t="rulesTitle">Rules of the lane</h2>
+      <ol class="rules">
+        <li data-t="rule1">Never open to a voice that calls your name.</li>
+        <li data-t="rule2">If the name sounds wrong, it is her.</li>
+        <li data-t="rule3">Write the true first letter on the door and the real one will answer.</li>
+        <li><span lang="kn-Latn" data-t="rule4">NALE BA.</span> <small data-t="rule4note">(Kannada for "come tomorrow")</small></li>
+      </ol>
+    </section>
     <section class="card" aria-labelledby="explain-title">
       <h2 id="explain-title" data-t="explainTitle">What happened</h2>
       <p id="explain">No page lives at this address.</p>
@@ -93,7 +107,7 @@
     <section class="card" aria-labelledby="rooms-title">
       <h2 id="rooms-title" data-t="roomsTitle">Every room in the house</h2>
       <ul class="rooms" id="rooms">
-        <li><a href="/" data-room="hall">Front Hall</a></li>
+        <li><a href="/" data-room="hall">Lane Gate</a></li>
         <li><a href="/study" data-room="study">Study</a></li>
         <li><a href="/workshop" data-room="workshop">Workshop</a></li>
         <li><a href="/letters" data-room="letters">Letter Room</a></li>
@@ -101,6 +115,6 @@
     </section>
   </div>
 </main>
-<footer class="site"><a href="/">The Lantern House</a></footer>
+<footer class="site"><a href="/">Gali 404</a><p class="credit" data-t="credit">Inspired by the Nale Ba legend (Bengaluru, 1990s). Gali 404 is invented.</p></footer>
 </body>
 </html>

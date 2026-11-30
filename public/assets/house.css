@@ -338,3 +338,125 @@ body.house { --talk-overlay: 0; }
   .ghost2d, .door, .sfx { transition: none; }
   .ghost2d.shake { animation: none; }
 }
+
+/* ---------- after dark ---------- */
+#gentle[aria-pressed="true"] { border-color: var(--moon); background: rgba(160, 180, 255, 0.2); }
+@media (max-width: 899px) {
+  .gentle-text { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Before the 3D hallway (and without it) the hallway is dark too, apart from the pool of lantern light. */
+.stage {
+  background:
+    radial-gradient(ellipse 50% 38% at 50% 58%, rgba(255, 180, 100, 0.05), transparent 70%),
+    linear-gradient(to bottom, #04060c 0%, #070a12 55%, #0a0705 56%, #030202 100%);
+}
+.flat-light {
+  background: radial-gradient(circle 210px at var(--lx, 60%) var(--ly, 55%), rgba(255, 190, 110, 0.22), rgba(0, 0, 0, 0) 45%, rgba(1, 2, 5, 0.75) 80%);
+}
+.gentle .flat-light { background: radial-gradient(circle 260px at var(--lx, 60%) var(--ly, 55%), rgba(255, 190, 110, 0.25), transparent 75%); }
+.three .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.55));
+}
+
+/* Wet handprints on the glass, a message gouged into the dark, and the ghost's whisper. All decoration:
+   the same words reach screen readers through #sr-say. */
+.hands { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.hand {
+  position: absolute;
+  width: clamp(54px, 9vw, 96px);
+  color: rgba(205, 220, 240, 0.14);
+  filter: blur(0.6px) drop-shadow(0 0 2px rgba(200, 220, 255, 0.25));
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scaleX(var(--s, 1));
+  opacity: 0;
+}
+.hand svg { display: block; width: 100%; height: auto; }
+.hands.show .hand { animation: hand 9s ease-in var(--d, 0s) forwards; }
+.gentle .hands.show .hand { animation: hand-soft 14s ease-in-out var(--d, 0s) forwards; }
+@keyframes hand { 0% { opacity: 0; } 10% { opacity: 1; } 70% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes hand-soft { 0% { opacity: 0; } 45% { opacity: 0.6; } 100% { opacity: 0; } }
+
+.scrawl {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 3;
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  pointer-events: none;
+  text-align: center;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: clamp(1.3rem, 4.6vw, 2.6rem);
+  letter-spacing: 0.04em;
+  color: #a3221c;
+  text-shadow: 1px 1px 0 #3a0605, -1px 0 0 #5a0a08, 0 0 14px rgba(160, 20, 20, 0.35);
+  opacity: 0;
+}
+.scrawl.show { animation: scrawl 10s ease-out forwards; }
+@keyframes scrawl {
+  0% { opacity: 1; clip-path: inset(0 100% 0 0); }
+  30% { opacity: 1; clip-path: inset(0 0 0 0); }
+  80% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+
+.whisper {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--bar-h, 0px) + 84px);
+  z-index: 3;
+  width: max-content;
+  max-width: 92%;
+  margin: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  font-style: italic;
+  font-size: clamp(1.1rem, 3.6vw, 1.8rem);
+  letter-spacing: 0.12em;
+  color: #e8ecff;
+  text-shadow: 0 0 10px rgba(180, 200, 255, 0.8), 0 2px 2px #000;
+  opacity: 0;
+}
+.whisper.show { animation: whisper 6.5s ease-in-out forwards; }
+@keyframes whisper { 0% { opacity: 0; filter: blur(6px); } 30% { opacity: 1; filter: blur(0); } 80% { opacity: 0.9; } 100% { opacity: 0; filter: blur(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrawl.show { animation-name: hand-soft; }
+  .whisper.show { animation-name: hand-soft; }
+  .hands.show .hand { animation-name: hand-soft; animation-duration: 14s; }
+}
+.gentle .scrawl.show, .gentle .whisper.show { animation-name: hand-soft; }
+
+/* ---------- Gali 404: the notice board and the chalk on the doors ---------- */
+.board {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 46px),
+    linear-gradient(170deg, #3b2617, #24160d);
+  border: 6px solid #170d07;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.board h2 { color: #f1e6cf; font-family: "IM Fell English", Georgia, serif; letter-spacing: 0.04em; }
+.rules { margin: 0; padding-left: 1.6em; color: #f4ead8; font-family: "IM Fell English", Georgia, serif; font-size: 1.12rem; line-height: 1.5; }
+.rules li { margin: 0.25em 0; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.rules li:last-child span { color: #ff8a7a; font-weight: 700; letter-spacing: 0.12em; }
+.rules small { color: #d9c8a8; }
+.door::before {
+  content: "NALE BA";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  text-align: center;
+  font: 700 clamp(0.55rem, 1.6vw, 0.9rem) Georgia, serif;
+  color: rgba(200, 50, 40, 0.8);
+  transform: rotate(-6deg);
+}
+.three .door::before { content: none; }
+footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
