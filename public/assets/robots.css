@@ -90,6 +90,7 @@ main {
   display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px;
 }
 
+.intro { text-align: center; }
 .intro h1 { margin: 14px 0 0; font: 600 clamp(1.1rem, 0.75rem + 1.6vw, 1.8rem) / 1.2 var(--round); }
 .intro p { margin: 2px 0 0; font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.05rem); color: var(--muted); }
 /* The 404 sticker, with a little robot antenna. */
@@ -115,6 +116,7 @@ main {
   background: var(--cream); border: 3px solid #d9c6f5; border-radius: 24px;
   box-shadow: 0 4px 14px rgba(91, 42, 110, 0.14);
   font-size: clamp(0.92rem, 0.85rem + 0.35vw, 1.1rem);
+  text-align: center;
 }
 .bubble::before, .bubble::after {
   content: ""; position: absolute; left: var(--tail); transition: left 0.25s ease;
@@ -343,9 +345,11 @@ main {
 .pull:active, .go:active { transform: translateY(3px); }
 .pull, .go { animation: glowbtn 1.6s ease-in-out infinite; }
 .go { --ring: #7e2119; }
-.hand { display: inline-block; font-size: 1.6rem; line-height: 1; animation: point 0.8s ease-in-out infinite; }
-.h-go, .is-open .h-pull { display: none; }
-.is-open .h-go { display: inline-block; }
+/* The pointer sits left of the centred button without pushing it off centre. */
+.cta { position: relative; display: inline-flex; }
+.cta-go, .is-open .cta-pull { display: none; }
+.is-open .cta-go { display: inline-flex; }
+.hand { position: absolute; right: 100%; top: 50%; margin: -0.8rem 8px 0 0; font-size: 1.6rem; line-height: 1; animation: point 0.8s ease-in-out infinite; }
 @keyframes point { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
 .stage { cursor: pointer; }
 .is-open .stage { cursor: default; }
@@ -399,7 +403,14 @@ main {
 
 .nojs { margin: 12px; padding: 12px; background: #fff; border-radius: 12px; }
 
+/* Tall screens: the scene keeps a fixed height and the whole column sits in the middle. */
+@media (max-aspect-ratio: 3/4) {
+  body { justify-content: center; }
+  main { flex: 0 0 auto; }
+  .scene { flex: 0 0 auto; height: 90vw; }
+}
 @media (max-width: 599px) {
+  .bar { justify-content: center; }
   .code::before, .code::after { display: none; }
   .pill { padding: 4px 10px; font-size: 0.88rem; }
   .pill.soft { padding: 4px 9px; }
