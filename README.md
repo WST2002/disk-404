@@ -1,78 +1,69 @@
-# The Lantern House
+# BLOODY MARY · Mirror 404
 
 **A 404 page for the haX.baby 404 Hackathon (world: Haunted, "The Last Transmission").**
 
-Live site: https://lantern-house-404.vercel.app · Try a missing page: https://lantern-house-404.vercel.app/about-us
+Live: https://mirror-404.vercel.app · Try a missing page: https://mirror-404.vercel.app/about-us
 
-![The ghost of /about-us remembers its name and floats into the Study](docs/right-door.png)
+![She stands behind your shoulder in the mirror, holding the first letter of the page you asked for](docs/her.png)
 
 ## The problem
 
-A broken link is a dead end. Most 404 pages say "not found", show a joke, and leave you to guess where to go next. You lose the page and you lose your place, and it feels like your mistake.
+A broken link is a dead end. Most 404 pages say "not found", show a joke, and leave you to guess where to go next. You lose the page, you lose your place, and it feels like your mistake.
 
 ## The idea
 
-The Lantern House is a crooked old house at the end of the internet, where web addresses go when they stop working. Night, fog, moonlight through a tall window, and a hallway of four doors. Each door is a real room of this site.
+You followed a link that doesn't exist, and now you are somewhere you shouldn't be: the washroom of the Larkspur Dance Studio, closed since 1987, facing one big old mirror. The page plays out as a short story that happens to you, in the second person, and waits for you whenever you have to act.
 
-When you open an address that does not exist, it turns into a small, sad ghost **made of the letters of that address**. The ghost of `/about-us` is built from A, B, O, U, T, -, U, S. But it has forgotten the **first letter of its own name**: it whispers `_BOUT-US`, and without that letter it cannot find its room.
+1. **The dark.** A black screen, and blood dripping from the tap.
+2. **The washroom fades in.** The mirror, and you in it, a dark silhouette.
+3. **The lights buzz and die.** *Strike the match*: a candle lights. Your pointer, finger or the arrow keys move it.
+4. **The legend.** "They say if you say her name three times in the dark, she comes." The name is older than the story: Mary I of England, whose portrait hangs on the wall.
+5. **Say her name**, three times. Each time BLOODY MARY is written on the glass in blood and the candle gutters.
+6. **Silence.** She is in the glass, standing behind your shoulder. You never see her in the room, only in the mirror.
+7. **She speaks:** "You came looking for /_bout-us. I took its first letter. Say it right… or stay." The address bar and the tab title lose that letter too.
+8. **Type the missing letter.**
+   - **Right letter:** she screams without a sound and comes apart, the lights come back on, the mirror shows the real page, and a big **Go to Study** button takes you there. The page is guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room.
+   - **Wrong letter:** the glass cracks, she comes closer to your shoulder, the portrait tilts and darkens, and someone who once said her name wrong tells you what happened to them. There are twelve of them, plus one secret behind a question mark.
 
-1. **You type the missing letter.** On a keyboard, just press it; on a phone, tap it on the letter pad. Your keystroke is the fix.
-2. **The right letter** flies in out of the dark and lands on the ghost. It becomes whole, glows, smiles, and floats down the hallway to the room it most likely belonged to (guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room). That door creaks open with warm light, the ghost's letters spell the room's name above it, and a big **Go to the Study →** link appears.
-3. **A wrong letter** wakes a *different* lost ghost behind one of the doors. Twelve of them live in the house, each with a tiny story: a shopping cart still keeping one red sock warm, a grandmother's dal recipe, a sea webcam that still hears the waves. They are collected in the Ghost book. One more ghost is hidden; its name starts with a question mark.
-4. **Your lantern** follows the mouse, a finger or the arrow keys. The letter ghost drifts after its light.
-5. Come back after getting lost again, and your earlier lost addresses are **scratched on the wall** above the doors (kept only in your own browser).
+At every moment you have to act, the control glows and a short order is written next to it in blood-red handwriting: *Strike the match*, *Say her name*, *Type the missing letter*, *Go to Study*. If you do nothing for a few seconds, the story moves on by itself. **Skip the story** is always there, and typing any letter skips straight to the question.
 
-The plain way out is always on top: "Error 404: there is no page at this address", with **Go to the home page** (works in a fresh tab with no history) and **Go back** (only shown when you came from this site). When the address looks like a real page, the top bar asks "Looking for Study?" before you play at all.
+She only moves while your candle is off her. Look away, and she is closer when you look back. Leave her alone for a while and the time is written in the fog on the glass ("11:34. Still looking?"), with handprints pressed against it from the other side. Switch tabs, and the title says "She's behind you…".
 
-| First view | A wrong letter wakes another ghost |
-|---|---|
-| ![The ghost of /about-us in the hallway, missing its first letter](docs/first-view.png) | ![MBOUT-US? A wrong letter wakes the ghost of /grandmas-dal](docs/wrong-letter.png) |
+The plain way out is always on top: "Error 404: there is no page at this address", with **Go to the home page** (works in a fresh tab with no history) and **Go back** (only shown when you came from this site). When the address looks like a real page, the top bar asks "Looking for Study?" before the story even starts.
 
-## What the lost destination represents
-
-Every missing page is someone who forgot one small thing about themselves. Getting lost is not your mistake. You only need to remember one letter, and the house walks the ghost home.
+| The candle and the legend | She arrives | The right letter |
+|---|---|---|
+| ![Say her name, highlighted, with the candle lit](docs/say-her-name.png) | ![She is behind your shoulder in the glass](docs/her.png) | ![The mirror shows the Study](docs/found.png) |
 
 ## Features
 
 - Real **HTTP 404** for every missing route, shallow, nested or with a trailing slash (also `/404`). Only `/404.html`, the page file itself, answers 200.
-- 3D hallway built from code with three.js: procedural textures, fog, moonbeam, dust, crooked doors with brass name plates, a lantern light and the letter ghost. No model files.
-- The HTML layer works on its own: text, Home/Back, the letter pad and the doors are real links and buttons, readable by screen readers, usable by keyboard (letter pad is one Tab stop with arrow keys, Home and End; keys 1–4 open the rooms).
-- No GPU or no WebGL: a flat hallway with the same ghost drawn in HTML and the same choices.
+- A layered 2D scene in HTML, CSS and SVG over photographs: no framework, no canvas engine, no WebGL.
+- Every control is a real link or button: keyboard play (the letter pad is one Tab stop with arrow keys, Home and End), focus moves to the control the story is waiting for, and every beat and prompt is announced to screen readers.
 - English, Hindi and Spanish for every line, including all twelve stories; picked from your browser language, switchable at any time.
-- Sound is **off** until you press Sound: wind, a far-away music box, creaking doors, chimes and a ghostly hum, all made with the Web Audio API (no audio files). Every sound has a caption on screen.
-- `prefers-reduced-motion`: no fade from black, no camera drift, no flicker, the ghost and doors move without animation.
-- Works offline: after one visit, a missing address still shows the house (three.js included in the cache).
+- Sound is **off** until you press the glowing "Turn on sound" button: a sub drone, blood dripping from the tap, the lights buzzing out, a match, breathing beside one ear, a whispered "Bloody Mary" on every call, a heartbeat that speeds up as she comes closer, a sudden hush before she moves, the glass cracking, her scream and a warm chord when she lets go. All made with the Web Audio API (no audio files), and every sound has a caption.
+- **Gentle mode** (and `prefers-reduced-motion`): the story is told as text, she fades in slowly, nothing shakes, flashes or appears suddenly. The lights die in a few slow flickers, never more than three a second.
+- Works offline: after one visit, a missing address still shows the mirror.
 - No trackers, no cookies, no third-party requests.
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules served as static files. No framework.
-
 ```
 public/
-  index.html, study/, workshop/, letters/   the four rooms (HTTP 200)
-  404.html                                  the Lantern House, served for every missing route
-  assets/core.js                            address → ghost name, route guessing, story order (pure, unit-tested)
+  index.html, study/, workshop/, letters/   the real pages (HTTP 200)
+  404.html                                  the mirror, served for every missing route
+  assets/core.js                            address → lost name, page guessing, story order (pure, unit-tested)
   assets/strings.js                         all text in three languages
-  assets/house.js                           page behaviour, letter pad, flat fallback, 3D loading
-  assets/world.js                           the three.js hallway, ghost and animations
+  assets/mirror.js                          the story beats, the prompts, her, the letter pad
+  assets/mirror.css                         the scene, the beats and the layouts
   assets/sound.js                           Web Audio sounds with captions
-  assets/vendor/three.min.js                three.js subset (only the classes the hallway uses)
+  assets/photo/                             the compressed photographs (WebP)
   sw.js                                     offline copy of the 404 page (network first)
-scripts/vendor-three.mjs                    rebuilds the three.js subset (npm run vendor)
 serve.mjs                                   local server that behaves like the live host
 vercel.json                                 static hosting settings
 ```
 
-### 404 routing
-
-The site is static on Vercel. A `404.html` at the output root is served for every path that has no file, **with status 404**. Clean URLs are off, so `/404` is a missing page too instead of an alias for `404.html`, and there is no trailing-slash redirect, so `/ghost/` answers 404 directly. All asset links are root-relative (`/assets/...`), so nested missing paths like `/a/b/c` load styles and scripts correctly.
-
-The service worker only answers with its cached copy when the network fails. Online, the real server response (and its 404 status) is passed through unchanged.
-
-### Performance
-
-The text, letter pad and an HTML ghost paint first. On laptops and desktops the 3D hallway (three.js subset, about 125 KB gzipped) starts as soon as the page is idle after loading; on touch devices it starts at the first touch or scroll, or after 5.5 s, so a phone's first screen stays fast. The scene is built in small steps, shaders compile in the background, rendering pauses when the tab is hidden, the pixel ratio is capped at 1.5, and devices that would render WebGL in software keep the flat hallway.
+The site is static on Vercel. A `404.html` at the output root is served for every path that has no file, **with status 404**. Clean URLs are off, so `/404` is a missing page too, and there is no trailing-slash redirect, so `/ghost/` answers 404 directly. All asset links are root-relative, so nested missing paths like `/a/b/c` load correctly. The service worker only answers from its cache when the network fails.
 
 ## Run it locally
 
@@ -80,47 +71,26 @@ Needs Node.js 18 or newer. No install step to run the site.
 
 ```bash
 npm start          # http://localhost:4040 (set PORT to change it)
-npm test           # unit tests for the address, route and story logic
+npm test           # unit tests for the address, page guessing and story logic
 ```
 
-Check the status codes:
-
-```bash
-curl -I http://localhost:4040/this-route-does-not-exist   # HTTP/1.1 404 Not Found
-curl -I http://localhost:4040/deep/lost/page              # HTTP/1.1 404 Not Found
-curl -I http://localhost:4040/                            # HTTP/1.1 200 OK
-```
-
-Browser checks (status, the letter puzzle, keyboard, sound captions, three languages, phone width, reduced motion, no-WebGL fallback, offline, 15 screen sizes) are in `e2e/` and use Playwright:
-
-```bash
-npm i -D playwright && npx playwright install chromium
-node e2e/check.cjs http://localhost:4040
-node e2e/offline.cjs http://localhost:4040
-node e2e/responsive.cjs http://localhost:4040
-```
-
-The checks expect the 3D hallway; on a machine without a GPU the page correctly falls back to the flat hallway, so run them with `ALLOW_FLAT=1`.
-
-To rebuild the three.js subset after changing which classes `world.js` uses: `npm install && npm run vendor`.
-
-## Checked
-
-- `curl -I`: `/ghost`, `/ghost/`, `/deep/lost/page`, `/404` → 404; `/`, `/study`, `/workshop`, `/letters` → 200.
-- Browser check: 64 checks pass (laptop 1366 px, phone 360 px, a fresh tab, reduced motion and a no-WebGL run), with no console errors besides the browser's own note that the document returned 404.
-- 15 screen sizes from 320 × 640 to 2560 × 1440 (portrait and landscape phones, tablets) × English, Hindi, Spanish: no sideways scroll, nothing cut off, every door at least 44 px wide.
-- axe-core: 0 violations on the 404 page (start, wrong letter, found; three languages; 1366 px and 360 px) and on the four rooms.
-- Lighthouse (on the same page served with status 200, since Lighthouse refuses 404 documents): Performance 99–100 on mobile and 76–93 on desktop (the 3D hallway starts right after load on desktop, and a fresh browser's first WebGL context counts as blocking time). Accessibility 100, Best Practices 100, SEO 100, layout shift under 0.01.
+Browser checks (`e2e/`, Playwright): `node e2e/check.cjs`, `node e2e/responsive.cjs` and `node e2e/offline.cjs`, each with the site's address as the argument.
 
 ## Credits
 
-- 3D: [three.js](https://threejs.org) r169, MIT License (`public/assets/vendor/LICENSE-three.txt`).
+- Portrait: Antonis Mor, *Mary I of England*, 1554, Museo del Prado. Public domain. https://commons.wikimedia.org/wiki/File:Maria_Tudor1.jpg
+- Washroom wall and the room behind you: Greg Zaal, *Creepy Bathroom* (Poly Haven), CC0. https://commons.wikimedia.org/wiki/File:Creepy_bathroom_%E2%80%93_Panorama_(Greg_Zaal_via_Poly_Haven).jpg · https://polyhaven.com/a/creepy_bathroom
+- Mirror frame: Daderot, *Mirror, maker unknown, England, c. 1825* (Brooklyn Museum), CC0. https://commons.wikimedia.org/wiki/File:Mirror,_maker_unknown,_England,_c._1825,_wood,_gesso,_gilt,_silvered_glass_-_Brooklyn_Museum_-_DSC09319.JPG
+- Sink and tap: Tomwsulcer, *Faucet in a bathroom sink*, CC0 (tinted red). https://commons.wikimedia.org/wiki/File:Faucet_in_a_bathroom_sink.jpg
+- Candle: *Burning candle on black background*, public domain. https://commons.wikimedia.org/wiki/File:Burning_candle_on_black_background.jpg
 - Font: [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English) by Igino Marini, SIL Open Font License 1.1 (`public/assets/OFL-IMFellEnglish.txt`).
-- Sounds are generated in the browser; no audio files are used. All textures are drawn in code.
+- Sounds: generated in the browser with the Web Audio API; no audio files.
+- Her figure, the silhouette, the blood on the glass, the cracks and the handprints are drawn in SVG and CSS.
+- The legend of Bloody Mary is folklore. Mirror 404 and the Larkspur Dance Studio are invented.
 
 ## AI disclosure
 
-AI_DISCLOSURE_PLACEHOLDER
+AI tools: Claude Code (Anthropic) was used as a helping tool for parts of the code, text and tests.
 
 ## License
 
