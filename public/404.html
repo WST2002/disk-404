@@ -6,7 +6,7 @@
 <title>404 · The Little Robot Helpers</title>
 <meta name="description" content="Error 404. This page doesn't exist. Four little robots in a cosy workshop help you find where you meant to go.">
 <meta name="theme-color" content="#ffd9c4">
-<link rel="icon" href="/assets/disk.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/robot.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/robo-bg-s.webp" as="image" media="(max-width: 899px)">
 <link rel="preload" href="/assets/robo-bg.webp" as="image" media="(min-width: 900px)">
 <link rel="stylesheet" href="/assets/robots.css">
@@ -51,7 +51,9 @@
   </section>
 
   <div class="act">
+    <span class="hand h-pull" aria-hidden="true">👉</span>
     <button type="button" class="pull" id="pull" data-t="pull">Pull the curtain</button>
+    <span class="hand h-go" aria-hidden="true">👉</span>
     <a class="go" id="go" href="/" hidden data-t="goHome">Open the Home door →</a>
     <p class="maybe" id="maybe" hidden><span data-t="maybe">Or maybe:</span> <a id="maybe-link" href="/readme">README · about</a></p>
     <p class="notit"><span data-t="notIt">Not it?</span> <a href="/" data-t="home">Home</a> · <a href="/programs" data-t="programs">Programs</a> · <a href="/letters" data-t="letters">Letters</a></p>
@@ -60,11 +62,5 @@
 <div class="flash" aria-hidden="true"></div>
 <p class="sr-only" id="sfx-caption" aria-live="polite"></p>
 <noscript><style>.bubble, .act .pull, .skipper { display: none; }</style><p class="nojs">Error 404: this page doesn't exist. <a href="/">Go to the home page</a>.</p></noscript>
-<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false"><defs>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
-  <radialGradient id="screen" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#4b3d68"/><stop offset="1" stop-color="#211a33"/></radialGradient>
-  <radialGradient id="tyre" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#7d7391"/><stop offset="1" stop-color="#3b3350"/></radialGradient>
-</defs></svg>
 </body>
 </html>

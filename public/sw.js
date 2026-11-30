@@ -5,12 +5,13 @@ const FILES = [
   "/404.html",
   "/assets/robots.css",
   "/assets/robots.js",
+  "/assets/bots.js",
   "/assets/robo-sound.js",
   "/assets/core.js",
   "/assets/strings.js",
   "/assets/robo-bg.webp",
   "/assets/robo-bg-s.webp",
-  "/assets/disk.svg",
+  "/assets/robot.svg",
 ];
 
 self.addEventListener("install", (event) => {
