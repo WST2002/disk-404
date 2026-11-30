@@ -81,6 +81,15 @@ const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!o
     await ctx.close();
   }
 
+  const fresh = await browser.newContext();
+  const fp = await fresh.newPage();
+  await fp.goto(base + "/ghost", { waitUntil: "load" });
+  check(await fp.locator("#back").isVisible(), "fresh tab: Back visible with zero history");
+  await fp.locator("#back").click();
+  await fp.waitForURL(base + "/");
+  check(true, "fresh tab: Back goes home with zero history");
+  await fresh.close();
+
   const rm = await browser.newContext({ reducedMotion: "reduce" });
   const p = await rm.newPage();
   await p.goto(base + "/x", { waitUntil: "networkidle" });

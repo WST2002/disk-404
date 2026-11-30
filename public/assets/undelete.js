@@ -400,7 +400,6 @@ function wire() {
   $("retry").addEventListener("click", retry);
   $("fail").addEventListener("click", goBack);
   const back = $("back");
-  back.hidden = !hasHistory;
   back.addEventListener("click", goBack);
 
   document.addEventListener("keydown", (e) => {
