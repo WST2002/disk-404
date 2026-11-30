@@ -309,7 +309,6 @@ function awaitAction(kind) {
   if (kind === "say" && mic) waitTimer = setTimeout(() => { $("act-prompt").textContent = t("louder"); }, LOUDER_MS);
 }
 
-// The one action button: strike the match, then say her name, once per press.
 // The one action button: each press says her name once.
 function act() {
   if (awaiting === "say") callHer();
@@ -510,14 +509,13 @@ function attempt(raw) {
     if (!solved) {
       crack();
       jolt();
-      // She reaches out: a scratch across the reflection at face height, and four fingertips pressed on the glass.
-      for (const id of ["scratch", "press"]) {
+      // She reaches out: a scratch across the reflection at face height.
+      for (const id of ["scratch"]) {
         const node = $(id);
         node.classList.remove("show");
         void node.offsetWidth;
         node.classList.add("show");
       }
-      $("press").style.left = `${20 + Math.random() * 50}%`;
       sound.play("crack");
       step(gentle ? 0.12 : 0.34);
       const portrait = $("portrait");

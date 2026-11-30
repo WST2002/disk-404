@@ -107,7 +107,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .r-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) 92%, rgba(255, 170, 80, 0.32), transparent 45%); opacity: 0; transition: opacity 0.6s; }
 
 /* She is never a whole figure: a tall mass of wet black hair behind your shoulder, a sliver of grey face, one eye,
-   and her fingers on your shoulder. Each wrong letter brings her bigger and closer. */
+   with a blood tear. Each wrong letter brings her bigger and closer. */
 .her {
   position: absolute;
   left: calc(70% - var(--creep) * 14%);
@@ -123,7 +123,6 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   transition: left 0.3s, top 0.3s, opacity 0.35s;
 }
 .you { position: absolute; left: 42%; bottom: -30%; z-index: 3; height: 100%; width: auto; transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -12px), 0) translateX(-50%); }
-.fingers { position: absolute; left: 54%; bottom: 14%; z-index: 4; width: clamp(40px, 13%, 130px); height: auto; opacity: 0; transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -12px), 0) rotate(-12deg) scale(calc(0.8 + var(--creep) * 0.6)); transform-origin: 0 100%; transition: opacity 1.2s; }
 .r-candle { position: absolute; left: var(--cx); bottom: 2%; z-index: 5; width: clamp(14px, 4%, 40px); height: auto; transform: translate3d(calc(var(--px, 0) * -26px), 0, 0) translateX(-50%); mix-blend-mode: screen; opacity: 0; }
 .smears { position: absolute; inset: 0; z-index: 6; background: url("/assets/photo/smears.webp") center / cover; opacity: 0.12; pointer-events: none; }
 .stains {
@@ -221,8 +220,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 .scene:is([data-stage="candle"], [data-stage="her"]) .flicker { animation: flicker 3.2s ease-in-out infinite alternate; }
 @keyframes flicker { 0% { opacity: 0.6; } 35% { opacity: 1; } 55% { opacity: 0.75; } 100% { opacity: 0.95; } }
 .scene[data-stage="her"] .her { opacity: 1; }
-.scene[data-stage="her"] .fingers { opacity: 0.9; }
-.scene[data-stage="free"] .her, .scene[data-stage="free"] .fingers { opacity: 0; transition: opacity 1.4s, transform 1.4s; }
+.scene[data-stage="free"] .her { opacity: 0; transition: opacity 1.4s, transform 1.4s; }
 .scene[data-stage="free"] .her { transform: translate(-57%, -24%) scale(calc(1.4 + var(--creep) * 1.4)); transition: opacity 1.4s, transform 1.4s; }
 .scene[data-stage="free"] .dark { opacity: 0.15; transition: opacity 1.6s 0.8s; }
 .scene[data-stage="free"] .reveal { opacity: 1; }
@@ -504,14 +502,9 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 .scratch.show path:nth-child(3) { animation-delay: 0.1s; }
 @keyframes scratch-draw { to { stroke-dashoffset: 0; } }
 @keyframes scratch-fade { 0% { opacity: 1; } 60% { opacity: 0.9; } 100% { opacity: 0; } }
-.press { position: absolute; left: 40%; top: 30%; z-index: 8; display: flex; gap: 6%; width: 14%; opacity: 0; pointer-events: none; }
-.press i { flex: 1; aspect-ratio: 0.75; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, rgba(225, 228, 226, 0.55), rgba(200, 205, 205, 0.15) 70%, transparent); }
-.press i:nth-child(1), .press i:nth-child(4) { transform: translateY(18%); }
-.press.show { animation: press 3s ease-out forwards; }
-@keyframes press { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; } }
 .gentle .scratch.show path { animation: none; stroke-dashoffset: 0; }
-.gentle .scratch.show, .gentle .press.show { animation: soft 4s ease-in-out forwards; }
-@media (prefers-reduced-motion: reduce) { .scratch.show path { animation: none; stroke-dashoffset: 0; } .scratch.show, .press.show { animation: soft 4s ease-in-out forwards; } }
+.gentle .scratch.show { animation: soft 4s ease-in-out forwards; }
+@media (prefers-reduced-motion: reduce) { .scratch.show path { animation: none; stroke-dashoffset: 0; } .scratch.show { animation: soft 4s ease-in-out forwards; } }
 /* Narrow phones: the short error line gets its own row above the buttons; the letters need no repeated heading. */
 @media (max-width: 479px) {
   .bar-row { flex-wrap: wrap; row-gap: 4px; }
@@ -522,13 +515,6 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .ghost-name, .keypad legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* The dripping 404 beside the title. */
-.tag404 { position: absolute; left: -2.2em; top: 0; margin: 0; font: 2rem/1 "BM Display", var(--display); color: #a3101a; text-shadow: 0 0 10px rgba(200, 10, 20, 0.5); }
-.tag404 i { position: absolute; top: 0.9em; width: 2px; border-radius: 0 0 2px 2px; background: #8e0710; }
-.tag404 i:nth-child(1) { left: 0.3em; height: 0.7em; }
-.tag404 i:nth-child(2) { left: 1.05em; height: 1.1em; }
-.tag404 i:nth-child(3) { left: 1.7em; height: 0.5em; }
-@media (max-width: 599px) { .tag404 { display: none; } }
 
 /* ---------- fixes from the live QA ---------- */
 .keypad { width: 100%; min-width: 0; }
@@ -547,3 +533,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 .rules-box { margin-top: 10px; padding: 8px 12px; text-align: left; }
 .rules-box summary { cursor: pointer; font-family: var(--display); font-size: 1.05rem; color: #22190f; }
 .rules-box .rules { margin-top: 6px; font-size: 1rem; }
+
+/* She is unmistakable when she comes: taller than you, behind your right shoulder. */
+.her { left: calc(68% - var(--creep) * 14%); top: calc(22% + var(--creep) * 6%); height: 118%; filter: brightness(calc(0.8 + 0.3 * var(--her-lit))) contrast(1.2); }
+.you { left: 40%; bottom: -34%; height: 104%; }

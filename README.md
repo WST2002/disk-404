@@ -12,28 +12,25 @@ A broken link is a dead end. Most 404 pages say "not found", show a joke, and le
 
 ## The idea
 
-You followed a link that doesn't exist, and now you are somewhere you shouldn't be: the washroom of the Larkspur Dance Studio, alone in front of an old, stained mirror that fills the screen. The page plays out as a short story that happens to you, in the second person, and waits for you whenever you have to act.
+You opened a page that doesn't exist, and now you are somewhere you shouldn't be: the washroom of the Larkspur Dance Studio, in the dark, in front of an old framed mirror above a sink, with one candle. The first line tells you exactly what happened and what to do:
 
-1. **The dark.** A black screen, and blood dripping from the tap. A card asks, before anything else, for two optional things: your **microphone** (you will say her name out loud) and your **camera** (it becomes the mirror). Both stay on your device. Or play without them.
-2. **The washroom fades in.** The mirror, and you in it: your own camera picture, or a dark silhouette lit by the candle.
-3. **The lights buzz and die.** *Strike the match*: a candle lights. Your pointer, finger or the arrow keys move it.
-4. **The legend.** "They say if you say her name three times in the dark, she comes." The name is older than the story: Mary I of England, whose portrait hangs on the wall.
-5. **Say her name**, out loud, three times (or press the button). A red level meter answers your voice. Each time BLOODY MARY is written on the glass in blood and the candle gutters.
-6. **Silence.** She is in the glass, behind your shoulder: a mass of wet black hair, one pale eye, her fingers on your shoulder. You never see her in the room, only in the mirror.
-7. **She speaks:** "You came looking for /_bout-us. I took its first letter. Say it right… or stay." The address bar and the tab title lose that letter too.
-8. **Type the missing letter.**
-   - **Right letter:** she screams without a sound and comes apart, the lights come back on, the mirror shows the real page, and a big **Go to Study** button takes you there. The page is guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room.
-   - **Wrong letter:** the glass cracks, she comes closer to your shoulder, the portrait tilts and darkens, and someone who once said her name wrong tells you what happened to them. There are twelve of them, plus one secret behind a question mark.
+> You opened a page that doesn't exist: /about-us. Bloody Mary took it. Say her name 3 times, then give back its missing first letter to escape.
 
-At every moment you have to act, the control glows and a short order is written next to it in blood-red handwriting: *Strike the match*, *Say her name*, *Type the missing letter*, *Go to Study*. If you do nothing for a few seconds, the story moves on by itself. **Skip the story** is always there, and typing any letter skips straight to the question.
+Right after the page loads, the browser asks for your **camera** (it becomes the mirror) and **microphone** (you say her name out loud). A strip says why, and that nothing is recorded or sent. Say no, and the mirror shows the room and your silhouette instead, and a button replaces your voice.
 
-She only moves while your candle is off her. Look away, and she is closer when you look back. Leave her alone for a while and the time is written in the fog on the glass ("11:34. Still looking?"), with handprints pressed against it from the other side. Switch tabs, and the title says "She's behind you…".
+1. **Say her name, three times.** Out loud (a red level meter answers your voice) or with the glowing button. Each time BLOODY MARY is written on the glass in blood and the candle gutters.
+2. **She is in the glass, behind your shoulder:** taller than you, a mass of wet black hair, a sliver of grey face and one pale eye with a blood tear. "I took the first letter of _BOUT-US. Say it right… or stay." The address bar and the tab title have lost that letter too. The letters appear.
+3. **Type the missing letter.**
+   - **Right letter:** she comes apart, the lights come back, the mirror shows the real page, and a big **Go to Study** button takes you there. The page is guessed from the words in your address: `/about-us` → Study, `/projetcs` → Workshop, `/blgo` → Letter Room.
+   - **Wrong letter:** the glass cracks, a scratch runs across the reflection, she comes closer, and someone who once said her name wrong tells you what happened to them in one line. There are twelve of them (one called her Mary Worth), plus one secret behind a question mark.
 
-The plain way out is always on top: "Error 404: there is no page at this address", with **Go to the home page** (works in a fresh tab with no history) and **Go back** (only shown when you came from this site). When the address looks like a real page, the top bar asks "Looking for Study?" before the story even starts.
+The control you need always glows, with a short order in blood-red handwriting. Typing any letter skips straight to the question. She only moves while your candle is off her. Leave her alone and the time is written in the fog on the glass, with handprints pressed against it from the other side. Switch tabs, and the title says "She's behind you…". The rules are folded under the letters.
 
-| The candle and the legend | She arrives | The right letter |
+The plain way out is always on top: "Error 404: there is no page at this address", with **Go to the home page** and **Back** (to the previous page on this site, or to the home page in a fresh tab). When the address looks like a real page, the top bar asks "Looking for Study?" before you do anything.
+
+| The first screen | She arrives | The right letter |
 |---|---|---|
-| ![Say her name, highlighted, with the candle lit](docs/say-her-name.png) | ![She is behind your shoulder in the glass](docs/her.png) | ![The mirror shows the Study](docs/found.png) |
+| ![The mirror, the candle and the first line](docs/say-her-name.png) | ![She is behind your shoulder in the glass](docs/her.png) | ![The mirror shows the Study](docs/found.png) |
 
 ## Features
 
