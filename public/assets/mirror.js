@@ -169,7 +169,7 @@ function renderSaid(announce = true) {
   if (s.kind === "her") {
     speaker.textContent = t("herSpeaker");
     const herLine = t("herLine", { lower: lowerMasked() });
-    line.textContent = s.story ? `${t("beat1")} ${t("legend")} ${herLine}` : herLine;
+    line.textContent = herLine;
   }
   if (s.kind === "found") {
     speaker.textContent = t("narrator");
@@ -225,11 +225,6 @@ function say(text) {
 /* ---------- the scene, beat by beat ---------- */
 
 function narrate(key, vars = {}) {
-  const node = $("narration");
-  node.textContent = t(key, vars);
-  node.classList.remove("show");
-  void node.offsetWidth;
-  node.classList.add("show");
   said = { kind: "narrate", key, ...vars };
   renderSaid();
 }
@@ -373,10 +368,9 @@ function arrive(asStory = false) {
   $("blood").classList.add("on1", "on2", "on3");
   awaitAction(null);
   $("intro-controls").hidden = true;
-  $("narration").classList.remove("show");
   $("ask").hidden = false;
   sound.play("whisper");
-  said = { kind: "her", story: asStory };
+  said = { kind: "her" };
   renderSaid();
   if (!asStory) say(t("herLine", { lower: lowerMasked() }));
   awaitAction("type");
@@ -431,8 +425,8 @@ function step(amount) {
 
 function crack() {
   const box = $("cracks");
-  const x0 = 80 + Math.random() * 440;
-  const y0 = 50 + Math.random() * 260;
+  const x0 = 170 + Math.random() * 260;
+  const y0 = 110 + Math.random() * 180;
   const arms = 6 + Math.floor(Math.random() * 4);
   for (let a = 0; a < arms; a++) {
     let x = x0;
@@ -441,8 +435,8 @@ function crack() {
     let d = `M${x0.toFixed(0)} ${y0.toFixed(0)}`;
     for (let s = 0; s < 6 + Math.random() * 5; s++) {
       dir += (Math.random() - 0.5) * 0.6;
-      x += Math.cos(dir) * (10 + Math.random() * 18);
-      y += Math.sin(dir) * (8 + Math.random() * 14);
+      x += Math.cos(dir) * (18 + Math.random() * 26);
+      y += Math.sin(dir) * (14 + Math.random() * 20);
       d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
     }
     box.append(svg("path", { d }));
@@ -476,7 +470,7 @@ function attempt(raw) {
     if (!solved) {
       crack();
       sound.play("crack");
-      step(gentle ? 0.1 : 0.25);
+      step(gentle ? 0.12 : 0.34);
       const portrait = $("portrait");
       portrait.style.setProperty("--wrongs", String(wrongTries));
       portrait.classList.toggle("odd", wrongTries % 2 === 1);
@@ -504,6 +498,7 @@ function solve() {
   setTimeout(() => sound.play("chimes"), 900);
   sound.calm();
   sound.setCloseness(0);
+  $("ask").hidden = true;
   $("reveal-name").textContent = room(homeDoor).plate;
   $("reveal-path").textContent = guess.route.path;
   renderName();
