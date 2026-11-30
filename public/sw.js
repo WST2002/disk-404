@@ -1,6 +1,6 @@
 // Offline support: pages and files come from the network first, so live status codes (404 included) stay real.
 // When the network is gone, the cached Mirror 404 page still shows up for any address.
-const CACHE = "mirror-404-v2";
+const CACHE = "mirror-404-v3";
 const FILES = [
   "/404.html",
   "/assets/site.css",
@@ -10,6 +10,9 @@ const FILES = [
   "/assets/core.js",
   "/assets/strings.js",
   "/assets/fell.woff2",
+  "/assets/bm-display.woff2",
+  "/assets/photo/wall.webp",
+  "/assets/photo/reflection.webp",
   "/assets/candle.svg",
   "/assets/mary-i.webp",
 ];

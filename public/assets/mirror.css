@@ -2,6 +2,10 @@
    Graded like a horror film: crushed blacks, cold green-grey, only the candle warm and the blood red.
    Narrow screens stack the story under the scene; wide screens lay it over the bottom of a full-height scene. */
 
+/* Display face for the title and the 404 only: a subset of Creepster by Font Diner (SIL Open Font License 1.1,
+   see OFL-Creepster.txt), renamed because it is a subset. */
+@font-face { font-family: "BM Display"; src: url("/assets/bm-display.woff2") format("woff2"); font-display: swap; }
+
 body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; background: #030303; }
 
 /* ---------- top bar: a slim dark strip, always a way out ---------- */
@@ -225,7 +229,7 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
 @keyframes gutter-dark { 40% { opacity: 1; background: #000; } }
 
 .title-card { position: absolute; left: 50%; top: 10px; z-index: 14; width: max-content; max-width: 92%; transform: translateX(-50%); text-align: center; pointer-events: none; }
-.title-card h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 2.2rem); letter-spacing: 0.14em; color: #c4121c; text-shadow: 0 0 18px rgba(200, 10, 20, 0.5), 0 2px 0 #000; }
+.title-card h1 { margin: 0; font-family: "BM Display", var(--display); font-size: clamp(1.4rem, 3.4vw, 2.6rem); letter-spacing: 0.08em; color: #c4121c; text-shadow: 0 0 18px rgba(200, 10, 20, 0.5), 0 2px 0 #000; }
 .title-card p { margin: 2px 0 0; color: #b9b2a3; font-size: 0.82rem; text-shadow: 0 1px 2px #000; }
 
 .chant {
@@ -417,10 +421,11 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .ghost-name, .howto, .keypad legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .line { font-size: clamp(1.15rem, 0.8rem + 0.7vw, 1.6rem); }
   .portrait { top: 22%; }
-  .consent { top: auto; bottom: 4svh; }
 }
+/* Phones on their side: the bar scrolls with the page instead of sitting over the short scene. */
 @media (orientation: landscape) and (max-height: 619px) {
-  .scene { height: max(280px, 82svh); }
+  .bar { position: relative; }
+  .scene { --mirror-top: 46px; --mirror-h: calc(86% - 46px); height: max(260px, calc(100svh - 70px)); }
   .title-card p { display: none; }
 }
 @media (max-width: 599px) {
@@ -430,7 +435,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 }
 /* Upright phones: once she arrives, her line and the first row of letters fit on the first screen. */
 @media (max-width: 599px) and (orientation: portrait) {
-  .scene { --mirror-top: 15%; --mirror-h: 62%; height: max(300px, min(60svh, calc(100svh - 330px))); }
+  .scene { --mirror-top: 64px; --mirror-h: calc(88% - 64px); height: max(250px, min(50svh, calc(100svh - 400px))); }
   .mirror { width: 84%; }
 }
 
@@ -476,7 +481,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 }
 
 /* ---------- the consent card and the live voice meter ---------- */
-.consent { position: absolute; left: 50%; top: calc(var(--bar-h, 0px) + 70px); z-index: 15; width: min(92%, 40rem); margin: 0; transform: translateX(-50%); padding: 10px 14px; border: 1px solid rgba(255, 60, 70, 0.4); border-radius: 6px; background: rgba(8, 3, 4, 0.88); color: #efe8dc; font-size: 0.95rem; line-height: 1.4; text-align: center; }
+.consent { margin: 0; padding: 10px 14px; border: 1px solid rgba(255, 60, 70, 0.4); border-radius: 6px; background: rgba(8, 3, 4, 0.88); color: #efe8dc; font-size: 0.95rem; line-height: 1.4; text-align: center; }
 .mic-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 30px; }
 .mic-meter i { width: 5px; height: 100%; border-radius: 2px; background: #b3121c; box-shadow: 0 0 8px rgba(220, 20, 30, 0.7); transform-origin: 50% 100%; transform: scaleY(calc(0.12 + var(--mic, 0) * 0.88)); transition: transform 0.08s; }
 .mic-meter i:nth-child(2n) { transform: scaleY(calc(0.1 + var(--mic, 0) * 0.6)); }
@@ -506,3 +511,20 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 .gentle .scratch.show path { animation: none; stroke-dashoffset: 0; }
 .gentle .scratch.show, .gentle .press.show { animation: soft 4s ease-in-out forwards; }
 @media (prefers-reduced-motion: reduce) { .scratch.show path { animation: none; stroke-dashoffset: 0; } .scratch.show, .press.show { animation: soft 4s ease-in-out forwards; } }
+/* Narrow phones: the short error line gets its own row above the buttons; the letters need no repeated heading. */
+@media (max-width: 479px) {
+  .bar-row { flex-wrap: wrap; row-gap: 4px; }
+  .plain { flex-basis: 100%; }
+  .ways { margin-right: auto; }
+}
+@media (max-width: 599px) {
+  .ghost-name, .keypad legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* The dripping 404 beside the title. */
+.tag404 { position: absolute; left: -2.6em; top: 0.1em; margin: 0; font: 1.4rem/1 "BM Display", var(--display); color: #a3101a; text-shadow: 0 0 10px rgba(200, 10, 20, 0.5); }
+.tag404 i { position: absolute; top: 0.9em; width: 2px; border-radius: 0 0 2px 2px; background: #8e0710; }
+.tag404 i:nth-child(1) { left: 0.3em; height: 0.7em; }
+.tag404 i:nth-child(2) { left: 1.05em; height: 1.1em; }
+.tag404 i:nth-child(3) { left: 1.7em; height: 0.5em; }
+@media (max-width: 599px) { .tag404 { display: none; } }

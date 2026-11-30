@@ -73,7 +73,7 @@ export const TEXT = {
     "sfxBuzz": "[the lights buzz and go out]",
     "sfxMatch": "[a match strikes]",
     "sfxChant": "[whispered: Bloody Mary…]",
-    "sfxDrone": "[a low hum fills the room]",
+    "sfxDrone": "[a low hum and distant wind fill the room]",
     "sfxHeart": "[a heartbeat, getting faster]",
     "sfxBreath": "[slow breathing, right beside your ear]",
     "sfxMary": "[a whisper: Mary…]",
@@ -96,7 +96,8 @@ export const TEXT = {
     "louder": "Say it louder… or press",
     "micOff": "Mic off",
     "plainShort": "Error 404 · no page here",
-    "consentStrip": "She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent."
+    "consentStrip": "She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent.",
+    "sfxCrackle": "[the candle wick crackles]"
   },
   "hi": {
     "homeShort": "होम",
@@ -170,7 +171,7 @@ export const TEXT = {
     "sfxBuzz": "[बत्तियाँ भिनभिनाकर बुझ जाती हैं]",
     "sfxMatch": "[माचिस जलती है]",
     "sfxChant": "[फुसफुसाहट: ब्लडी मैरी…]",
-    "sfxDrone": "[कमरे में एक धीमी गूँज भर जाती है]",
+    "sfxDrone": "[धीमी गूँज और दूर की हवा कमरे में भर जाती है]",
     "sfxHeart": "[दिल की धड़कन, तेज़ होती हुई]",
     "sfxBreath": "[ठीक तुम्हारे कान के पास धीमी साँसें]",
     "sfxMary": "[एक फुसफुसाहट: मैरी…]",
@@ -193,7 +194,8 @@ export const TEXT = {
     "louder": "और ज़ोर से बोलो… या दबाओ",
     "micOff": "माइक बंद करें",
     "plainShort": "त्रुटि 404 · यहाँ कोई पेज नहीं",
-    "consentStrip": "उसे आपका कैमरा (आईना) और माइक्रोफ़ोन (उसका नाम बोलने के लिए) चाहिए। दोनों इसी डिवाइस पर रहते हैं। कुछ भी रिकॉर्ड या भेजा नहीं जाता।"
+    "consentStrip": "उसे आपका कैमरा (आईना) और माइक्रोफ़ोन (उसका नाम बोलने के लिए) चाहिए। दोनों इसी डिवाइस पर रहते हैं। कुछ भी रिकॉर्ड या भेजा नहीं जाता।",
+    "sfxCrackle": "[मोमबत्ती की बाती चटकती है]"
   },
   "es": {
     "homeShort": "Inicio",
@@ -267,7 +269,7 @@ export const TEXT = {
     "sfxBuzz": "[las luces zumban y se apagan]",
     "sfxMatch": "[se enciende una cerilla]",
     "sfxChant": "[susurrado: Bloody Mary…]",
-    "sfxDrone": "[un zumbido grave llena el cuarto]",
+    "sfxDrone": "[un zumbido grave y viento lejano llenan el cuarto]",
     "sfxHeart": "[un latido, cada vez más rápido]",
     "sfxBreath": "[una respiración lenta, justo junto a tu oído]",
     "sfxMary": "[un susurro: Mary…]",
@@ -290,7 +292,8 @@ export const TEXT = {
     "louder": "Dilo más fuerte… o pulsa",
     "micOff": "Apagar micrófono",
     "plainShort": "Error 404 · aquí no hay página",
-    "consentStrip": "Necesita tu cámara (el espejo) y tu micrófono (decir su nombre). Ambos se quedan en este dispositivo. No se graba ni se envía nada."
+    "consentStrip": "Necesita tu cámara (el espejo) y tu micrófono (decir su nombre). Ambos se quedan en este dispositivo. No se graba ni se envía nada.",
+    "sfxCrackle": "[la mecha de la vela crepita]"
   }
 };
 

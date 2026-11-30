@@ -83,6 +83,7 @@ Browser checks (`e2e/`, Playwright), each with the site's address as the argumen
 - Washroom wall and the room behind you: Greg Zaal, *Creepy Bathroom* (Poly Haven), CC0. https://commons.wikimedia.org/wiki/File:Creepy_bathroom_%E2%80%93_Panorama_(Greg_Zaal_via_Poly_Haven).jpg · https://polyhaven.com/a/creepy_bathroom
 - Sink and tap: Tomwsulcer, *Faucet in a bathroom sink*, CC0 (tinted red). https://commons.wikimedia.org/wiki/File:Faucet_in_a_bathroom_sink.jpg
 - Candle: *Burning candle on black background*, public domain. https://commons.wikimedia.org/wiki/File:Burning_candle_on_black_background.jpg
+- Title font: a subset of [Creepster](https://fonts.google.com/specimen/Creepster) by Font Diner, SIL Open Font License 1.1 (`public/assets/OFL-Creepster.txt`), served as "BM Display".
 - Font: [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English) by Igino Marini, SIL Open Font License 1.1 (`public/assets/OFL-IMFellEnglish.txt`).
 - Sounds: generated in the browser with the Web Audio API; no audio files.
 - Her shape, the silhouette, the blood on the glass, the cracks and the handprints are drawn in SVG and CSS.

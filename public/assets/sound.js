@@ -54,7 +54,25 @@ export function createSound(caption) {
       o.start();
       return o;
     });
-    drone = { out, oscs };
+    // Wind far away outside: slow, filtered noise under the hum.
+    const air = ctx.createBufferSource();
+    air.buffer = noiseBuffer(4);
+    air.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 380;
+    band.Q.value = 0.7;
+    const sway = ctx.createOscillator();
+    const swayDepth = ctx.createGain();
+    sway.frequency.value = 0.07;
+    swayDepth.gain.value = 220;
+    sway.connect(swayDepth).connect(band.frequency);
+    const airLevel = ctx.createGain();
+    airLevel.gain.value = 0.18;
+    air.connect(band).connect(airLevel).connect(out);
+    air.start();
+    sway.start();
+    drone = { out, oscs: [...oscs, air, sway] };
     caption("sfxDrone");
   }
 
@@ -146,6 +164,13 @@ export function createSound(caption) {
     o.start(now);
     o.stop(now + 0.2);
     once("sfxDrip");
+  }
+
+  // The candle wick crackling: a couple of tiny, quiet ticks.
+  function crackle() {
+    const now = ctx.currentTime;
+    for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) tick(now + Math.random() * 0.12, 3500 + Math.random() * 2500, gentle ? 0.08 : 0.16, 0.02);
+    once("sfxCrackle");
   }
 
   // Slow breathing right beside one ear: a filtered breath in, a pause, a longer breath out.
@@ -285,6 +310,7 @@ export function createSound(caption) {
       next();
     };
     loop(drip, 2.5, 6);
+    loop(() => { if (!calmed) crackle(); }, 0.5, 1.8);
     loop(() => { if (!calmed) breath(); }, 9, 16);
     loop(() => { if (!calmed) mary(); }, 22, 34);
   }

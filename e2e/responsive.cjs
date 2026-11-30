@@ -5,7 +5,9 @@
 const { chromium } = require(process.env.PW || "playwright");
 const base = process.argv[2] || "http://localhost:4040";
 const shots = process.argv[3];
-const sizes = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1024, 768], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [740, 360], [844, 390]];
+const all = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1024, 768], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [740, 360], [844, 390]];
+// SIZES=320x640,360x740 runs only those sizes.
+const sizes = process.env.SIZES ? process.env.SIZES.split(",").map((s) => s.split("x").map(Number)) : all;
 const BLOCKS = ["#consent", "#mirror", ".bar", "#place-title", ".title-card p", ".portrait", "#fogname", ".caption .voice", "#act-wrap", "#skip-intro", "#type-prompt", "#ghost-name", "#keys", "#hint", ".howto", "#cta"];
 
 function measure(blocks) {
