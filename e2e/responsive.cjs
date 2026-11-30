@@ -8,7 +8,7 @@ const shots = process.argv[3];
 const all = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1024, 768], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [740, 360], [844, 390]];
 // SIZES=320x640,360x740 runs only those sizes.
 const sizes = process.env.SIZES ? process.env.SIZES.split(",").map((s) => s.split("x").map(Number)) : all;
-const BLOCKS = ["#consent", "#mirror", ".bar", "#place-title", ".title-card p", ".portrait", "#fogname", ".caption .voice", "#act-wrap", "#skip-intro", "#type-prompt", "#ghost-name", "#keys", "#hint", ".howto", "#cta"];
+const BLOCKS = ["#consent", "#mirror", ".bar", "#place-title", ".title-card p", ".portrait", "#fogname", ".caption .voice", "#act-wrap", "#type-prompt", "#ghost-name", "#keys", "#hint", ".howto", "#cta"];
 
 function measure(blocks) {
   const vw = document.documentElement.clientWidth;
@@ -64,13 +64,12 @@ function measure(blocks) {
       await p.waitForTimeout(300);
       await beat("1-intro");
       await p.waitForSelector("#act-wrap:not([hidden])", { timeout: 10000 });
-      await beat("2-match");
+      await beat("2-say");
       await p.locator("#act").click();
       await p.waitForFunction(() => /\d/.test(document.querySelector("#act-prompt").textContent) && !document.querySelector("#act-wrap").hidden, null, { timeout: 9000 });
       await p.locator("#act").click();
       await p.waitForTimeout(300);
       await beat("3-chant");
-      await p.locator("#act").click();
       await p.locator("#act").click();
       await p.waitForSelector("#ask:not([hidden])", { timeout: 6000 });
       await p.waitForTimeout(400);
