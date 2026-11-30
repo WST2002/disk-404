@@ -120,6 +120,26 @@ function mirrorTexture() {
   });
 }
 
+// Soft, tileable smoke: many blurred blobs, wrapped at the edges so the texture can scroll forever.
+function smokeTexture() {
+  const tex = canvasTexture(256, 256, (g, w, h) => {
+    for (let i = 0; i < 70; i++) {
+      const x = Math.random() * w;
+      const y = h * 0.15 + Math.random() * h * 0.7;
+      const r = 18 + Math.random() * 46;
+      for (const [dx, dy] of [[0, 0], [-w, 0], [w, 0]]) {
+        const blob = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        blob.addColorStop(0, `rgba(255,255,255,${0.08 + Math.random() * 0.1})`);
+        blob.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = blob;
+        g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+      }
+    }
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
 // Fog on the glass with a name written in it backwards, the way a finger writes on a mirror.
 function fogNameTexture(text, font, mirrored) {
   return canvasTexture(1024, 200, (g, w, h) => {
@@ -319,6 +339,18 @@ export async function createWorld(canvas, opts) {
   const cracks = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, depthWrite: false, opacity: 0.85 }));
   cracks.renderOrder = 7;
   scene.add(cracks);
+  // Condensation on the glass. The pointer wipes a clear patch, and the breath of the room slowly fogs it again.
+  const misty = document.createElement("canvas");
+  misty.width = 512;
+  misty.height = 256;
+  const mistyCtx = misty.getContext("2d");
+  mistyCtx.fillStyle = "rgba(215,224,238,0.85)";
+  mistyCtx.fillRect(0, 0, 512, 256);
+  const mistyTex = new THREE.CanvasTexture(misty);
+  const condensation = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mistyTex, transparent: true, depthWrite: false, opacity: 0.26 }));
+  condensation.renderOrder = 7;
+  scene.add(condensation);
+  const glassPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -DOOR_Z);
   const fogName = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fogNameTexture(opts.masked, font, true), transparent: true, depthWrite: false }));
   fogName.renderOrder = 7;
   scene.add(fogName);
@@ -418,6 +450,25 @@ export async function createWorld(canvas, opts) {
   }
 
   await pause();
+
+  /* ---------- smoke: layers drifting behind the glass (in the reflection) and low in front of it ---------- */
+  const smokeTex = smokeTexture();
+  const smoke = [
+    { z: DOOR_Z - 2.4, y: 1.5, h: 3.4, speed: 0.006, alpha: 0.32, order: 1 },
+    { z: DOOR_Z - 1.1, y: 1.1, h: 2.8, speed: -0.009, alpha: 0.28, order: 1 },
+    { z: DOOR_Z + 0.6, y: 0.7, h: 1.8, speed: 0.012, alpha: 0.22, order: 8 },
+    { z: DOOR_Z + 1.6, y: 0.45, h: 1.3, speed: -0.016, alpha: 0.18, order: 8 },
+  ].map((s, i) => {
+    const map = smokeTex.clone();
+    map.needsUpdate = true;
+    map.repeat.set(1.6 + i * 0.4, 1);
+    map.offset.x = Math.random();
+    const mat = new THREE.MeshBasicMaterial({ map, color: 0xaab4c8, transparent: true, depthWrite: false, opacity: s.alpha });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    mesh.renderOrder = s.order;
+    scene.add(mesh);
+    return { ...s, mesh, mat, map, phase: Math.random() * 6 };
+  });
 
   /* ---------- the visitor's lantern ---------- */
   const lantern = new THREE.Group();
@@ -519,7 +570,7 @@ export async function createWorld(canvas, opts) {
     userMoved: false, intro: 0, camBase: new THREE.Vector3(), lookAt: new THREE.Vector3(),
     halfX: 2, gone: false, shake: 0,
     story: null, strays: [], label: null, flyers: [], closeAt: [], avoid: null,
-    gs: 1.05, lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
+    gs: 1.05, wallX: 3, wasLit: true, refog: 0, lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
   };
   const screenA = new THREE.Vector3();
   const screenB = new THREE.Vector3();
@@ -549,6 +600,13 @@ export async function createWorld(canvas, opts) {
     mirrorTex.repeat.set(wallX * 0.6, 1.5);
     cracks.scale.set(wallX * 2, 4.6, 1);
     cracks.position.set(0, 2.3, DOOR_Z + 0.08);
+    state.wallX = wallX;
+    condensation.scale.set(wallX * 2, 4.6, 1);
+    condensation.position.set(0, 2.3, DOOR_Z + 0.07);
+    smoke.forEach((s) => {
+      s.mesh.scale.set(wallX * 2 + 3, s.h, 1);
+      s.mesh.position.set(0, s.y, s.z);
+    });
     const nameW = Math.min(4.2, half * 1.6);
     fogName.scale.set(nameW, nameW * (200 / 1024), 1);
     fogName.position.set(0, DOOR_H + 0.42, DOOR_Z + 0.06);
@@ -629,10 +687,30 @@ export async function createWorld(canvas, opts) {
   }
 
   function setPointer(x, y) {
-    if (rayFromScreen(x, y).intersectPlane(lightPlane, tmp)) {
+    const ray = rayFromScreen(x, y);
+    if (ray.intersectPlane(lightPlane, tmp)) {
       state.lightGoal.copy(clampLight(tmp));
       state.userMoved = true;
     }
+    if (ray.intersectPlane(glassPlane, tmp)) wipe(tmp);
+  }
+
+  // Wipe a soft clear patch in the condensation where the pointer crosses the glass.
+  function wipe(p) {
+    const u = (p.x + state.wallX) / (state.wallX * 2);
+    const v = 1 - p.y / 4.6;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return;
+    const x = u * 512;
+    const y = v * 256;
+    const r = 26;
+    const hole = mistyCtx.createRadialGradient(x, y, 0, x, y, r);
+    hole.addColorStop(0, "rgba(0,0,0,1)");
+    hole.addColorStop(1, "rgba(0,0,0,0)");
+    mistyCtx.globalCompositeOperation = "destination-out";
+    mistyCtx.fillStyle = hole;
+    mistyCtx.fillRect(x - r, y - r, r * 2, r * 2);
+    mistyCtx.globalCompositeOperation = "source-over";
+    mistyTex.needsUpdate = true;
   }
 
   function nudge(dx, dy) {
@@ -827,6 +905,13 @@ export async function createWorld(canvas, opts) {
 
   // The ghost never moves while the lantern is on it. Each moment it spends in the dark, it comes a step closer.
   function animateGhostIdle(t, dt) {
+    // The moment the light leaves her, everything holds its breath before she moves.
+    if (state.lit < 0.35 && state.wasLit && state.intro > 2.6) {
+      state.wasLit = false;
+      state.stepTimer = Math.max(state.stepTimer, 1.1);
+      opts.onCue?.("dark");
+    }
+    if (state.lit > 0.6) state.wasLit = true;
     if (state.lit < 0.35 && state.intro > 2.6) {
       state.stepTimer -= dt;
       if (state.stepTimer <= 0) {
@@ -1060,6 +1145,21 @@ export async function createWorld(canvas, opts) {
       }
       dustGeo.attributes.position.needsUpdate = true;
       beam.material.opacity = 0.1 + Math.sin(t * 0.7) * 0.03;
+      smoke.forEach((s) => {
+        s.map.offset.x += s.speed * dt * 6;
+        s.mat.opacity = s.alpha * (0.8 + Math.sin(t * 0.25 + s.phase) * 0.2) * (1 - state.warm * 0.6);
+      });
+    }
+    state.refog += dt;
+    if (state.refog > 0.5) {
+      state.refog = 0;
+      // Once the name is right the glass stays clear; until then it slowly fogs over again.
+      if (state.warmGoal) mistyCtx.clearRect(0, 0, 512, 256);
+      else {
+        mistyCtx.fillStyle = "rgba(215,224,238,0.03)";
+        mistyCtx.fillRect(0, 0, 512, 256);
+      }
+      mistyTex.needsUpdate = true;
     }
 
     applyCamera(t);
