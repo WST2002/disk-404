@@ -183,6 +183,7 @@ export function enable() {
 export function disable() {
   on = false;
   try {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
     for (const n of live) {
       try { n.stop(); } catch { /* already stopped */ }
     }
@@ -195,7 +196,28 @@ export function isOn() {
   return ready() ? true : false;
 }
 
+const TALK = {
+  bolt: { pitch: 1.9, rate: 1.45 },
+  nib: { pitch: 0.55, rate: 1.3 },
+  cog: { pitch: 2, rate: 1.55 },
+  pip: { pitch: 1.3, rate: 1.2 },
+  both: { pitch: 1.5, rate: 1.45 },
+};
+
+function talk(robot, text, mood) {
+  if (!('speechSynthesis' in window)) return 0;
+  const v = TALK[robot] || TALK.pip;
+  const u = new SpeechSynthesisUtterance(text.split('/').join(' '));
+  u.lang = document.documentElement.lang || 'en';
+  u.pitch = v.pitch;
+  u.rate = v.rate * (mood === 'angry' ? 1.15 : 1);
+  u.volume = 0.9;
+  speechSynthesis.speak(u);
+  return Math.round((text.length * 62) / u.rate);
+}
+
 export const speak = safe((robot, text, mood = 'happy') => {
+  const said = talk(robot, text, mood);
   const m = MOODS[mood] || MOODS.happy;
   const units = syllables(text);
   if (!units.includes('s')) return 0;
@@ -206,7 +228,7 @@ export const speak = safe((robot, text, mood = 'happy') => {
     const v = VOICES[r];
     if (v) dur = Math.max(dur, voiceLine(v, units, m, mood, t0));
   }
-  return Math.round(dur * 1000);
+  return Math.max(Math.round(dur * 1000), said);
 });
 
 export const step = safe(() => {
