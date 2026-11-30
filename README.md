@@ -33,6 +33,8 @@ Tap any robot to hear another silly line.
 - Fits the first screen from 320 px phones to 1920 px desktops and landscape phones.
 - Works offline after one visit (service worker, network first so status codes stay real).
 - No trackers, no third-party requests, no build step.
+- Candy-style buttons, a 404 sticker, a comic speech bubble and tap hints (a pointer, a glow on the curtain and on the Home door).
+- On a Home-door click all four robots march through the door, Pip last, before the camera flies in.
 
 ## How it is built
 
@@ -73,6 +75,8 @@ node e2e/offline.cjs http://localhost:4095
 ## Credits
 
 - Robots, curtain and door are original SVG and CSS made for this project.
+- Font: [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors, SIL Open Font License 1.1 (`public/assets/OFL-Fredoka.txt`), self-hosted, for headings and buttons.
+- The real pages (home, README, Programs, Letters) are part of the same robot workshop story.
 - Sounds are generated in the browser; no audio files are used.
 
 ## AI disclosure
