@@ -54,6 +54,8 @@ function measure(blocks) {
     for (const lang of ["en", "hi", "es"]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: lang, hasTouch: w < 900 });
       const p = await ctx.newPage();
+      // The story says her name by itself after a few idle seconds, so only press while the button is there.
+      const sayHer = async () => { if (await p.locator("#act").isVisible()) await p.locator("#act").click(); };
       const beat = async (name) => {
         const r = await p.evaluate(measure, BLOCKS);
         log(r.scroll <= 0 && !r.clash.length && !r.outside.length, `${w}x${h} ${lang} ${name} scroll=${r.scroll} ${r.clash.join(",")} ${r.outside.join(",")}`);
@@ -65,12 +67,12 @@ function measure(blocks) {
       await beat("1-intro");
       await p.waitForSelector("#act-wrap:not([hidden])", { timeout: 10000 });
       await beat("2-say");
-      await p.locator("#act").click();
-      await p.waitForFunction(() => /\d/.test(document.querySelector("#act-prompt").textContent) && !document.querySelector("#act-wrap").hidden, null, { timeout: 9000 });
-      await p.locator("#act").click();
+      await sayHer();
+      await p.waitForFunction(() => /\d/.test(document.querySelector("#act-prompt").textContent) && !document.querySelector("#act-wrap").hidden, null, { timeout: 9000 }).catch(() => null);
+      await sayHer();
       await p.waitForTimeout(300);
       await beat("3-chant");
-      await p.locator("#act").click();
+      await sayHer();
       await p.waitForSelector("#ask:not([hidden])", { timeout: 6000 });
       await p.waitForTimeout(400);
       const keysOnScreen = await p.evaluate(() => document.querySelector("#keys button").getBoundingClientRect().bottom <= innerHeight);
