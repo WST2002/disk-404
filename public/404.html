@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>404: page not found · Mirror 404</title>
+<title>404: page not found · BLOODY MARY · Mirror 404</title>
 <meta name="description" content="Error 404. In Mirror 404 a missing page is a name fogged backwards on an old dance-studio mirror, with its first letter wiped away. Type the true first letter to clear the glass and find the page, or go to the home page.">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" href="/assets/lantern.svg" type="image/svg+xml">
@@ -43,9 +43,10 @@
     <p class="scrawl" id="scrawl" aria-hidden="true"></p>
     <p class="whisper" id="whisper" aria-hidden="true"></p>
     <div class="ghost2d needs-js" id="ghost2d" aria-hidden="true"></div>
+    <p class="chant" id="chant" aria-hidden="true"></p>
     <div class="title-card">
-      <h1 id="place-title"><span data-t="place">Mirror 404</span></h1>
-      <p data-t="placeLine">the last unbroken mirror in the Larkspur Dance Studio, closed since 1987</p>
+      <h1 id="place-title"><span data-t="place">BLOODY MARY</span></h1>
+      <p data-t="placeLine">Mirror 404 · the last unbroken mirror in the Larkspur Dance Studio, closed since 1987</p>
     </div>
     <nav class="doors" id="doors" data-tl="doorsLabel" aria-label="Doors in the hallway">
       <a class="door" href="/" data-room="hall"><span class="plate">Lobby</span></a>
@@ -57,14 +58,15 @@
 
   <section class="talk" id="talk" aria-labelledby="speaker">
     <div class="voice" aria-live="polite">
-      <p class="speaker" id="speaker">In the mirror</p>
-      <p class="line" id="line">The glass fogs over. A name is written in it backwards: _AGE. Its first letter has been wiped away. Say the name right, and she will let it go.</p>
+      <p class="speaker" id="speaker">Taped beside the mirror</p>
+      <p class="line" id="line">Lights off. Only the candle. Face the glass and say her name three times. Then she will show you the name she stole.</p>
       <div class="story" id="story" hidden>
         <p class="speaker" id="story-speaker"></p>
         <p class="line" id="story-line"></p>
       </div>
       <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a></p>
     </div>
+    <p class="ritual needs-js" id="ritual"><button class="btn big say" type="button" id="say-name" data-t="sayName">Say her name</button> <button class="btn skip" type="button" id="skip-ritual" data-t="skipRitual">Skip</button></p>
     <div class="ask needs-js">
       <p class="ghost-name" id="ghost-name" aria-hidden="true">_AGE</p>
       <fieldset class="keypad">
@@ -88,6 +90,13 @@
         <li data-t="rule3">If something is missing, she took it.</li>
         <li data-t="rule4">Say it right and she lets it go.</li>
       </ol>
+    </section>
+    <section class="card portrait-card" aria-labelledby="portrait-title">
+      <h2 id="portrait-title" data-t="portraitTitle">The portrait beside the mirror</h2>
+      <figure>
+        <img src="/assets/mary-i.webp" width="256" height="324" loading="lazy" decoding="async" alt="Oil portrait of Queen Mary I of England, seated, in a dark gown with a jewelled brooch." data-tl="portraitAlt">
+        <figcaption data-t="plaque">Mary I of England, 1554 · they named her after the queen</figcaption>
+      </figure>
     </section>
     <section class="card" aria-labelledby="explain-title">
       <h2 id="explain-title" data-t="explainTitle">What happened</h2>
@@ -115,6 +124,6 @@
     </section>
   </div>
 </main>
-<footer class="site"><a href="/">Mirror 404</a><p class="credit" data-t="credit">Inspired by the Bloody Mary mirror legend (folklore). Mirror 404 is invented.</p></footer>
+<footer class="site"><a href="/">Mirror 404</a><p class="credit" data-t="credit">Inspired by the Bloody Mary legend (folklore). Portrait: Antonis Mor, Mary I of England, 1554, public domain. Mirror 404 is invented.</p></footer>
 </body>
 </html>

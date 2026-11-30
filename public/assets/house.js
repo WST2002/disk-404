@@ -39,7 +39,10 @@ let doorLinks = [...document.querySelectorAll("#doors .door")];
 let lang = pickLang();
 let solved = false;
 let wrongTries = 0;
-let said = { kind: "intro" };
+// The ritual: say her name three times before she comes. Gentle mode and reduced motion skip it.
+let ritual = gentle ? 3 : 0;
+let chanting = false;
+let said = { kind: ritual >= 3 ? "intro" : "ritual" };
 let seen = loadSeen();
 let secretFound = read(STORE_SECRET) === "1";
 let world = null;
@@ -222,6 +225,7 @@ function setGentle(on) {
   $("gentle").setAttribute("aria-pressed", String(on));
   world?.setGentle?.(on);
   sound.setGentle(on);
+  if (on && ritual < 3) finishRitual();
 }
 
 function withLink(text, label, href) {
@@ -254,6 +258,11 @@ function renderSaid(announce = true) {
     $("cta-link").textContent = `${t("cta", { room: room(homeDoor).plate })} →`;
   }
   const s = said;
+  $("ritual").hidden = ritual >= 3;
+  if (s.kind === "ritual") {
+    $("speaker").textContent = t("ritualSpeaker");
+    $("line").textContent = t("ritualLine");
+  }
   if (s.kind === "intro") $("line").textContent = t("intro", { masked: page.masked });
   if (s.kind === "found") $("whisper").classList.remove("show");
   if (s.kind === "found") {
@@ -309,7 +318,48 @@ function storyDoor(k) {
   return others[k % others.length];
 }
 
+/* ---------- the ritual ---------- */
+
+function showChant(n) {
+  const node = $("chant");
+  node.textContent = t("chantN", { n });
+  node.classList.remove("show");
+  void node.offsetWidth;
+  node.classList.add("show");
+  say(t("chantN", { n }));
+}
+
+function startChant() {
+  if (chanting || ritual >= 3) return;
+  chanting = true;
+  [1, 2, 3].forEach((n, i) => setTimeout(() => {
+    if (ritual >= 3) return;
+    ritual = n;
+    showChant(n);
+    world?.chant?.(n);
+    sound.play("chant");
+  }, i * 1000));
+  setTimeout(finishRitual, 2900);
+}
+
+function finishRitual() {
+  if (ritual >= 3 && said.kind !== "ritual") return;
+  ritual = 3;
+  world?.chant?.(3);
+  world?.arrive?.();
+  sound.play("whisper");
+  said = { kind: "intro" };
+  renderSaid();
+  if (document.activeElement?.closest?.("#ritual") || document.activeElement === document.body) {
+    document.querySelector("#keys button")?.focus({ preventScroll: true });
+  }
+}
+
 function attempt(raw) {
+  if (ritual < 3) {
+    if (normaliseKey(raw)) startChant();
+    return;
+  }
   const char = normaliseKey(raw);
   if (!char) return;
   if (/[0-9]/.test(char) && !digitName) return;
@@ -512,6 +562,7 @@ async function startWorld() {
       masked: page.masked,
       font: FONT,
       reducedMotion: gentle,
+      arrived: ritual >= 3,
       doors: ROUTES.map((_, i) => ({ warm: i === homeDoor, plate: room(i).plate })),
       onFrame: placeDoors,
       onCue,
@@ -575,6 +626,8 @@ function stageInView() {
 }
 
 function wire() {
+  $("say-name").addEventListener("click", startChant);
+  $("skip-ritual").addEventListener("click", finishRitual);
   $("sound").addEventListener("click", () => {
     const on = sound.toggle();
     $("sound").setAttribute("aria-pressed", String(on));

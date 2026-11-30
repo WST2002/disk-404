@@ -40,7 +40,13 @@ function watch(page) {
     check(page.url().endsWith("/deep/lost/_age"), `${vp.name}: address bar loses the first letter (${page.url()})`);
     check((await page.title()).includes("/deep/lost/_age"), `${vp.name}: tab title shows the masked address`);
     check(await page.locator(".rules li").count() === 4, `${vp.name}: the lane's four rules are on the notice board`);
-    check((await page.locator(".credit").textContent()).includes("Bloody Mary mirror legend"), `${vp.name}: legend credit line in the footer`);
+    check((await page.locator(".credit").textContent()).includes("Inspired by the Bloody Mary legend"), `${vp.name}: legend credit line in the footer`);
+    check(await page.locator("#say-name").isVisible(), `${vp.name}: the ritual asks to say her name first`);
+    await page.locator("#say-name").click();
+    await page.waitForTimeout(1200);
+    check((await page.locator("#chant").textContent()).startsWith("BLOODY MARY"), `${vp.name}: the chant counts her name`);
+    await page.waitForTimeout(2200);
+    check(await page.locator("#ritual").isHidden() && (await page.locator("#line").textContent()).includes("backwards"), `${vp.name}: after three calls the stolen name is shown`);
     await page.locator("#gentle").click();
     check(await page.locator("#gentle").getAttribute("aria-pressed") === "true", `${vp.name}: gentle mode turns on`);
     await page.reload({ waitUntil: "load" });
@@ -75,6 +81,7 @@ function watch(page) {
     await page.goto(base + "/about-us", { waitUntil: "load" });
     check(await page.locator("#wall-list a[href=\"/deep/lost/page\"]").isVisible(), `${vp.name}: earlier lost address is scratched on the wall`);
     check((await page.locator("#book-count").textContent()).includes("1 of 12"), `${vp.name}: ghost book remembers the story ghost`);
+    await page.locator("#skip-ritual").click();
     await page.keyboard.press("a");
     check(await page.locator("#cta-link").getAttribute("href") === "/study", `${vp.name}: /about-us leads to the Study`);
     await page.keyboard.press("?");
@@ -144,6 +151,7 @@ function watch(page) {
   await ready(np);
   check(await np.evaluate(() => document.body.classList.contains("flat")), "no WebGL: falls back to the flat hallway");
   check(await np.locator("#ghost2d").isVisible(), "no WebGL: the letter ghost is drawn in HTML");
+  await np.locator("#skip-ritual").click();
   await np.locator("#keys button[data-key=B]").click();
   check(await np.locator("#cta-link").getAttribute("href") === "/letters", "no WebGL: /blgo leads to the Letter Room");
   await np.waitForTimeout(2800);

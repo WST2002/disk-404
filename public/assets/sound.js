@@ -212,39 +212,52 @@ export function createSound(caption) {
     once("sfxBreath");
   }
 
-  // "Mary…" whispered: breath noise pushed through two moving formant filters (m, eh, r, ee), then cut off.
-  function mary() {
+  // A whisper shaped from breath noise by two moving formant filters. Each step of the path is [time, F1, F2, loudness]:
+  // loudness 0 makes the short gaps of consonants like b and d.
+  function formantWhisper(path, length, level) {
     const now = ctx.currentTime;
     const src = ctx.createBufferSource();
-    const len = Math.floor(ctx.sampleRate * 1.4);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const n = Math.floor(ctx.sampleRate * (length + 0.1));
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
     src.buffer = buf;
     const f1 = ctx.createBiquadFilter();
     const f2 = ctx.createBiquadFilter();
     f1.type = f2.type = "bandpass";
     f1.Q.value = 7;
     f2.Q.value = 9;
-    const path = [[0, 260, 900], [0.18, 600, 1900], [0.45, 520, 1300], [0.62, 320, 2400], [1.1, 300, 2500]];
-    path.forEach(([at, a, b], i) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    path.forEach(([at, a, b, loud], i) => {
       const fn = i ? "linearRampToValueAtTime" : "setValueAtTime";
       f1.frequency[fn](a, now + at);
       f2.frequency[fn](b, now + at);
+      g.gain.linearRampToValueAtTime(Math.max(0.0001, loud * level), now + at);
     });
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(gentle ? 0.4 : 0.9, now + 0.2);
-    g.gain.setValueAtTime(gentle ? 0.4 : 0.9, now + 0.8);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+    g.gain.linearRampToValueAtTime(0.0001, now + length);
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
     if (pan.pan) pan.pan.value = (Math.random() - 0.5) * 1.6;
     src.connect(f1).connect(g);
     src.connect(f2).connect(g);
     g.connect(pan).connect(master);
     src.start(now);
-    src.stop(now + 1.4);
+    src.stop(now + length + 0.1);
+  }
+
+  // "Mary…": m, eh, r, ee, trailing off.
+  function mary() {
+    formantWhisper([[0, 260, 900, 0.3], [0.18, 600, 1900, 1], [0.45, 520, 1300, 0.9], [0.62, 320, 2400, 1], [1.1, 300, 2500, 0.6]], 1.3, gentle ? 0.4 : 0.9);
     caption("sfxMary");
+  }
+
+  // "Bloody Mary", whispered once for each call of the ritual: b-lu-d-ee m-eh-r-ee.
+  function chant() {
+    formantWhisper([
+      [0, 400, 900, 0], [0.06, 420, 1000, 1], [0.24, 400, 1000, 0.9], [0.28, 350, 1500, 0.05], [0.33, 300, 2300, 1],
+      [0.5, 300, 2300, 0.7], [0.56, 260, 900, 0.35], [0.7, 600, 1900, 1], [0.9, 520, 1300, 0.9], [1.05, 320, 2400, 1], [1.35, 300, 2500, 0.5],
+    ], 1.5, gentle ? 0.45 : 1);
+    caption("sfxChant");
   }
 
   // Everything drops away for a moment: the silence before she moves.
@@ -429,7 +442,7 @@ export function createSound(caption) {
     caption("sfxSecret");
   }
 
-  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, crack, mary, music: musicBox };
+  const kinds = { hum, creak, chimes, rush, bell, whisper, slam, knock, crack, mary, chant, music: musicBox };
 
   return {
     get on() { return on; },

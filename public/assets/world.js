@@ -15,7 +15,7 @@ const LIFTS = [0.02, -0.03, 0.04, 0];
 
 const smooth = (t) => t * t * (3 - 2 * t);
 // How much bigger she looks when she has come right up to the glass.
-const CLOSE_GROW = 0.5;
+const CLOSE_GROW = 0.9;
 
 function canvasTexture(w, h, draw) {
   const c = document.createElement("canvas");
@@ -255,27 +255,169 @@ function plateTexture(text, font) {
   });
 }
 
-// The face it wears in the dark: two deep, smudged eye hollows, streaks under them and a long open mouth.
-function hollowFace() {
+// Her face: gaunt and grey-white, sunken cheeks, deep black eye hollows, blood running from the eyes
+// and from the corners of a thin mouth. Her hair (a separate layer) hangs across it.
+function maryFace() {
   return canvasTexture(128, 160, (g) => {
-    g.filter = "blur(2.5px)";
-    g.fillStyle = "rgba(3,4,9,0.96)";
+    const skin = g.createRadialGradient(64, 70, 6, 64, 78, 62);
+    skin.addColorStop(0, "#ece6dc");
+    skin.addColorStop(0.7, "#b9b2a8");
+    skin.addColorStop(1, "rgba(120,114,108,0)");
+    g.fillStyle = skin;
     g.beginPath();
-    g.ellipse(42, 58, 12, 19, 0.12, 0, Math.PI * 2);
-    g.ellipse(86, 58, 12, 19, -0.12, 0, Math.PI * 2);
+    g.ellipse(64, 80, 40, 60, 0, 0, Math.PI * 2);
+    g.fill();
+    g.filter = "blur(4px)";
+    g.fillStyle = "rgba(60,52,50,0.45)";
+    g.beginPath();
+    g.ellipse(34, 100, 9, 20, 0.2, 0, Math.PI * 2);
+    g.ellipse(94, 100, 9, 20, -0.2, 0, Math.PI * 2);
+    g.fill();
+    g.filter = "blur(2px)";
+    g.fillStyle = "rgba(2,2,4,0.97)";
+    g.beginPath();
+    g.ellipse(44, 66, 12, 15, 0.15, 0, Math.PI * 2);
+    g.ellipse(84, 66, 12, 15, -0.15, 0, Math.PI * 2);
     g.fill();
     g.beginPath();
-    g.ellipse(64, 120, 8, 27, 0, 0, Math.PI * 2);
+    g.ellipse(64, 122, 13, 3.5, 0, 0, Math.PI * 2);
     g.fill();
     g.filter = "none";
-    g.strokeStyle = "rgba(10,8,14,0.55)";
-    g.lineWidth = 2.5;
-    for (const x of [40, 88]) {
+    const bleed = (x0, y0, x1, y1, width) => {
+      g.strokeStyle = "rgba(122,0,8,0.92)";
+      g.lineWidth = width;
+      g.lineCap = "round";
       g.beginPath();
-      g.moveTo(x, 78);
-      g.quadraticCurveTo(x + 4, 104, x - 2, 134);
+      g.moveTo(x0, y0);
+      g.bezierCurveTo(x0 + 3, y0 + (y1 - y0) * 0.3, x1 - 3, y0 + (y1 - y0) * 0.6, x1, y1);
+      g.stroke();
+      g.fillStyle = "rgba(122,0,8,0.92)";
+      g.beginPath();
+      g.arc(x1, y1, width * 0.9, 0, Math.PI * 2);
+      g.fill();
+    };
+    bleed(42, 78, 39, 118, 3);
+    bleed(47, 78, 49, 100, 2);
+    bleed(84, 78, 87, 124, 3);
+    bleed(52, 123, 50, 150, 2.5);
+    bleed(76, 123, 79, 146, 2.5);
+  });
+}
+
+// Her old gown: grey-white cloth with long folds and stains, torn into rags at the hem.
+// (Lathe texture: the hem is at the top of this canvas.)
+function gownTexture() {
+  return canvasTexture(128, 256, (g, w, h) => {
+    g.fillStyle = "#d8d3ca";
+    g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 6 + Math.random() * 8) {
+      g.fillStyle = `rgba(60,55,50,${0.05 + Math.random() * 0.15})`;
+      g.fillRect(x, 0, 2 + Math.random() * 3, h);
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = Math.random() * w;
+      const y = 40 + Math.random() * (h - 60);
+      const stain = g.createRadialGradient(x, y, 0, x, y, 10 + Math.random() * 18);
+      stain.addColorStop(0, "rgba(70,50,40,0.35)");
+      stain.addColorStop(1, "rgba(70,50,40,0)");
+      g.fillStyle = stain;
+      g.fillRect(x - 30, y - 30, 60, 60);
+    }
+    g.globalCompositeOperation = "destination-out";
+    g.beginPath();
+    g.moveTo(0, 0);
+    for (let x = 0; x <= w; x += 6) g.lineTo(x, 8 + Math.random() * 34);
+    g.lineTo(w, 0);
+    g.closePath();
+    g.fill();
+    g.globalCompositeOperation = "source-over";
+  });
+}
+
+// "BLOODY MARY", three times, smeared on the glass in blood-red lipstick, with drips that run down.
+const BLOOD_MARKS = [
+  { x: 300, y: 92, a: -0.07, s: 80 },
+  { x: 720, y: 250, a: 0.05, s: 70 },
+  { x: 380, y: 405, a: -0.03, s: 66 },
+].map((m) => ({ ...m, drips: Array.from({ length: 7 }, () => ({ dx: Math.random() - 0.5, len: 30 + Math.random() * 90, w: 2.5 + Math.random() * 3.5 })) }));
+
+function drawBlood(g, font, grow) {
+  g.clearRect(0, 0, 1024, 512);
+  for (const m of BLOOD_MARKS) {
+    g.save();
+    g.translate(m.x, m.y);
+    g.rotate(m.a);
+    g.font = `italic bold ${m.s}px ${font}`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.shadowColor = "rgba(90,0,0,0.8)";
+    g.shadowBlur = 5;
+    g.fillStyle = "rgba(150,6,14,0.94)";
+    g.fillText("BLOODY MARY", 0, 0);
+    g.shadowBlur = 0;
+    const width = g.measureText("BLOODY MARY").width;
+    g.strokeStyle = g.fillStyle;
+    g.lineCap = "round";
+    for (const d of m.drips) {
+      const x = d.dx * width * 0.9;
+      const y0 = m.s * 0.28;
+      const y1 = y0 + d.len * grow;
+      g.lineWidth = d.w;
+      g.beginPath();
+      g.moveTo(x, y0);
+      g.lineTo(x, y1);
+      g.stroke();
+      g.beginPath();
+      g.arc(x, y1, d.w * 0.95, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+}
+
+// The aged oval portrait of Mary I by Antonis Mor (1554, public domain): tinted, cracked, in a gilt frame.
+function portraitTexture(img) {
+  return canvasTexture(256, 320, (g, w, h) => {
+    g.save();
+    g.beginPath();
+    g.ellipse(w / 2, h / 2, w / 2 - 14, h / 2 - 14, 0, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = "#1a0d08";
+    g.fillRect(0, 0, w, h);
+    if (img) g.drawImage(img, 14, 14, w - 28, h - 28);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = "rgba(150,70,50,0.55)";
+    g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "source-over";
+    const vignette = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, h / 2);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,0.75)");
+    g.fillStyle = vignette;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(240,225,200,0.35)";
+    g.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) {
+      let x = 30 + Math.random() * (w - 60);
+      let y = 20 + Math.random() * (h - 40);
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let s = 0; s < 6; s++) {
+        x += (Math.random() - 0.5) * 40;
+        y += (Math.random() - 0.3) * 30;
+        g.lineTo(x, y);
+      }
       g.stroke();
     }
+    g.restore();
+    const gilt = g.createLinearGradient(0, 0, w, h);
+    gilt.addColorStop(0, "#f1cf7c");
+    gilt.addColorStop(0.5, "#8a5e1e");
+    gilt.addColorStop(1, "#d9aa52");
+    g.strokeStyle = gilt;
+    g.lineWidth = 16;
+    g.beginPath();
+    g.ellipse(w / 2, h / 2, w / 2 - 9, h / 2 - 9, 0, 0, Math.PI * 2);
+    g.stroke();
   });
 }
 
@@ -354,6 +496,31 @@ export async function createWorld(canvas, opts) {
   const fogName = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fogNameTexture(opts.masked, font, true), transparent: true, depthWrite: false }));
   fogName.renderOrder = 7;
   scene.add(fogName);
+  const bloodCanvas = document.createElement("canvas");
+  bloodCanvas.width = 1024;
+  bloodCanvas.height = 512;
+  const bloodCtx = bloodCanvas.getContext("2d");
+  drawBlood(bloodCtx, font, 0.15);
+  const bloodTex = new THREE.CanvasTexture(bloodCanvas);
+  bloodTex.colorSpace = THREE.SRGBColorSpace;
+  const blood = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bloodTex, transparent: true, depthWrite: false, opacity: 0.3, toneMapped: false }));
+  blood.renderOrder = 7;
+  scene.add(blood);
+  // Her namesake's portrait, hung on the mirror's frame above the first door, with a small brass plaque.
+  const portraitMat = new THREE.MeshBasicMaterial({ map: portraitTexture(null), transparent: true, color: 0x9a8f86 });
+  const portrait = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78), portraitMat);
+  portrait.renderOrder = 8;
+  const portraitImg = new Image();
+  portraitImg.src = "/assets/mary-i.webp";
+  portraitImg.decode().then(() => {
+    portraitMat.map.dispose();
+    portraitMat.map = portraitTexture(portraitImg);
+    portraitMat.needsUpdate = true;
+  }).catch(() => { /* the empty gilt frame stays */ });
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.13), new THREE.MeshBasicMaterial({ map: plateTexture("Mary I · 1554", font), color: 0xa89a88 }));
+  plaque.position.set(0, -0.48, 0);
+  portrait.add(plaque);
+  scene.add(portrait);
   const floorMat = new THREE.MeshLambertMaterial({ map: floorTexture() });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -496,14 +663,14 @@ export async function createWorld(canvas, opts) {
   const ghostGeo = ghostGeometry();
   const basePositions = ghostGeo.attributes.position.array.slice();
   const ghost = new THREE.Group();
-  const bodyMat = new THREE.MeshLambertMaterial({ color: 0xd2d6de, emissive: 0x06080e, transparent: true, opacity: 0.5, depthWrite: false });
+  const bodyMat = new THREE.MeshLambertMaterial({ map: gownTexture(), color: 0xffffff, emissive: 0x06080e, transparent: true, opacity: 0.5, depthWrite: false });
   const body = new THREE.Mesh(ghostGeo, bodyMat);
   ghost.add(body);
   const ghostGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("rgba(150,200,255,0.55)"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   ghostGlow.scale.set(2.1, 2.1, 1);
   ghostGlow.position.set(0, 0.5, -0.1);
   ghost.add(ghostGlow);
-  const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: hollowFace(), transparent: true, depthWrite: false }));
+  const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: maryFace(), transparent: true, depthWrite: false }));
   face.scale.set(0.5, 0.62, 1);
   face.position.set(0, 0.68, 0.48);
   face.renderOrder = 3;
@@ -542,7 +709,10 @@ export async function createWorld(canvas, opts) {
     ghost.add(s);
     return { s, base, phase: Math.random() * Math.PI * 2, from: new THREE.Vector3((Math.random() - 0.5) * 6, Math.random() * 3, (Math.random() - 0.5) * 3) };
   });
-  ghost.position.set(0, 0.9, 0.6);
+  ghost.position.set(0, 0.9, DOOR_Z - 3);
+  ghost.visible = Boolean(opts.arrived);
+  // She is drawn after the glass, fog and condensation, so once she is near she is crisp, not behind a haze.
+  ghost.traverse((o) => { o.renderOrder += 9; });
   scene.add(ghost);
 
   await pause();
@@ -570,7 +740,7 @@ export async function createWorld(canvas, opts) {
     userMoved: false, intro: 0, camBase: new THREE.Vector3(), lookAt: new THREE.Vector3(),
     halfX: 2, gone: false, shake: 0,
     story: null, strays: [], label: null, flyers: [], closeAt: [], avoid: null,
-    gs: 1.05, wallX: 3, wasLit: true, refog: 0, lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
+    gs: 1.05, wallX: 3, arrived: Boolean(opts.arrived), arriveAt: 0, bloodGlow: 0.3, dripGrow: opts.arrived ? 1 : 0.15, dripTimer: 0, gutter: 0, wrongs: 0, tilt: 0, wasLit: true, refog: 0, lit: 1, creep: 0, stepTimer: 1.2, stepX: 0, camShake: 0, warm: 0, warmGoal: 0, closeCued: false,
   };
   const screenA = new THREE.Vector3();
   const screenB = new THREE.Vector3();
@@ -607,6 +777,10 @@ export async function createWorld(canvas, opts) {
       s.mesh.scale.set(wallX * 2 + 3, s.h, 1);
       s.mesh.position.set(0, s.y, s.z);
     });
+    const bw = Math.min(6.4, half * 2 + 0.4);
+    blood.scale.set(bw, bw / 2, 1);
+    blood.position.set(0, 1.45, DOOR_Z + 0.075);
+    portrait.position.set(doors[0].x, DOOR_H + 0.72, doors[0].z + 0.1);
     const nameW = Math.min(4.2, half * 1.6);
     fogName.scale.set(nameW, nameW * (200 / 1024), 1);
     fogName.position.set(0, DOOR_H + 0.42, DOOR_Z + 0.06);
@@ -798,6 +972,7 @@ export async function createWorld(canvas, opts) {
   function wrong(ch, doorIndex, hue, label) {
     flyLetter(ch, false);
     crack();
+    state.wrongs++;
     state.shake = reduced ? 0 : 0.6;
     state.camShake = reduced ? 0 : 0.25;
     if (doorIndex < 0) return;
@@ -906,13 +1081,14 @@ export async function createWorld(canvas, opts) {
   // The ghost never moves while the lantern is on it. Each moment it spends in the dark, it comes a step closer.
   function animateGhostIdle(t, dt) {
     // The moment the light leaves her, everything holds its breath before she moves.
-    if (state.lit < 0.35 && state.wasLit && state.intro > 2.6) {
+    const settled = state.arrived && state.intro - state.arriveAt > 2.2;
+    if (state.lit < 0.35 && state.wasLit && settled) {
       state.wasLit = false;
       state.stepTimer = Math.max(state.stepTimer, 1.1);
       opts.onCue?.("dark");
     }
     if (state.lit > 0.6) state.wasLit = true;
-    if (state.lit < 0.35 && state.intro > 2.6) {
+    if (state.lit < 0.35 && settled) {
       state.stepTimer -= dt;
       if (state.stepTimer <= 0) {
         state.stepTimer = reduced ? 0.3 : 0.5 + Math.random() * 0.6;
@@ -923,7 +1099,7 @@ export async function createWorld(canvas, opts) {
     const camZ = state.camBase.z;
     const k = smooth(state.creep);
     // She stands deep in the reflection and comes right up to the other side of the glass.
-    const z = THREE.MathUtils.lerp(DOOR_Z - 3.2, DOOR_Z - 0.12, k);
+    const z = THREE.MathUtils.lerp(DOOR_Z - 3.2, DOOR_Z - 0.1, k);
     const grow = 1 + k * CLOSE_GROW;
     ghost.scale.set(state.gs * grow, state.gs * 1.35 * grow, state.gs * grow);
     // Keep the whole ghost on screen: nearer the camera the visible width is smaller.
@@ -1018,7 +1194,22 @@ export async function createWorld(canvas, opts) {
     echo.position.set(state.light.x, state.light.y, 2 * DOOR_Z - state.light.z);
     // A slow, soft wobble (under one cycle a second), never a strobe.
     const flicker = reduced ? 1 : 0.86 + Math.sin(t * 2.3) * 0.06 + Math.sin(t * 5.1) * 0.05 + Math.sin(t * 0.7) * 0.03;
-    lanternLight.intensity = 6.5 * flicker;
+    state.gutter = Math.max(0, state.gutter - dt * 1.1);
+    lanternLight.intensity = 6.5 * flicker * (1 - 0.75 * state.gutter);
+    // The blood on the glass brightens with each call of her name; its drips keep running for a while.
+    blood.material.opacity += (state.bloodGlow - blood.material.opacity) * (1 - Math.exp(-dt * 3));
+    if (state.dripGrow < 1 && state.bloodGlow > 0.3) {
+      state.dripGrow = reduced ? 1 : Math.min(1, state.dripGrow + dt / 3.5);
+      state.dripTimer += dt;
+      if (state.dripTimer > 0.08 || state.dripGrow === 1) {
+        state.dripTimer = 0;
+        drawBlood(bloodCtx, font, state.dripGrow);
+        bloodTex.needsUpdate = true;
+      }
+    }
+    state.tilt += ((reduced ? 0 : Math.min(0.32, state.wrongs * 0.08) * (state.wrongs % 2 ? 1 : -1)) - state.tilt) * (1 - Math.exp(-dt * 4));
+    portrait.rotation.z = state.tilt;
+    portraitMat.color.setScalar(Math.max(0.22, 0.6 - state.wrongs * 0.09) + state.warm * 0.35);
     halo.material.opacity = 0.75 * flicker;
 
     if (!state.gone) {
@@ -1038,7 +1229,7 @@ export async function createWorld(canvas, opts) {
       ghostGlow.position.y = 0.5 + bob;
       ghost.rotation.z = reduced ? 0 : THREE.MathUtils.clamp(-state.ghostVel.x * 0.12, -0.35, 0.35);
       if (!state.story) {
-        const appear = reduced ? 1 : smooth(Math.min(1, Math.max(0, (state.intro - 0.6) / 2)));
+        const appear = !state.arrived ? 0 : reduced ? 1 : smooth(Math.min(1, Math.max(0, (state.intro - state.arriveAt - 0.3) / 1.6)));
         const shiver = reduced ? 0 : 0.008;
         letters.forEach((L) => {
           const wob = reduced ? 0 : Math.sin(t * 2.4 + L.phase) * 0.025;
@@ -1192,6 +1383,19 @@ export async function createWorld(canvas, opts) {
     prepare: () => renderer.compileAsync(scene, camera),
     resize, setPointer, nudge, hitsGhost, setWallNames, restore, wrong, secret,
     setGentle(on) { reduced = on; },
+    // One call of her name: the candle gutters and the blood on the glass brightens.
+    chant(n) {
+      state.gutter = 1;
+      state.bloodGlow = Math.min(1, 0.35 + n * 0.22);
+    },
+    // On the third call she is there, deep in the glass.
+    arrive() {
+      if (state.arrived) return;
+      state.arrived = true;
+      state.arriveAt = state.intro;
+      state.bloodGlow = Math.max(state.bloodGlow, 0.95);
+      ghost.visible = true;
+    },
     // A wrong name brings her a step closer, lit or not.
     approach(amount) { state.creep = Math.min(reduced ? 0.45 : 1, state.creep + amount); },
     setPlates(names) {
