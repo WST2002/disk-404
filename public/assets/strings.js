@@ -44,7 +44,6 @@ export const TEXT = {
     "found": "{name}. She screams without a sound and comes apart. The lights flicker back on.",
     "foundGo": "The page is in {room}. Get out.",
     "cta": "Go to {room}",
-    "afterWin": "Other names are still trapped in the glass. Type any other letter and someone who said it wrong will tell you how they got there.",
     "whisper": "I'm right behind you…",
     "idle": "{time}. Still looking?",
     "explainTitle": "What happened",
@@ -97,7 +96,10 @@ export const TEXT = {
     "micOff": "Mic off",
     "plainShort": "Error 404 · no page here",
     "consentStrip": "She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent.",
-    "sfxCrackle": "[the candle wick crackles]"
+    "sfxCrackle": "[the candle wick crackles]",
+    "backHome": "Back (to the home page)",
+    "errorPrefix": "Error 404:",
+    "consentOff": "Continue without camera and mic"
   },
   "hi": {
     "homeShort": "होम",
@@ -142,7 +144,6 @@ export const TEXT = {
     "found": "{name}। वह बिना आवाज़ चीख़ती है और बिखर जाती है। बत्तियाँ टिमटिमाकर फिर जल उठती हैं।",
     "foundGo": "पेज {room} में है। निकल जाओ।",
     "cta": "{room} पर जाएँ",
-    "afterWin": "कुछ और नाम अभी भी शीशे में क़ैद हैं। कोई और अक्षर टाइप करें, और किसी ग़लत बोलने वाले की कहानी सुनें।",
     "whisper": "मैं ठीक तुम्हारे पीछे हूँ…",
     "idle": "{time}। अब भी ढूँढ रहे हो?",
     "explainTitle": "क्या हुआ",
@@ -195,7 +196,10 @@ export const TEXT = {
     "micOff": "माइक बंद करें",
     "plainShort": "त्रुटि 404 · यहाँ कोई पेज नहीं",
     "consentStrip": "उसे आपका कैमरा (आईना) और माइक्रोफ़ोन (उसका नाम बोलने के लिए) चाहिए। दोनों इसी डिवाइस पर रहते हैं। कुछ भी रिकॉर्ड या भेजा नहीं जाता।",
-    "sfxCrackle": "[मोमबत्ती की बाती चटकती है]"
+    "sfxCrackle": "[मोमबत्ती की बाती चटकती है]",
+    "backHome": "वापस (होम पेज पर)",
+    "errorPrefix": "त्रुटि 404:",
+    "consentOff": "कैमरा और माइक के बिना जारी रखें"
   },
   "es": {
     "homeShort": "Inicio",
@@ -240,7 +244,6 @@ export const TEXT = {
     "found": "{name}. Grita sin sonido y se deshace. Las luces parpadean y vuelven.",
     "foundGo": "La página está en {room}. Sal de aquí.",
     "cta": "Ir a {room}",
-    "afterWin": "Otros nombres siguen atrapados en el cristal. Escribe otra letra y alguien que lo dijo mal te contará cómo acabó allí.",
     "whisper": "estoy justo detrás de ti…",
     "idle": "{time}. ¿Sigues buscando?",
     "explainTitle": "Qué pasó",
@@ -293,7 +296,10 @@ export const TEXT = {
     "micOff": "Apagar micrófono",
     "plainShort": "Error 404 · aquí no hay página",
     "consentStrip": "Necesita tu cámara (el espejo) y tu micrófono (decir su nombre). Ambos se quedan en este dispositivo. No se graba ni se envía nada.",
-    "sfxCrackle": "[la mecha de la vela crepita]"
+    "sfxCrackle": "[la mecha de la vela crepita]",
+    "backHome": "Volver (a la página de inicio)",
+    "errorPrefix": "Error 404:",
+    "consentOff": "Seguir sin cámara ni micrófono"
   }
 };
 

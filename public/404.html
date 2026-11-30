@@ -96,7 +96,7 @@
     </div>
     <div class="title-card">
       <p class="tag404" aria-hidden="true">404<i></i><i></i><i></i></p>
-      <h1 id="place-title"><span data-t="place">BLOODY MARY</span></h1>
+      <h1 id="place-title"><span class="sr-only" data-t="errorPrefix">Error 404:</span> <span data-t="place">BLOODY MARY</span></h1>
       <p data-t="placeLine">Mirror 404 · Larkspur Dance Studio washroom</p>
     </div>
     <p class="chant" id="chant" aria-hidden="true"></p>
@@ -105,16 +105,16 @@
 
   <section class="talk" id="talk" aria-labelledby="speaker">
     <div class="caption" id="caption">
-    <p class="consent" id="consent" role="status" hidden><span aria-hidden="true">📷 🎤</span> <span data-t="consentStrip">She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent.</span></p>
+    <p class="consent" id="consent" hidden><span aria-hidden="true">📷 🎤</span> <span data-t="consentStrip">She needs your camera (the mirror) and microphone (say her name). Both stay on this device. Nothing is recorded or sent.</span> <button class="link-btn" type="button" id="consent-off" data-t="consentOff">Continue without camera and mic</button></p>
     <div class="voice" aria-live="polite">
       <p class="speaker" id="speaker">What is happening to you</p>
       <p class="line" id="line">You followed a link that doesn't exist. Now you're somewhere you shouldn't be.</p>
       <p class="cta" id="cta" hidden><a class="btn big" id="cta-link" href="/">Go home</a></p>
       <p class="go-hint" id="go-prompt" hidden></p>
-    </div>
-    <div class="story" id="story" aria-live="polite" hidden>
-      <p class="speaker" id="story-speaker"></p>
-      <p class="line" id="story-line"></p>
+      <div class="story" id="story" hidden>
+        <p class="speaker" id="story-speaker"></p>
+        <p class="line" id="story-line"></p>
+      </div>
     </div>
     <div class="intro-controls needs-js" id="intro-controls">
       <p class="act-wrap" id="act-wrap" hidden><button class="btn big say" type="button" id="act">Strike the match</button> <span class="prompt-hand" id="act-prompt" aria-hidden="true" hidden></span> <span class="mic-meter" id="mic-meter" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <button class="btn skip-story" type="button" id="mic-off" data-t="micOff" hidden>Mic off</button></p>

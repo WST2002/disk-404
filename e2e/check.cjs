@@ -132,7 +132,7 @@ function watch(page) {
   const fresh = await browser.newContext();
   const fp = await fresh.newPage();
   await fp.goto(base + "/ghost", { waitUntil: "load" });
-  check(await fp.locator("#back").isHidden(), "fresh tab: no Back button without history");
+  check(await fp.locator("#back").isVisible(), "fresh tab: Back is shown even with no history");
   await fp.getByRole("link", { name: "Go to the home page" }).click();
   await fp.waitForURL(base + "/");
   check(true, "fresh tab: home link works with zero history");

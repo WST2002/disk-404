@@ -206,7 +206,9 @@ body.mirror-page { --blood: #a3101a; --gold: #e8b45a; --hand: #ff2f3a; backgroun
   transition: opacity 0.8s;
 }
 .flicker { position: absolute; inset: 0; z-index: 12; pointer-events: none; background: radial-gradient(circle at var(--cx) 72%, rgba(255, 150, 60, 0.12), transparent 45%); opacity: 0; }
-.grain { position: absolute; inset: -50%; z-index: 13; pointer-events: none; background: url("/assets/photo/grain.webp"); opacity: 0.07; animation: grain 1s steps(5) infinite; }
+.grain { position: absolute; inset: -50%; z-index: 13; pointer-events: none; background: url("/assets/photo/grain.webp"); opacity: 0.07; }
+/* The grain only starts moving once the visitor is here and moving, which keeps the first load light. */
+.live .grain { animation: grain 1s steps(5) infinite; }
 @keyframes grain { 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); } 60% { transform: translate(-3%, 8%); } 80% { transform: translate(7%, 2%); } }
 
 /* ---------- the beats ---------- */
@@ -423,9 +425,7 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .line { font-size: clamp(1.15rem, 0.8rem + 0.7vw, 1.6rem); }
   .portrait { top: 22%; }
 }
-/* Phones on their side: the bar scrolls with the page instead of sitting over the short scene. */
 @media (orientation: landscape) and (max-height: 619px) {
-  .bar { position: relative; }
   .scene { --mirror-top: 46px; --mirror-h: calc(86% - 46px); height: max(260px, calc(100svh - 70px)); }
   .title-card p { display: none; }
 }
@@ -529,3 +529,13 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
 .tag404 i:nth-child(2) { left: 1.05em; height: 1.1em; }
 .tag404 i:nth-child(3) { left: 1.7em; height: 0.5em; }
 @media (max-width: 599px) { .tag404 { display: none; } }
+
+/* ---------- fixes from the live QA ---------- */
+.keypad { width: 100%; min-width: 0; }
+.link-btn { margin-left: 4px; padding: 4px 2px; border: 0; background: none; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
+.gentle .flicker, .gentle .scene .flicker, .gentle .drop { animation: none !important; }
+.gentle .drop, .gentle .drop.late { opacity: 0.9; transform: translateY(20px); }
+@media (prefers-reduced-motion: reduce) {
+  .flicker, .scene .flicker, .drop { animation: none !important; }
+  .drop, .drop.late { opacity: 0.9; transform: translateY(20px); }
+}

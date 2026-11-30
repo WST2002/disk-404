@@ -22,6 +22,8 @@ function measure(blocks) {
     if (hidden || s.clipPath === "inset(50%)") continue;
     boxes.push({ sel, r: { l: r.left, t: r.top, rt: r.right, b: r.bottom } });
   }
+  // A sticky top bar over content the visitor has scrolled under is not a layout clash.
+  const scrolled = scrollY > 0;
   const clash = [];
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -30,6 +32,7 @@ function measure(blocks) {
       // Blocks that sit one inside the other are a container and its part, not a clash.
       const inside = (x, y) => x.l >= y.l - 1 && x.rt <= y.rt + 1 && x.t >= y.t - 1 && x.b <= y.b + 1;
       if (inside(a, b) || inside(b, a)) continue;
+      if (scrolled && (boxes[i].sel === ".bar" || boxes[j].sel === ".bar")) continue;
       const w = Math.min(a.rt, b.rt) - Math.max(a.l, b.l);
       const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
       if (w > 2 && h > 2) clash.push(`${boxes[i].sel}×${boxes[j].sel}`);

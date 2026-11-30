@@ -25,7 +25,8 @@ const page = parsePath(location.pathname);
 const guess = guessRoute(page.words);
 const homeDoor = ROUTES.indexOf(guess.route);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let gentle = (read(STORE_GENTLE) ?? (reduced ? "1" : "0")) === "1";
+// Gentle mode: on whenever the system asks for reduced motion, or when the visitor turned it on themselves.
+let gentle = reduced || read(STORE_GENTLE) === "1";
 const realUrl = location.pathname + location.search + location.hash;
 const maskedPath = maskPath(location.pathname, page.firstChar);
 const maskedUrl = maskedPath && maskedPath + location.search + location.hash;
@@ -174,7 +175,7 @@ function renderSaid(announce = true) {
   }
   if (s.kind === "found") {
     speaker.textContent = t("narrator");
-    line.textContent = `${t("found", { name: page.name })} ${t("foundGo", { room: room(homeDoor).in })}` + (s.after ? " " + t("afterWin") : "");
+    line.textContent = `${t("found", { name: page.name })} ${t("foundGo", { room: room(homeDoor).in })}`;
   }
   if (s.kind === "wrong" || s.kind === "empty") {
     speaker.textContent = t("herSpeaker");
@@ -381,7 +382,6 @@ function arrive(asStory = false) {
   if (!asStory) jolt();
   said = { kind: "her" };
   renderSaid();
-  if (!asStory) say(t("herLine", { lower: lowerMasked() }));
   awaitAction("type");
   resetIdle();
 }
@@ -516,7 +516,8 @@ function attempt(raw) {
     sound.play("bell");
   } else if (char === page.firstChar && !solved) {
     solve();
-  } else if (char === page.firstChar) {
+  } else if (solved) {
+    // She is gone; other letters change nothing. Only the way out matters now.
     said = { kind: "found", after: true };
   } else {
     if (!solved) wrongTries++;
@@ -824,7 +825,7 @@ function haunt() {
 
 function setGentle(on, byVisitor = false) {
   gentle = on;
-  write(STORE_GENTLE, on ? "1" : "0");
+  if (byVisitor) write(STORE_GENTLE, on ? "1" : "0");
   document.body.classList.toggle("gentle", on);
   $("gentle").setAttribute("aria-pressed", String(on));
   sound.setGentle(on);
@@ -855,8 +856,10 @@ function wire() {
     $("sound-state").textContent = t(on ? "on" : "off");
     $("sfx").hidden = !on;
   });
+  // Back is always there. With no earlier page on this site to return to, it goes to the home page.
   const back = $("back");
-  back.hidden = !hasHistory;
+  back.hidden = false;
+  if (!hasHistory) back.setAttribute("aria-label", t("backHome"));
   back.addEventListener("click", () => {
     if (hasHistory) history.back();
     else location.href = "/";
@@ -867,7 +870,17 @@ function wire() {
     lang = select.value;
     write(STORE_LANG, lang);
     renderStatic();
+    if (!hasHistory) $("back").setAttribute("aria-label", t("backHome"));
+    if (solved) $("reveal-name").textContent = room(homeDoor).plate;
+    if (awaiting) awaitAction(awaiting);
   });
+  // "Skip to the letters" also skips the story, so the letters are there to land on.
+  document.querySelector(".skip").addEventListener("click", (e) => {
+    if (phase !== "intro") return;
+    e.preventDefault();
+    skipIntro();
+  });
+  $("consent-off").addEventListener("click", () => { $("consent").hidden = true; });
 
   scene.addEventListener("pointermove", (e) => {
     const r = scene.getBoundingClientRect();
@@ -881,6 +894,7 @@ function wire() {
     aim((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   });
   ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((e) => addEventListener(e, resetIdle, { passive: true }));
+  ["pointermove", "pointerdown", "keydown", "touchstart"].forEach((e) => addEventListener(e, () => document.body.classList.add("live"), { once: true, passive: true }));
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
