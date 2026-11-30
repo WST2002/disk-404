@@ -520,3 +520,15 @@ footer.site .credit { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); 
   .her { transition: opacity 4s; }
   .hands.show .hand, .scrawl.show, .whisper.show { animation-name: soft; }
 }
+
+/* Blood drips from the tap into the basin. The drops show even in the first black second. */
+.basin { position: absolute; left: 50%; top: 12%; width: 70%; height: 38%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #6d6a63, #3b3934 70%); }
+.trail { position: absolute; left: 66%; top: 18%; width: 9%; height: 26%; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, rgba(120, 0, 10, 0.9), rgba(90, 0, 8, 0.55) 55%, transparent 75%); transform: rotate(-8deg); }
+.tap { position: absolute; left: 67%; bottom: 13%; z-index: 7; width: 34px; height: 16px; transform: translateX(-50%); border-radius: 8px 8px 2px 2px; background: linear-gradient(#d9dde2, #7d838b); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+.tap::before { content: ""; position: absolute; right: 2px; top: 10px; width: 8px; height: 12px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #8b9198, #d6dade); }
+.drop { position: absolute; right: 3px; top: 20px; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 40% 35%, #c0202a, #6a0008 70%); opacity: 0; animation: drop 1.5s ease-in infinite; }
+.drop.late { animation-delay: 0.75s; }
+@keyframes drop { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 85% { opacity: 1; transform: translateY(34px) scale(1, 1.2); } 100% { opacity: 0; transform: translateY(38px) scale(1.4, 0.5); } }
+.gentle .drop { animation-duration: 3.4s; }
+.gentle .drop.late { animation-delay: 1.7s; }
+@media (prefers-reduced-motion: reduce) { .drop { animation-duration: 3.4s; } .drop.late { animation-delay: 1.7s; } }

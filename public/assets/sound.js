@@ -123,7 +123,7 @@ export function createSound(caption) {
   }
 
 
-  // A drop of water from a tap somewhere in the dark, with a small echo off the tiles.
+  // A thick drop falling from the tap into the basin, lower and heavier than water, with a small echo off the tiles.
   function drip() {
     const now = ctx.currentTime;
     const echo = ctx.createDelay();
@@ -135,16 +135,16 @@ export function createSound(caption) {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = "sine";
-    o.frequency.setValueAtTime(1500 + Math.random() * 400, now);
-    o.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+    o.frequency.setValueAtTime(820 + Math.random() * 160, now);
+    o.frequency.exponentialRampToValueAtTime(260, now + 0.11);
     g.gain.setValueAtTime(0.0001, now);
     g.gain.exponentialRampToValueAtTime(gentle ? 0.08 : 0.16, now + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
     o.connect(g);
     g.connect(master);
     g.connect(echo);
     o.start(now);
-    o.stop(now + 0.15);
+    o.stop(now + 0.2);
     once("sfxDrip");
   }
 

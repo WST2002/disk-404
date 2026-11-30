@@ -1,8 +1,8 @@
-// Visit once online, then go offline: a new missing address must still show the Lantern House page.
+// Visit once online, then go offline: a new missing address must still show the mirror page.
 const { chromium } = require(process.env.PW || "playwright");
 const base = process.argv[2] || "http://localhost:4040";
 (async () => {
-  const browser = await chromium.launch({ args: process.platform === "win32" ? ["--use-angle=d3d11"] : ["--use-angle=gl", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch();
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const res = await page.goto(base + "/first/visit", { waitUntil: "networkidle" });
@@ -17,9 +17,8 @@ const base = process.argv[2] || "http://localhost:4040";
   await page.goto(base + "/offline/ghost", { waitUntil: "load" }).catch((e) => console.log("nav err", e.message));
   const masked = await page.locator("#ghost-name").textContent().catch(() => null);
   console.log(masked === "_HOST" ? "PASS offline page shows _HOST" : "FAIL offline shows " + masked);
-  await page.mouse.move(100, 200);
-  await page.waitForSelector("body.three, body.flat", { timeout: 15000 }).catch(() => null);
-  console.log("INFO hallway mode offline:", await page.evaluate(() => document.body.className));
+  await page.waitForTimeout(800);
+  console.log("INFO scene stage offline:", await page.evaluate(() => document.querySelector("#scene").dataset.stage));
   console.log(errs.length ? "FAIL errors " + errs.join(" | ") : "PASS no page errors offline");
   await browser.close();
   process.exit(masked === "_HOST" && !errs.length ? 0 : 1);
